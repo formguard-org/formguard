@@ -34,7 +34,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test test/",
+    "test": "npm run build && node --test test/*.test.mjs",
     "vectors": "node dist/esm/cli.js vectors",
     "prepack": "npm run build"
   },

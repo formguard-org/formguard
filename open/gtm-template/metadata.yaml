@@ -5,5 +5,5 @@ versions:
   # gtm-template repository, of the commit holding the template.tpl to publish.
   # tools/release/split-repos.sh fills in the first one after it commits the split tree;
   # until then this placeholder must not be submitted.
-  - sha: 0000000000000000000000000000000000000000
+  - sha: 602dcde62ce328055c767e917970c0e5ee674614
     changeNotes: Initial release. Loads the FormGuard script with your site key and rules.

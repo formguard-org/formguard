@@ -209,8 +209,8 @@ repository checkout without a build it falls back to `open/lists/`). To update: 
   private, loopback, link-local, CGNAT `100.64/10`, documentation, benchmark, multicast,
   reserved, and IPv4-mapped IPv6. PHP's `FILTER_FLAG_NO_PRIV_RANGE|NO_RES_RANGE` (version
   dependent) lets `100.64.0.0/10`, `224.0.0.0/4`, `203.0.113.0/24` and `::ffff:10.0.0.1` through.
-- PHP-only edge: PHP < 8.3 lowercases Greek final sigma differently; Node and Python match the
-  reference (`ΣΊΣΥΦΟΣ@example.gr` vector).
+- Greek final sigma (`ΣΊΣΥΦΟΣ@example.gr` vector) lowercases as in Python `str.lower()` in all three
+  SDKs; the PHP SDK applies the rule itself because `mb_strtolower()` before PHP 8.3 does not.
 
 ## Cross-check CLI
 

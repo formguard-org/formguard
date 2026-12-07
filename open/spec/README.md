@@ -28,8 +28,9 @@ Input: the string the visitor typed.
    IDNA_CHECK_CONTEXTJ`; ICU still accepts symbols/emoji there, so additionally reject any
    domain containing a Unicode symbol (general category S*) after mapping. Verify against
    the vectors. If conversion fails → not hashable.
-   Known limitation: PHP < 8.3 lowercases Greek final sigma differently from Python, so
-   such hashes can differ on old PHP; the binding then falls back to local checks.
+   "Lowercase" here and in step 4 is Python `str.lower()`, including the Unicode Final_Sigma
+   rule (`ΣΊΣΥΦΟΣ` → `σίσυφος`). PHP's `mb_strtolower()` applies that rule only from PHP 8.3
+   on, so a PHP implementation must apply it itself on older versions.
 4. Local part: Unicode NFC, then lowercase.
 5. Local part: remove everything from the first `+` onward (if that leaves it empty,
    keep the original local part).
