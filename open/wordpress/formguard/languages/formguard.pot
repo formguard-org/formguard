@@ -1,0 +1,837 @@
+# Copyright (C) 2026 FormGuard
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-07T17:57:25+00:00\n"
+"Project-Id-Version: FormGuard – Email, Phone & URL Field Validation 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/formguard\n"
+"X-Domain: formguard\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: formguard.php:3
+msgid "FormGuard – Email, Phone & URL Field Validation"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: formguard.php:4
+#: formguard.php:10
+msgid "https://formguard.org"
+msgstr ""
+
+#. Description of the plugin
+#: formguard.php:5
+msgid "Checks email, phone and URL fields in your forms as visitors type and again on the server. Visitors get a fixable inline message instead of being blocked. Free, no account needed to start."
+msgstr ""
+
+#. Author of the plugin
+#: formguard.php:9
+#: includes/Admin/SettingsPage.php:41
+#: includes/Admin/SettingsPage.php:103
+msgid "FormGuard"
+msgstr ""
+
+#: includes/Admin/LogPage.php:36
+msgid "Blocked (visitor asked to fix)"
+msgstr ""
+
+#: includes/Admin/LogPage.php:37
+msgid "Would block (monitor mode)"
+msgstr ""
+
+#: includes/Admin/LogPage.php:38
+msgid "Allowed by your allow-list"
+msgstr ""
+
+#: includes/Admin/LogPage.php:39
+msgid "Passed"
+msgstr ""
+
+#. translators: %d: days
+#: includes/Admin/LogPage.php:71
+#, php-format
+msgid "Checks that found something, stored in this site's database for %d days. Full email addresses are never stored: only the domain and a shortened form."
+msgstr ""
+
+#: includes/Admin/LogPage.php:80
+msgid "All results"
+msgstr ""
+
+#: includes/Admin/LogPage.php:83
+msgid "All field types"
+msgstr ""
+
+#: includes/Admin/LogPage.php:85
+#: includes/Admin/SettingsPage.php:171
+msgid "Email"
+msgstr ""
+
+#: includes/Admin/LogPage.php:86
+#: includes/Admin/SettingsPage.php:185
+msgid "Phone"
+msgstr ""
+
+#: includes/Admin/LogPage.php:87
+msgid "URL"
+msgstr ""
+
+#: includes/Admin/LogPage.php:88
+msgid "Name"
+msgstr ""
+
+#: includes/Admin/LogPage.php:96
+msgid "All forms"
+msgstr ""
+
+#: includes/Admin/LogPage.php:100
+msgid "reason code"
+msgstr ""
+
+#: includes/Admin/LogPage.php:102
+msgid "email domain"
+msgstr ""
+
+#: includes/Admin/LogPage.php:104
+msgid "Filter"
+msgstr ""
+
+#: includes/Admin/LogPage.php:108
+msgid "No entries yet."
+msgstr ""
+
+#: includes/Admin/LogPage.php:113
+msgid "Time"
+msgstr ""
+
+#: includes/Admin/LogPage.php:113
+#: includes/Privacy.php:102
+msgid "Form"
+msgstr ""
+
+#: includes/Admin/LogPage.php:113
+msgid "Field"
+msgstr ""
+
+#: includes/Admin/LogPage.php:113
+msgid "Value"
+msgstr ""
+
+#: includes/Admin/LogPage.php:113
+#: includes/Privacy.php:106
+msgid "Result"
+msgstr ""
+
+#: includes/Admin/LogPage.php:113
+msgid "Why"
+msgstr ""
+
+#: includes/Admin/LogPage.php:113
+msgid "Fix a false positive"
+msgstr ""
+
+#. translators: %d: number of days
+#: includes/Admin/LogPage.php:160
+#, php-format
+msgid "Last %d days"
+msgstr ""
+
+#. translators: %d: number of form fields
+#: includes/Admin/LogPage.php:166
+#, php-format
+msgid "%d field blocked (visitor asked to fix it)"
+msgid_plural "%d fields blocked (visitor asked to fix them)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of form fields
+#: includes/Admin/LogPage.php:168
+#, php-format
+msgid "%d field would have been blocked (monitor mode)"
+msgid_plural "%d fields would have been blocked (monitor mode)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of clicks
+#: includes/Admin/LogPage.php:170
+#, php-format
+msgid "%d \"Allow\" click (false positive fixed)"
+msgid_plural "%d \"Allow\" clicks (false positives fixed)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/LogPage.php:173
+msgid "Counted on this site only; nothing is sent anywhere."
+msgstr ""
+
+#. translators: %d: number of days
+#: includes/Admin/LogPage.php:177
+#, php-format
+msgid "Log entries are kept for %d days, so older blocks are not counted."
+msgstr ""
+
+#: includes/Admin/LogPage.php:195
+msgid "Allow this address"
+msgstr ""
+
+#: includes/Admin/LogPage.php:195
+msgid "Allow this value"
+msgstr ""
+
+#. translators: %s: email domain
+#: includes/Admin/LogPage.php:199
+#, php-format
+msgid "Allow all of %s"
+msgstr ""
+
+#. translators: {suggestion} is a literal placeholder; keep it untranslated.
+#: includes/Admin/MessageLabels.php:27
+msgid "Email: probable typo (write {suggestion} for the suggested address)"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:28
+msgid "Email: not a valid address"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:29
+msgid "Email: disposable address"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:30
+msgid "Email: role account (info@, sales@ …)"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:31
+msgid "Email: free provider"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:32
+msgid "Email: looks like random input, or a typo without a suggestion"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:33
+msgid "Email: domain cannot receive mail"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:34
+msgid "Email: domain on your block-list"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:35
+msgid "Phone: not a valid number"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:36
+msgid "Phone: country not allowed"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:37
+msgid "Phone: VoIP or premium-rate number"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:38
+msgid "URL: not a valid address"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:39
+msgid "URL: not reachable"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:40
+msgid "URL: parked domain"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:41
+msgid "URL: private or local address"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:42
+msgid "Name: too short, random or profane"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:43
+msgid "Name: contains a link"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:44
+msgid "Field could not be verified (fail mode \"closed\")"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:45
+msgid "Anything else"
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:59
+msgid "The name contains a link or web address. Real names do not; links in name fields are a common way to post adverts."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:60
+msgid "The name has fewer than two letters."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:61
+msgid "The name looks like random keyboard input, or contains three or more digits."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:62
+msgid "The name contains a swear word."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:69
+msgid "Not a well-formed value (typing error or junk)."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:70
+msgid "The domain looks like a misspelling of a common provider; the visitor was offered the correction."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:71
+msgid "Disposable (throw-away) email provider. These inboxes expire, so replies never arrive."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:72
+msgid "Role address such as info@ or sales@, usually read by a team rather than a person."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:73
+msgid "Free email provider (e.g. Gmail). Blocked only if you require work addresses."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:74
+msgid "The domain does not exist in DNS."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:75
+msgid "The domain has no mail server, so it cannot receive email."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:76
+msgid "The domain explicitly declares that it accepts no email (null MX)."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:77
+msgid "The domain is parked (for sale / placeholder page)."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:78
+msgid "The value looks like random keyboard input."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:79
+msgid "The email domain is on your site block-list."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:80
+msgid "The phone number contains characters that do not belong in a phone number."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:81
+msgid "The number is not valid for its country."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:82
+msgid "The phone number has too few digits."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:83
+msgid "The phone number has too many digits."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:84
+msgid "The phone number belongs to a country you did not allow."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:85
+msgid "The number is a VoIP (internet) number."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:86
+msgid "The number is a premium-rate number."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:87
+msgid "The address is not a web address (e.g. javascript: or ftp:)."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:88
+msgid "The website did not respond."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:89
+msgid "The address points to a private or local network."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:90
+msgid "The field could not be verified by the API and your fail mode is \"closed\"."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:91
+msgid "The API rated the value invalid."
+msgstr ""
+
+#: includes/Admin/MessageLabels.php:93
+msgid "Reason reported by the FormGuard API."
+msgstr ""
+
+#: includes/Admin/Notice.php:55
+msgid "FormGuard is in monitor mode."
+msgstr ""
+
+#. translators: %s: date
+#: includes/Admin/Notice.php:59
+#, php-format
+msgid "Until %s it checks email, phone, URL and name fields and logs what it would have blocked, but lets every submission through. After that it starts asking visitors to fix invalid entries. You can review the log and choose the mode at any time."
+msgstr ""
+
+#: includes/Admin/Notice.php:64
+msgid "Choose mode"
+msgstr ""
+
+#: includes/Admin/Notice.php:65
+msgid "View log"
+msgstr ""
+
+#: includes/Admin/Notice.php:66
+msgid "Dismiss"
+msgstr ""
+
+#: includes/Admin/Notice.php:75
+#: includes/Admin/SettingsPage.php:367
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:51
+#: includes/Admin/SettingsPage.php:105
+msgid "Settings"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:106
+#: includes/Admin/SettingsPage.php:225
+msgid "Log"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:124
+msgid "Connected. API checks are now active for this site."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:125
+msgid "Disconnected. FormGuard now runs local checks only and sends nothing to the API."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:126
+msgid "Allowed values cleared."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:127
+msgid "Added to the allow-list. This value will no longer be blocked."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:146
+msgid "Mode"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:147
+msgid "Blocking"
+msgstr ""
+
+#. translators: %s: date
+#: includes/Admin/SettingsPage.php:151
+#, php-format
+msgid "Monitor until %s, then block (default)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:152
+msgid "Monitor only: never block, log what would have been blocked"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:153
+msgid "Active: show the visitor a message they can fix, and stop the submission until it is fixed"
+msgstr ""
+
+#. translators: %s: monitor or active
+#: includes/Admin/SettingsPage.php:161
+#, php-format
+msgid "Right now FormGuard is: %s."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:162
+msgid "monitoring"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:162
+msgid "active"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:166
+msgid "If the API cannot be reached"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:167
+msgid "Fail open: run the local checks only and accept (recommended)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:168
+msgid "Fail closed: ask the visitor to submit again until the field has been checked (only with a site key)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:172
+msgid "Block disposable addresses"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:173
+msgid "Block well-known provider typos (e.g. gmial.com) and suggest the fix"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:174
+msgid "Block role accounts (info@, sales@ …)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:175
+msgid "Block free providers (require a work address)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:176
+msgid "Also block values the API rates \"risky\""
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:177
+msgid "Always allow these domains"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:177
+#: includes/Admin/SettingsPage.php:178
+msgid "One domain per line. Subdomains are included."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:178
+msgid "Always block these domains"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:180
+msgid "Allowed individual values"
+msgstr ""
+
+#. translators: %d: number of values
+#: includes/Admin/SettingsPage.php:182
+#, php-format
+msgid "%d value allowed from the log."
+msgid_plural "%d values allowed from the log."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/SettingsPage.php:188
+msgid "Allowed countries"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:191
+msgid "Two-letter country codes, comma separated. Empty = all countries."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:193
+msgid "Block VoIP numbers (needs a site key: line type comes from the API)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:196
+msgid "Names"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:197
+msgid "Name fields are checked in the browser and on this server, never by the API: names are not sent anywhere. On the server this covers the name fields of WPForms, Gravity Forms, Fluent Forms, Forminator, Ninja Forms, Formidable and the comment form. Names in scripts other than Latin are never judged too short or random."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:199
+msgid "Block names that contain a link (e.g. \"Cheap pills www.example.com\")"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:200
+msgid "Also block names that are a single letter, look like random typing, or contain a swear word (off: these are only logged)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:203
+msgid "Forms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:204
+msgid "Protect"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:212
+msgid "(detected)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:212
+msgid "(not installed)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:215
+msgid "Email, phone and URL fields are found by their field type; no per-form setup is needed."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:216
+msgid "Skip these forms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:216
+msgid "One per line as integration:form-id, e.g. cf7:123, wpforms:45, gravityforms:2, fluentforms:3, forminator:12, ninjaforms:1, formidable:4, elementor:a1b2c3, comments:* ."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:217
+msgid "Load the browser script on every page (only needed for forms rendered in unusual ways)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:220
+msgid "Browser signals"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:221
+msgid "Send basic browser signals with each API check"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:222
+msgid "Only used when the site is connected to the API. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:228
+msgid "Keep entries for"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:231
+msgid "days"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:233
+msgid "Also log submissions that passed every check"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:236
+msgid "Messages shown to visitors"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:237
+msgid "Leave empty to use the default text (translated into the site language)."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:258
+msgid "Clear allowed individual values"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:269
+msgid "API checks"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:271
+msgid "Connected. Site key:"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:275
+msgid "Disconnect"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:279
+msgid "FormGuard is working now with local checks in the browser and on this server: email syntax, typos, disposable, role and free-mail lists, phone and URL format. Nothing is sent anywhere."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:280
+msgid "Connect to the free FormGuard API to also check whether email domains can receive mail, whether phone numbers are valid for their country and their line type, and whether websites exist. No account, no payment."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:281
+msgid "What is sent when connected:"
+msgstr ""
+
+#. translators: %s: this site's domain
+#: includes/Admin/SettingsPage.php:285
+#, php-format
+msgid "when you click Connect, this site's domain (%s). Afterwards, from your visitors' browsers: the domain of the email address and a one-way hash of the address (never the address itself), phone numbers and web addresses typed into your forms, the visitor's IP address and, unless you turn them off below, basic browser signals. Message text, passwords and payment fields are never sent; names are checked on this site only."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:292
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:294
+msgid "Terms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:299
+msgid "Connect (free)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:346
+msgid "Contact Form 7"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:347
+msgid "WPForms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:348
+msgid "Elementor Pro forms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:349
+msgid "Gravity Forms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:350
+msgid "Fluent Forms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:351
+msgid "Forminator"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:352
+msgid "Ninja Forms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:353
+msgid "Formidable Forms"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:354
+msgid "WooCommerce checkout and registration"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:355
+msgid "WordPress comments"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:356
+msgid "WordPress registration"
+msgstr ""
+
+#: includes/Integrations/Comments.php:74
+msgid "Please check your comment details"
+msgstr ""
+
+#: includes/Integrations/Registration.php:62
+msgid "Error:"
+msgstr ""
+
+#: includes/Keys.php:81
+msgid "Could not determine this site's domain."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/Keys.php:104
+#, php-format
+msgid "The FormGuard API did not return a site key (HTTP %d). Please try again later."
+msgstr ""
+
+#. translators: {suggestion} is replaced by the corrected email address, e.g. john@gmail.com. Keep {suggestion} untranslated.
+#: includes/Messages.php:147
+msgid "Did you mean {suggestion}?"
+msgstr ""
+
+#: includes/Messages.php:148
+msgid "Please enter an email address like name@example.com."
+msgstr ""
+
+#: includes/Messages.php:149
+msgid "This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you."
+msgstr ""
+
+#: includes/Messages.php:150
+msgid "Please use your own email address, not a shared one like info@."
+msgstr ""
+
+#: includes/Messages.php:151
+msgid "This form needs a work email address. Please use the one from your company."
+msgstr ""
+
+#: includes/Messages.php:152
+msgid "Please double-check this email address."
+msgstr ""
+
+#: includes/Messages.php:153
+msgid "This address can’t receive email. Please check the part after the @."
+msgstr ""
+
+#: includes/Messages.php:154
+msgid "Sorry, this form doesn’t accept addresses from this email provider. Please use another address."
+msgstr ""
+
+#: includes/Messages.php:155
+msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
+msgstr ""
+
+#: includes/Messages.php:156
+msgid "Sorry, this form doesn’t accept phone numbers from this country."
+msgstr ""
+
+#: includes/Messages.php:157
+msgid "Please enter a mobile or landline number."
+msgstr ""
+
+#: includes/Messages.php:158
+msgid "Please enter a web address like example.com."
+msgstr ""
+
+#: includes/Messages.php:159
+msgid "This website could not be reached. Please check the address."
+msgstr ""
+
+#: includes/Messages.php:160
+msgid "This website doesn’t seem to be in use. Please check the address."
+msgstr ""
+
+#: includes/Messages.php:161
+msgid "Please enter a public web address."
+msgstr ""
+
+#: includes/Messages.php:162
+msgid "Please enter your full name."
+msgstr ""
+
+#: includes/Messages.php:163
+msgid "Please leave links out of the name field."
+msgstr ""
+
+#: includes/Messages.php:164
+msgid "We couldn’t check this field yet. Please wait a moment and submit again."
+msgstr ""
+
+#: includes/Messages.php:165
+msgid "Please check this field."
+msgstr ""
+
+#: includes/Privacy.php:34
+msgid "This site uses FormGuard to check the email address, phone number and web address fields of its forms for mistakes, such as a misspelt email provider."
+msgstr ""
+
+#: includes/Privacy.php:35
+msgid "Checks run in your browser and on this site's server. A record of checks that found a problem is kept in this site's own database for a limited time: the time, the form, the field type, the result, the email domain and a shortened address (for example j***@example.com), a shortened phone number, the host of a web address, and a one-way hash of the value. Full email addresses are not stored in this record."
+msgstr ""
+
+#. translators: 1: privacy policy URL, 2: terms URL
+#: includes/Privacy.php:39
+#, php-format
+msgid "When you fill in a form, your browser also sends the following to the FormGuard check service (formguard.org): the domain of your email address and a one-way hash of the address (never the address itself), phone numbers and web addresses you enter, your IP address and basic browser signals. Message text is never sent. See the <a href=\"%1$s\">FormGuard privacy policy</a> and <a href=\"%2$s\">terms</a>."
+msgstr ""
+
+#. translators: 1: privacy policy URL, 2: terms URL
+#: includes/Privacy.php:42
+#, php-format
+msgid "When you fill in a form, your browser also sends the following to the FormGuard check service (formguard.org): the domain of your email address and a one-way hash of the address (never the address itself), phone numbers and web addresses you enter, and your IP address. Message text is never sent. See the <a href=\"%1$s\">FormGuard privacy policy</a> and <a href=\"%2$s\">terms</a>."
+msgstr ""
+
+#: includes/Privacy.php:61
+#: includes/Privacy.php:75
+#: includes/Privacy.php:94
+msgid "FormGuard check log"
+msgstr ""
+
+#: includes/Privacy.php:98
+msgid "Time (UTC)"
+msgstr ""
+
+#: includes/Privacy.php:110
+msgid "Stored value"
+msgstr ""

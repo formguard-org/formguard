@@ -1,0 +1,240 @@
+{
+  "$comment": "Single source of truth for FormGuard's visitor-facing messages, in every client (widget, WordPress plugin, Node and Python SDKs). Edit this file, then run `node open/spec/gen_messages.mjs`; `--check` fails when a generated copy is out of date. Placeholders ({suggestion}) must appear identically in every language. Voice: marketing/brand.md section 7 and marketing/messaging.md (polite, say what to do, never accuse, no technical words).",
+  "version": 1,
+  "languages": ["en", "nl", "de", "fr", "es"],
+  "messages": {
+    "email_typo": {
+      "when": "The domain looks like a misspelling of a common provider and we have the corrected address (one-click fix).",
+      "translators": "{suggestion} is replaced by the corrected email address, e.g. john@gmail.com. Keep {suggestion} untranslated.",
+      "en": "Did you mean {suggestion}?",
+      "nl": "Bedoelde je {suggestion}?",
+      "de": "Meintest du {suggestion}?",
+      "fr": "Vouliez-vous dire {suggestion} ?",
+      "es": "¿Quisiste decir {suggestion}?"
+    },
+    "email_syntax": {
+      "when": "The email address is not well-formed.",
+      "en": "Please enter an email address like name@example.com.",
+      "nl": "Vul een e-mailadres in zoals naam@voorbeeld.nl.",
+      "de": "Bitte gib eine E-Mail-Adresse wie name@beispiel.de ein.",
+      "fr": "Veuillez saisir une adresse e-mail comme nom@exemple.fr.",
+      "es": "Introduce una dirección de correo como nombre@ejemplo.com."
+    },
+    "email_disposable": {
+      "when": "The domain belongs to a disposable (temporary inbox) provider.",
+      "en": "This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you.",
+      "nl": "Dit lijkt een tijdelijk e-mailadres. Gebruik een adres dat je houdt, zodat ons antwoord aankomt.",
+      "de": "Das sieht nach einem Wegwerf-Postfach aus. Bitte verwende eine Adresse, die du behältst, damit unsere Antwort ankommt.",
+      "fr": "Cette adresse semble temporaire. Veuillez utiliser une adresse que vous garderez, pour que notre réponse vous parvienne.",
+      "es": "Parece un buzón temporal. Usa una dirección que vayas a conservar para que te llegue nuestra respuesta."
+    },
+    "email_role": {
+      "when": "A role address such as info@ or sales@ (site rule).",
+      "en": "Please use your own email address, not a shared one like info@.",
+      "nl": "Gebruik je eigen e-mailadres, geen gedeeld adres zoals info@.",
+      "de": "Bitte verwende deine eigene E-Mail-Adresse, keine gemeinsame wie info@.",
+      "fr": "Veuillez utiliser votre propre adresse e-mail, pas une adresse partagée comme info@.",
+      "es": "Usa tu propia dirección de correo, no una compartida como info@."
+    },
+    "email_free": {
+      "when": "A free provider such as Gmail while the site requires work addresses (site rule).",
+      "en": "This form needs a work email address. Please use the one from your company.",
+      "nl": "Dit formulier vraagt om een zakelijk e-mailadres. Gebruik dat van je bedrijf.",
+      "de": "Dieses Formular braucht eine geschäftliche E-Mail-Adresse. Bitte verwende die deiner Firma.",
+      "fr": "Ce formulaire demande une adresse e-mail professionnelle. Veuillez utiliser celle de votre entreprise.",
+      "es": "Este formulario necesita una dirección de correo del trabajo. Usa la de tu empresa."
+    },
+    "email_gibberish": {
+      "when": "The address looks like random input, or a suspected typo for which no correction is available.",
+      "en": "Please double-check this email address.",
+      "nl": "Controleer dit e-mailadres nog even.",
+      "de": "Bitte überprüfe diese E-Mail-Adresse noch einmal.",
+      "fr": "Veuillez vérifier à nouveau cette adresse e-mail.",
+      "es": "Revisa de nuevo esta dirección de correo."
+    },
+    "email_domain": {
+      "when": "The domain does not exist, has no mail server, declares it accepts no mail, or is parked.",
+      "en": "This address can’t receive email. Please check the part after the @.",
+      "nl": "Op dit adres kan geen e-mail aankomen. Controleer het deel na de @.",
+      "de": "Diese Adresse kann keine E-Mails empfangen. Bitte überprüfe den Teil nach dem @.",
+      "fr": "Cette adresse ne peut pas recevoir d’e-mails. Veuillez vérifier la partie après le @.",
+      "es": "Esta dirección no puede recibir correo. Revisa la parte después de la @."
+    },
+    "email_blocked": {
+      "when": "The email domain is on the site's own block-list (WordPress plugin).",
+      "en": "Sorry, this form doesn’t accept addresses from this email provider. Please use another address.",
+      "nl": "Sorry, dit formulier accepteert geen adressen van deze e-mailprovider. Gebruik een ander adres.",
+      "de": "Dieses Formular akzeptiert leider keine Adressen dieses E-Mail-Anbieters. Bitte verwende eine andere Adresse.",
+      "fr": "Désolé, ce formulaire n’accepte pas les adresses de ce fournisseur e-mail. Veuillez utiliser une autre adresse.",
+      "es": "Lo sentimos, este formulario no acepta direcciones de este proveedor de correo. Usa otra dirección."
+    },
+    "phone_invalid": {
+      "when": "The phone number cannot exist (bad characters, too short or long, not valid for its country).",
+      "en": "Please check this phone number. From abroad? Start with your country code, e.g. +44.",
+      "nl": "Controleer dit telefoonnummer. Uit het buitenland? Begin met je landcode, bijv. +32.",
+      "de": "Bitte überprüfe diese Telefonnummer. Aus dem Ausland? Beginne mit deiner Ländervorwahl, z. B. +43.",
+      "fr": "Veuillez vérifier ce numéro de téléphone. Depuis l’étranger ? Commencez par l’indicatif de votre pays, par ex. +32.",
+      "es": "Revisa este número de teléfono. ¿Desde el extranjero? Empieza con el prefijo de tu país, p. ej. +52."
+    },
+    "phone_country": {
+      "when": "The number belongs to a country the site does not accept (site rule).",
+      "en": "Sorry, this form doesn’t accept phone numbers from this country.",
+      "nl": "Sorry, dit formulier accepteert geen telefoonnummers uit dit land.",
+      "de": "Dieses Formular akzeptiert leider keine Telefonnummern aus diesem Land.",
+      "fr": "Désolé, ce formulaire n’accepte pas les numéros de téléphone de ce pays.",
+      "es": "Lo sentimos, este formulario no acepta números de teléfono de este país."
+    },
+    "phone_type": {
+      "when": "A VoIP or premium-rate number (site rule).",
+      "en": "Please enter a mobile or landline number.",
+      "nl": "Vul een mobiel of vast nummer in.",
+      "de": "Bitte gib eine Handy- oder Festnetznummer ein.",
+      "fr": "Veuillez saisir un numéro de mobile ou de ligne fixe.",
+      "es": "Introduce un número móvil o fijo."
+    },
+    "url_invalid": {
+      "when": "The web address is malformed or not http(s).",
+      "en": "Please enter a web address like example.com.",
+      "nl": "Vul een webadres in zoals voorbeeld.nl.",
+      "de": "Bitte gib eine Webadresse wie beispiel.de ein.",
+      "fr": "Veuillez saisir une adresse web comme exemple.fr.",
+      "es": "Introduce una dirección web como ejemplo.com."
+    },
+    "url_unreachable": {
+      "when": "The domain does not exist or the website does not respond.",
+      "en": "This website could not be reached. Please check the address.",
+      "nl": "Deze website is niet bereikbaar. Controleer het adres.",
+      "de": "Diese Website ist nicht erreichbar. Bitte überprüfe die Adresse.",
+      "fr": "Ce site est injoignable. Veuillez vérifier l’adresse.",
+      "es": "No se puede acceder a este sitio web. Revisa la dirección."
+    },
+    "url_parked": {
+      "when": "The website answers, but with a parked (for sale / placeholder) page.",
+      "en": "This website doesn’t seem to be in use. Please check the address.",
+      "nl": "Deze website lijkt niet in gebruik. Controleer het adres.",
+      "de": "Diese Website scheint nicht genutzt zu werden. Bitte überprüfe die Adresse.",
+      "fr": "Ce site ne semble pas utilisé. Veuillez vérifier l’adresse.",
+      "es": "Este sitio web no parece estar en uso. Revisa la dirección."
+    },
+    "url_private": {
+      "when": "The address points to a private or local network.",
+      "en": "Please enter a public web address.",
+      "nl": "Vul een openbaar webadres in.",
+      "de": "Bitte gib eine öffentliche Webadresse ein.",
+      "fr": "Veuillez saisir une adresse web publique.",
+      "es": "Introduce una dirección web pública."
+    },
+    "name_invalid": {
+      "when": "The name is too short, looks like random input or contains profanity (site rules, browser only).",
+      "en": "Please enter your full name.",
+      "nl": "Vul je volledige naam in.",
+      "de": "Bitte gib deinen vollständigen Namen ein.",
+      "fr": "Veuillez saisir votre nom complet.",
+      "es": "Introduce tu nombre completo."
+    },
+    "name_url": {
+      "when": "The name contains a link (site rule, browser only).",
+      "en": "Please leave links out of the name field.",
+      "nl": "Laat links weg uit het naamveld.",
+      "de": "Bitte lass Links aus dem Namensfeld weg.",
+      "fr": "Veuillez ne pas mettre de lien dans le champ du nom.",
+      "es": "No incluyas enlaces en el campo del nombre."
+    },
+    "retry": {
+      "when": "Server side, fail mode \"closed\": the field has no usable verdict yet (reason unverified). Resubmitting after the browser script has checked it works.",
+      "en": "We couldn’t check this field yet. Please wait a moment and submit again.",
+      "nl": "We konden dit veld nog niet controleren. Wacht even en verstuur het formulier opnieuw.",
+      "de": "Wir konnten dieses Feld noch nicht prüfen. Bitte warte kurz und sende das Formular erneut ab.",
+      "fr": "Nous n’avons pas encore pu vérifier ce champ. Veuillez patienter un instant et renvoyer le formulaire.",
+      "es": "Aún no hemos podido comprobar este campo. Espera un momento y vuelve a enviar el formulario."
+    },
+    "generic": {
+      "when": "Any reason without its own message (e.g. a reason code added to the API later).",
+      "en": "Please check this field.",
+      "nl": "Controleer dit veld.",
+      "de": "Bitte überprüfe dieses Feld.",
+      "fr": "Veuillez vérifier ce champ.",
+      "es": "Revisa este campo."
+    }
+  },
+  "reasons": {
+    "$comment": "reason code -> message key, per field type (open/spec/README.md section 5, plus client-only codes: blocklisted = WordPress block-list, unverified = fail mode closed). `any` applies to every type. A code not listed here gets `fallback`.",
+    "email": {
+      "syntax": "email_syntax",
+      "typo_suspected": "email_typo",
+      "domain_not_found": "email_domain",
+      "no_mx": "email_domain",
+      "null_mx": "email_domain",
+      "parked_domain": "email_domain",
+      "disposable": "email_disposable",
+      "role_account": "email_role",
+      "free_provider": "email_free",
+      "gibberish": "email_gibberish",
+      "blocklisted": "email_blocked"
+    },
+    "phone": {
+      "unparseable": "phone_invalid",
+      "invalid_for_region": "phone_invalid",
+      "too_short": "phone_invalid",
+      "too_long": "phone_invalid",
+      "country_not_allowed": "phone_country",
+      "voip": "phone_type",
+      "premium_rate": "phone_type"
+    },
+    "url": {
+      "syntax": "url_invalid",
+      "unsupported_scheme": "url_invalid",
+      "domain_not_found": "url_unreachable",
+      "unreachable": "url_unreachable",
+      "parked_domain": "url_parked",
+      "private_address": "url_private"
+    },
+    "name": {
+      "gibberish": "name_invalid",
+      "profanity": "name_invalid",
+      "too_short": "name_invalid",
+      "contains_url": "name_url"
+    },
+    "any": {
+      "unverified": "retry"
+    }
+  },
+  "fallback": "generic",
+  "without_suggestion": {
+    "$comment": "A message whose placeholder value is missing is replaced by this key (a suspected typo without a corrected address).",
+    "email_typo": "email_gibberish"
+  },
+  "priority": {
+    "$comment": "When several reasons block one field, the visitor sees the message for the first reason in this order (stable sort; codes not listed keep their order after the listed ones). typo_suspected goes first because its message carries the one-click fix (gmial.com is also on the disposable list and has no MX) -- but only when a corrected address exists; without one it goes last. Clients also return their blocking reasons in this order.",
+    "order": [
+      "typo_suspected",
+      "blocklisted",
+      "syntax",
+      "unsupported_scheme",
+      "unparseable",
+      "too_short",
+      "too_long",
+      "invalid_for_region",
+      "domain_not_found",
+      "no_mx",
+      "null_mx",
+      "parked_domain",
+      "disposable",
+      "country_not_allowed",
+      "private_address",
+      "unreachable",
+      "voip",
+      "premium_rate",
+      "contains_url",
+      "role_account",
+      "free_provider",
+      "gibberish",
+      "profanity",
+      "unverified"
+    ]
+  },
+  "aliases": {
+    "$comment": "Old message keys still accepted in site overrides: old -> current.",
+    "phone_voip": "phone_type"
+  }
+}

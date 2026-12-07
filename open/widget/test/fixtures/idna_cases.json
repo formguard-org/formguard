@@ -1,0 +1,12380 @@
+[
+{
+"input": "user@under_score.com",
+"domain": null
+},
+{
+"input": "user@-lead.com",
+"domain": null
+},
+{
+"input": "user@trail-.com",
+"domain": null
+},
+{
+"input": "user@a--b.com",
+"domain": "a--b.com"
+},
+{
+"input": "user@ab--cd.com",
+"domain": null
+},
+{
+"input": "user@a..b.com",
+"domain": null
+},
+{
+"input": "user@1.2.3.4",
+"domain": "1.2.3.4"
+},
+{
+"input": "user@0x7f.1",
+"domain": "0x7f.1"
+},
+{
+"input": "user@☃.net",
+"domain": null
+},
+{
+"input": "user@xn--n3h.net",
+"domain": null
+},
+{
+"input": "user@example.com.",
+"domain": "example.com"
+},
+{
+"input": "user@EXAMPLE.com",
+"domain": "example.com"
+},
+{
+"input": "user@ex!ample.com",
+"domain": null
+},
+{
+"input": "user@faß.de",
+"domain": "xn--fa-hia.de"
+},
+{
+"input": "user@ｅｘａｍｐｌｅ.com",
+"domain": "example.com"
+},
+{
+"input": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+"domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+},
+{
+"input": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+"domain": null
+},
+{
+"input": "user@xn--abc.com",
+"domain": null
+},
+{
+"input": "user@xn--mller-kva.de",
+"domain": "xn--mller-kva.de"
+},
+{
+"input": "user@é.com",
+"domain": "xn--9ca.com"
+},
+{
+"input": "user@exa‍mple.com",
+"domain": null
+},
+{
+"input": "user@日本。jp",
+"domain": "xn--wgv71a.jp"
+},
+{
+"input": "user@Ⅻ.com",
+"domain": "xii.com"
+},
+{
+"input": "user@x́.com",
+"domain": "xn--x-xbb.com"
+},
+{
+"input": "user@́x.com",
+"domain": null
+},
+{
+"input": "user@col·legi.cat",
+"domain": "xn--collegi-xma.cat"
+},
+{
+"input": "user@co·legi.cat",
+"domain": null
+},
+{
+"input": "user@ex%41mple.com",
+"domain": null
+},
+{
+"input": "user@例え.テスト",
+"domain": "xn--r8jz45g.xn--zckzah"
+},
+{
+"input": "user@παράδειγμα.δοκιμή",
+"domain": "xn--hxajbheg2az3al.xn--jxalpdlp"
+},
+{
+"input": "user@пример.рф",
+"domain": "xn--e1afmkfd.xn--p1ai"
+},
+{
+"input": "user@مثال.إختبار",
+"domain": "xn--mgbh0fb.xn--kgbechtv"
+},
+{
+"input": "user@xn--.com",
+"domain": null
+},
+{
+"input": "user@xn--a-.com",
+"domain": null
+},
+{
+"input": "user@XN--MLLER-KVA.DE",
+"domain": "xn--mller-kva.de"
+},
+{
+"input": "user@ß.de",
+"domain": "xn--zca.de"
+},
+{
+"input": "user@ς.gr",
+"domain": "xn--3xa.gr"
+},
+{
+"input": "user@İstanbul.tr",
+"domain": "xn--istanbul-o0e.tr"
+},
+{
+"input": "user@straße.de",
+"domain": "xn--strae-oqa.de"
+},
+{
+"input": "user@exa mple.com",
+"domain": null
+},
+{
+"input": "user@exa\tmple.com",
+"domain": null
+},
+{
+"input": "user@[1.2.3.4]",
+"domain": null
+},
+{
+"input": "user@localhost",
+"domain": "localhost"
+},
+{
+"input": "user@a.b.c.d.e.f",
+"domain": "a.b.c.d.e.f"
+},
+{
+"input": "user@😀.com",
+"domain": null
+},
+{
+"input": "user@xn--i-7iq.ws",
+"domain": null
+},
+{
+"input": "user@mañana.com",
+"domain": "xn--maana-pta.com"
+},
+{
+"input": "user@ｍａñａｎａ.com",
+"domain": "xn--maana-pta.com"
+},
+{
+"input": "user@x­.com",
+"domain": "x.com"
+},
+{
+"input": "user@a‌b.com",
+"domain": null
+},
+{
+"input": "user@abـc.com",
+"domain": null
+},
+{
+"input": "user@١٢٣.com",
+"domain": null
+},
+{
+"input": "user@١۲.com",
+"domain": null
+},
+{
+"input": "user@a·b.com",
+"domain": null
+},
+{
+"input": "user@l·l.com",
+"domain": "xn--ll-0ea.com"
+},
+{
+"input": "user@kK.com",
+"domain": "kk.com"
+},
+{
+"input": "user@Ⅷ.com",
+"domain": "viii.com"
+},
+{
+"input": "user@x.。",
+"domain": null
+},
+{
+"input": "user@example.com..",
+"domain": null
+},
+{
+"input": "user@.example.com",
+"domain": null
+},
+{
+"input": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddd.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.com",
+"domain": null
+},
+{
+"input": "user@ab〱.jp",
+"domain": null
+},
+{
+"input": "user@ア・イ.jp",
+"domain": "xn--ccke4x.jp"
+},
+{
+"input": "user@a・b.jp",
+"domain": null
+},
+{
+"input": "user@ゔ.jp",
+"domain": "xn--xbk.jp"
+},
+{
+"input": "user@ꥠ.kr",
+"domain": null
+},
+{
+"input": "user@가.kr",
+"domain": "xn--o39a.kr"
+},
+{
+"input": "user@∂-.de",
+"domain": null
+},
+{
+"input": "user@ΩΩzbz².。-بب．ß.%.de",
+"domain": null
+},
+{
+"input": "user@9üüøー²。.。١ı·9．İＡ.jp",
+"domain": null
+},
+{
+"input": "user@。x%．0.№..bß.jp",
+"domain": null
+},
+{
+"input": "user@ー",
+"domain": "xn--wek"
+},
+{
+"input": "user@.z.%。。_aω١ω.Ａ-zx™ı™.de",
+"domain": null
+},
+{
+"input": "user@z-Ω%y·.99Ａー1.c-Ａ∂_ω😀😀.de",
+"domain": null
+},
+{
+"input": "user@。.-∂ب.。",
+"domain": null
+},
+{
+"input": "user@ü😀İ.jp",
+"domain": null
+},
+{
+"input": "user@bＡİア́-.‌™∂xcж_.．.com",
+"domain": null
+},
+{
+"input": "user@بאı—·",
+"domain": null
+},
+{
+"input": "user@.∂ー．x—ø.Ａ.²ü.de",
+"domain": null
+},
+{
+"input": "user@۱アø中ω_0.jp",
+"domain": null
+},
+{
+"input": "user@İıωж∂ı.jp",
+"domain": null
+},
+{
+"input": "user@ーxxy-.jp",
+"domain": null
+},
+{
+"input": "user@y。.0́yー№。́ب.∂²-Ω_١.com",
+"domain": null
+},
+{
+"input": "user@中∂.jp",
+"domain": null
+},
+{
+"input": "user@ア.∂。9Ω.com",
+"domain": null
+},
+{
+"input": "user@—™0—ø·.ب",
+"domain": null
+},
+{
+"input": "user@a.de",
+"domain": "a.de"
+},
+{
+"input": "user@ωø.jp",
+"domain": "xn--pda55l.jp"
+},
+{
+"input": "user@².بא‍İ。بア∂.jp",
+"domain": null
+},
+{
+"input": "user@∂üıc—‍ж",
+"domain": null
+},
+{
+"input": "user@́c.z0ßcc.。",
+"domain": null
+},
+{
+"input": "user@z_z‍².№.de",
+"domain": null
+},
+{
+"input": "user@²™11ßü.com",
+"domain": "xn--2tm11-pqa7r.com"
+},
+{
+"input": "user@cøü—c№é%",
+"domain": null
+},
+{
+"input": "user@．.∂-_。²א.א",
+"domain": null
+},
+{
+"input": "user@İ_.é。.jp",
+"domain": null
+},
+{
+"input": "user@ü-。c.-ー9·1№²ж.cאＡ∂aー-.de",
+"domain": null
+},
+{
+"input": "user@Ω中-ب№.😀²ж—·א.%_ﬁß.jp",
+"domain": null
+},
+{
+"input": "user@zzøж.ßz_.ー.com",
+"domain": null
+},
+{
+"input": "user@۱ß_١😀.ー∂‍😀.y__",
+"domain": null
+},
+{
+"input": "user@9Ωア-ب.ı١™éא．ω.zبー．İ.com",
+"domain": null
+},
+{
+"input": "user@ア0.é‌bcア_-.．ж.de",
+"domain": null
+},
+{
+"input": "user@_ıb№x._-.ー.z—。1",
+"domain": null
+},
+{
+"input": "user@cbж·ー∂_.com",
+"domain": null
+},
+{
+"input": "user@‍Ω‍😀9a.™0№ﬁ.ア²Ａ",
+"domain": null
+},
+{
+"input": "user@éß۱.۱.‍א中·№Ω‍ı.de",
+"domain": null
+},
+{
+"input": "user@0-́ア.ω.jp",
+"domain": "xn--0--9tb8387b.xn--bya.jp"
+},
+{
+"input": "user@üＡé．.́．0ü9א．.1x.de",
+"domain": null
+},
+{
+"input": "user@-éß·‌中x.ß_ー-‌😀.jp",
+"domain": null
+},
+{
+"input": "user@_۱ж.___9ω%-۱.de",
+"domain": null
+},
+{
+"input": "user@‌ω😀",
+"domain": null
+},
+{
+"input": "user@™-%üبİ。-.de",
+"domain": null
+},
+{
+"input": "user@ω·ﬁب.—xı‍‌ー.١",
+"domain": null
+},
+{
+"input": "user@😀.com",
+"domain": null
+},
+{
+"input": "user@0—∂.ßア😀😀-.ü.de",
+"domain": null
+},
+{
+"input": "user@y",
+"domain": "y"
+},
+{
+"input": "user@ß_.-.—ーﬁΩ😀Ａ.jp",
+"domain": null
+},
+{
+"input": "user@-·Ω。ø.de",
+"domain": null
+},
+{
+"input": "user@ǘωz.．אＡéب.-.com",
+"domain": null
+},
+{
+"input": "user@™_№z.jp",
+"domain": null
+},
+{
+"input": "user@ücxω.de",
+"domain": "xn--cx-wka48z.de"
+},
+{
+"input": "user@z%..%ß-™x‌中.-%№.de",
+"domain": null
+},
+{
+"input": "user@z中́üアı_ー.jp",
+"domain": null
+},
+{
+"input": "user@a·bé∂9ßＡ.アーж中١.1∂—بب_0.jp",
+"domain": null
+},
+{
+"input": "user@‌.Ώ.。%z—%.jp",
+"domain": null
+},
+{
+"input": "user@ーＡب.∂́.ー。·．١.jp",
+"domain": null
+},
+{
+"input": "user@。__ı_9aé.∂İ．Ω.jp",
+"domain": null
+},
+{
+"input": "user@١.%ー∂ı．.жüz中.de",
+"domain": null
+},
+{
+"input": "user@éé۱жΩ。№z.‌‍z١0ü%-._.com",
+"domain": null
+},
+{
+"input": "user@.-‍。۱ß-‍.۱c．ーz²жж.com",
+"domain": null
+},
+{
+"input": "user@‌ü²ーüＡ_ω.ω-ı1b.—.de",
+"domain": null
+},
+{
+"input": "user@øＡ.́ü²².№∂😀.jp",
+"domain": null
+},
+{
+"input": "user@xΩ™9‍۱9.de",
+"domain": null
+},
+{
+"input": "user@—0אé.de",
+"domain": null
+},
+{
+"input": "user@0́Ωé1.aΩb9—™",
+"domain": null
+},
+{
+"input": "user@_ıア‌™.ø.com",
+"domain": null
+},
+{
+"input": "user@Ωİx-.ж́_אzＡب。._。.de",
+"domain": null
+},
+{
+"input": "user@ー²cжx۱.∂a.de",
+"domain": null
+},
+{
+"input": "user@.ﬁ_-.😀.jp",
+"domain": null
+},
+{
+"input": "user@²Ａ中c_́._ﬁ‌1",
+"domain": null
+},
+{
+"input": "user@x0.%ı.жİ́‌א.de",
+"domain": null
+},
+{
+"input": "user@中١a‌b‍.™-Ａ-bı.jp",
+"domain": null
+},
+{
+"input": "user@۱%۱İxーب.ア.中ßب.b.com",
+"domain": null
+},
+{
+"input": "user@üب19ωﬁ0Ω",
+"domain": null
+},
+{
+"input": "user@жüー́%.jp",
+"domain": null
+},
+{
+"input": "user@İー1_.de",
+"domain": null
+},
+{
+"input": "user@۱øøaー́Ａ.ーﬁ．%.jp",
+"domain": null
+},
+{
+"input": "user@a№א.·-中.com",
+"domain": null
+},
+{
+"input": "user@..ж№0.jp",
+"domain": null
+},
+{
+"input": "user@—b%ü.jp",
+"domain": null
+},
+{
+"input": "user@ı😀Ａü‌۱😀.‍😀y.№ωé.́_",
+"domain": null
+},
+{
+"input": "user@ア١∂",
+"domain": null
+},
+{
+"input": "user@z.∂İy.אßω.xbΩİ.jp",
+"domain": null
+},
+{
+"input": "user@_א中。.éß™١א.中c∂²Ωx́ω.jp",
+"domain": null
+},
+{
+"input": "user@-ı№",
+"domain": null
+},
+{
+"input": "user@ı²1.。.中ＡΩωא-a.com",
+"domain": null
+},
+{
+"input": "user@—9_。0.yc‍.١Ａ.de",
+"domain": null
+},
+{
+"input": "user@۱Ａ0.بé-ω中—.№.b-Ω",
+"domain": null
+},
+{
+"input": "user@é.-‌-.²éﬁ😀．üﬁ.com",
+"domain": null
+},
+{
+"input": "user@ü.com",
+"domain": "xn--tda.com"
+},
+{
+"input": "user@—-ﬁ1ﬁ۱.Ａ١%∂²ー.Ω·xﬁé².de",
+"domain": null
+},
+{
+"input": "user@_ﬁ%ーΩ_a™.Ω._́é№_ﬁ.de",
+"domain": null
+},
+{
+"input": "user@ωжaøz.№.a_Ａω.de",
+"domain": null
+},
+{
+"input": "user@アa-.ﬁﬁ.com",
+"domain": null
+},
+{
+"input": "user@yß№א١.بx。_ßac.²中Ａ.de",
+"domain": null
+},
+{
+"input": "user@。ب‌-ア",
+"domain": null
+},
+{
+"input": "user@-1ø²1.jp",
+"domain": null
+},
+{
+"input": "user@%ı‍™ω.́y—.de",
+"domain": null
+},
+{
+"input": "user@a.‍אé_Ａø_.-‍Ａﬁ",
+"domain": null
+},
+{
+"input": "user@ß١№😀.9ø.com",
+"domain": null
+},
+{
+"input": "user@。ıİ‍_ı-.ーبß۱-ーΩ1.jp",
+"domain": null
+},
+{
+"input": "user@·بא-بø.de",
+"domain": null
+},
+{
+"input": "user@אب。жω١._é—_‍۱",
+"domain": null
+},
+{
+"input": "user@0ж-²..com",
+"domain": null
+},
+{
+"input": "user@۱.😀xж.jp",
+"domain": null
+},
+{
+"input": "user@١1。øＡ-ж1.jp",
+"domain": null
+},
+{
+"input": "user@١∂ß。.ßıж.c1ωωyー中x.de",
+"domain": null
+},
+{
+"input": "user@bİ.ıー·‌．é中א.ß_.de",
+"domain": null
+},
+{
+"input": "user@́™1éא́bー.ﬁ",
+"domain": null
+},
+{
+"input": "user@אøא.жＡø-1אß_.١∂́١-№b.de",
+"domain": null
+},
+{
+"input": "user@0١ωΩ0．.jp",
+"domain": null
+},
+{
+"input": "user@Ａ．—x١‍0.‌۱ı²éx😀..אß.com",
+"domain": null
+},
+{
+"input": "user@ب",
+"domain": "xn--ngb"
+},
+{
+"input": "user@c·بＡ·.y²ü_∂́",
+"domain": null
+},
+{
+"input": "user@_².cé1😀b.™ア.com",
+"domain": null
+},
+{
+"input": "user@۱.ーア1😀..com",
+"domain": null
+},
+{
+"input": "user@y😀0-",
+"domain": null
+},
+{
+"input": "user@9.com",
+"domain": "9.com"
+},
+{
+"input": "user@-∂c۱aー.9—жy1中.de",
+"domain": null
+},
+{
+"input": "user@ø²‍。.ω‍.アİé-.de",
+"domain": null
+},
+{
+"input": "user@x-۱Ａ².%.ω-™İ.com",
+"domain": null
+},
+{
+"input": "user@axüﬁ😀‍.ж.。ア∂9-",
+"domain": null
+},
+{
+"input": "user@ーア.yİ.xアé—ーب́_.jp",
+"domain": null
+},
+{
+"input": "user@İж∂ア😀._yア.—1zﬁ∂ﬁ.de",
+"domain": null
+},
+{
+"input": "user@١١bΩ.de",
+"domain": null
+},
+{
+"input": "user@ø．.com",
+"domain": null
+},
+{
+"input": "user@ac№😀.%№b．cΩ．.bー.de",
+"domain": null
+},
+{
+"input": "user@́xب№",
+"domain": null
+},
+{
+"input": "user@ßéω.жω_—xω١..éß١.com",
+"domain": null
+},
+{
+"input": "user@ア‌b۱yﬁİא.jp",
+"domain": null
+},
+{
+"input": "user@·.۱ωж.jp",
+"domain": null
+},
+{
+"input": "user@9。Ω_²-a.·‍%.de",
+"domain": null
+},
+{
+"input": "user@bﬁ-ω_9.№z中Ω™ア。.1.de",
+"domain": null
+},
+{
+"input": "user@ب.9.de",
+"domain": "xn--ngb.9.de"
+},
+{
+"input": "user@1ωＡzＡア%.—‌.١9ß中ﬁΩı‌",
+"domain": null
+},
+{
+"input": "user@ー-b²😀.jp",
+"domain": null
+},
+{
+"input": "user@x_ß.．ж‍中.de",
+"domain": null
+},
+{
+"input": "user@‍😀بＡ№İ.۱.∂a.com",
+"domain": null
+},
+{
+"input": "user@ı",
+"domain": "xn--cfa"
+},
+{
+"input": "user@😀.∂b.jp",
+"domain": null
+},
+{
+"input": "user@∂0ж_.a-x9אøー.‌a😀Ω.com",
+"domain": null
+},
+{
+"input": "user@中_.de",
+"domain": null
+},
+{
+"input": "user@ﬁ۱0∂∂—",
+"domain": null
+},
+{
+"input": "user@。。™۱.．😀",
+"domain": null
+},
+{
+"input": "user@%アıßΩ.yﬁא中ー.com",
+"domain": null
+},
+{
+"input": "user@-.%Ａß中.jp",
+"domain": null
+},
+{
+"input": "user@ж.‌é",
+"domain": null
+},
+{
+"input": "user@—.com",
+"domain": null
+},
+{
+"input": "user@%z—İ.بy‍.com",
+"domain": null
+},
+{
+"input": "user@．™b。._a.cア·۱-.jp",
+"domain": null
+},
+{
+"input": "user@-9ø",
+"domain": null
+},
+{
+"input": "user@_-ıø_ı.№—",
+"domain": null
+},
+{
+"input": "user@9z·．۱.com",
+"domain": null
+},
+{
+"input": "user@1Ａ1.com",
+"domain": "1a1.com"
+},
+{
+"input": "user@Ω·",
+"domain": null
+},
+{
+"input": "user@ωＡøı.Ω.۱™.jp",
+"domain": "xn--a-5ga5o15h.xn--bya.xn--tm-mbe.jp"
+},
+{
+"input": "user@0Ａﬁ۱.yxアxア%",
+"domain": null
+},
+{
+"input": "user@_Ａーア_.ßж№·́№.jp",
+"domain": null
+},
+{
+"input": "user@é∂ж··yＡy.😀ı.·ー.jp",
+"domain": null
+},
+{
+"input": "user@אΩω．c.c.jp",
+"domain": null
+},
+{
+"input": "user@ア·ب_．é.de",
+"domain": null
+},
+{
+"input": "user@é.com",
+"domain": "xn--9ca.com"
+},
+{
+"input": "user@．_%ø0۱‍😀.中™b∂ω‍۱Ω",
+"domain": null
+},
+{
+"input": "user@²א١x9-²۱.de",
+"domain": null
+},
+{
+"input": "user@中́zبý.Ａ．a.。‍Ａßωא",
+"domain": null
+},
+{
+"input": "user@_x-.-ﬁ.de",
+"domain": null
+},
+{
+"input": "user@．.‌אب.com",
+"domain": null
+},
+{
+"input": "user@ızaß.‌·™№😀۱..bーß·.com",
+"domain": null
+},
+{
+"input": "user@ycc∂ﬁ中́İ.א́c。.ııΩø1xüy.jp",
+"domain": null
+},
+{
+"input": "user@。№ü.жaﬁ_ー́∂.øø·Ａ9بＡ.com",
+"domain": null
+},
+{
+"input": "user@é².y.de",
+"domain": "xn--2-9fa.y.de"
+},
+{
+"input": "user@ー‍中a0ßy1.com",
+"domain": null
+},
+{
+"input": "user@İ中-.com",
+"domain": null
+},
+{
+"input": "user@ya².-‍ωüアx-b.Ωßøア№😀ß9",
+"domain": null
+},
+{
+"input": "user@ア²·_.中∂жبüc.jp",
+"domain": null
+},
+{
+"input": "user@ü．·.アＡא.de",
+"domain": null
+},
+{
+"input": "user@Ω²—ア·_ø².de",
+"domain": null
+},
+{
+"input": "user@·b.ж1א中bΩー.ü",
+"domain": null
+},
+{
+"input": "user@ız.۱‌Ώx1ω۱.de",
+"domain": null
+},
+{
+"input": "user@-ı·9．١א9.—.z.com",
+"domain": null
+},
+{
+"input": "user@x9yz.😀.-İبb%.jp",
+"domain": null
+},
+{
+"input": "user@。．№9.№·بb_ب",
+"domain": null
+},
+{
+"input": "user@-ücж.́😀.ω9ーx.de",
+"domain": null
+},
+{
+"input": "user@İ‌™™ア.א۱́‍zb.jp",
+"domain": null
+},
+{
+"input": "user@アü№Ａ.de",
+"domain": "xn--noa-goa3012d.de"
+},
+{
+"input": "user@😀ßーü.²üø™y.y。۱∂é.jp",
+"domain": null
+},
+{
+"input": "user@∂.ж‌ﬁ́ﬁ%b.de",
+"domain": null
+},
+{
+"input": "user@ア中b_😀-0—.de",
+"domain": null
+},
+{
+"input": "user@。y‌。_‍0.aı😀中.ж·.com",
+"domain": null
+},
+{
+"input": "user@ω™Ａ™‍.ü.de",
+"domain": null
+},
+{
+"input": "user@—ب.ー²ب.com",
+"domain": null
+},
+{
+"input": "user@1.de",
+"domain": "1.de"
+},
+{
+"input": "user@ﬁ😀a-.😀ب.™ア.·cı‍بx中.jp",
+"domain": null
+},
+{
+"input": "user@ø‍Ａ́_.۱™∂bω—.de",
+"domain": null
+},
+{
+"input": "user@a.9.ü😀ø_.ø№™-²a‌.com",
+"domain": null
+},
+{
+"input": "user@жø١ø%cß.de",
+"domain": null
+},
+{
+"input": "user@-١İ-İü-ー.۱ﬁωжß.．-بø。—١.jp",
+"domain": null
+},
+{
+"input": "user@ßüİßİ-ü_.com",
+"domain": null
+},
+{
+"input": "user@09.com",
+"domain": "09.com"
+},
+{
+"input": "user@üa.-™c😀א．.ω.øΩ.jp",
+"domain": null
+},
+{
+"input": "user@²ア.9アaø0üǘ.™™．yaé。",
+"domain": "xn--2-feu.xn--9a0-1nav43kq36p.tmtm.xn--ya-cja."
+},
+{
+"input": "user@ب%—ßﬁ1.com",
+"domain": null
+},
+{
+"input": "user@zאж.ı😀№№.ü%№.jp",
+"domain": null
+},
+{
+"input": "user@-%アアΩı-._—。.∂",
+"domain": null
+},
+{
+"input": "user@Ω²—™ж.üﬁ™.jp",
+"domain": null
+},
+{
+"input": "user@%%中™-ıa.．.アب中ı́ー²",
+"domain": null
+},
+{
+"input": "user@アж.yאy²1x",
+"domain": null
+},
+{
+"input": "user@中ー.·‌№ﬁß.jp",
+"domain": null
+},
+{
+"input": "user@．²ア.com",
+"domain": null
+},
+{
+"input": "user@ı.jp",
+"domain": "xn--cfa.jp"
+},
+{
+"input": "user@ー9_aب²жא.jp",
+"domain": null
+},
+{
+"input": "user@∂y∂.jp",
+"domain": null
+},
+{
+"input": "user@ıΩ．.ж.中.jp",
+"domain": null
+},
+{
+"input": "user@é9_éー™ب%.．c™ı.de",
+"domain": null
+},
+{
+"input": "user@ü_²9ß9ア.de",
+"domain": null
+},
+{
+"input": "user@ー.ーaωz。😀aﬁ.jp",
+"domain": null
+},
+{
+"input": "user@cx.y.😀yé😀.com",
+"domain": null
+},
+{
+"input": "user@é۱ı.ب%.com",
+"domain": null
+},
+{
+"input": "user@ω_xİ．́。b.jp",
+"domain": null
+},
+{
+"input": "user@0—.∂_́ＡжΩ.ß.com",
+"domain": null
+},
+{
+"input": "user@_—ж١١1Ａ.。²xωب9١².com",
+"domain": null
+},
+{
+"input": "user@yü..‍á.‌b.jp",
+"domain": null
+},
+{
+"input": "user@bı۱．.ب.中™中ア²",
+"domain": null
+},
+{
+"input": "user@%.-Ａ²1z.com",
+"domain": null
+},
+{
+"input": "user@-cﬁ😀c😀.ß91Ａ。́.jp",
+"domain": null
+},
+{
+"input": "user@‍²۱a.com",
+"domain": null
+},
+{
+"input": "user@Ａア∂üy.ø‍_ab.-éc",
+"domain": null
+},
+{
+"input": "user@1İ²№١ﬁ.中ー́😀--b.com",
+"domain": null
+},
+{
+"input": "user@۱·üאー0́_.‍.‌ﬁΏ‌İa‌.de",
+"domain": null
+},
+{
+"input": "user@ü0..z中acー.de",
+"domain": null
+},
+{
+"input": "user@·aýa№۱.jp",
+"domain": null
+},
+{
+"input": "user@²．.жyéǘ%.ーyア😀1xж.de",
+"domain": null
+},
+{
+"input": "user@ア.١中İaж́",
+"domain": null
+},
+{
+"input": "user@ø0y。жﬁ9١.éΩ_z",
+"domain": null
+},
+{
+"input": "user@ب-aー۱üω.1Ω%‍—ü.²aΩא.com",
+"domain": null
+},
+{
+"input": "user@ß.א.²‌۱%1アİ.com",
+"domain": null
+},
+{
+"input": "user@∂‌жyø№x..。ﬁ.com",
+"domain": null
+},
+{
+"input": "user@א‌ωü.Ω.de",
+"domain": null
+},
+{
+"input": "user@%.com",
+"domain": null
+},
+{
+"input": "user@ア-.．xéﬁ_.jp",
+"domain": null
+},
+{
+"input": "user@ab.Ａ%.com",
+"domain": null
+},
+{
+"input": "user@0_²‌%.jp",
+"domain": null
+},
+{
+"input": "user@۱--Ω.ﬁ1a.‌üzﬁyﬁ.jp",
+"domain": null
+},
+{
+"input": "user@۱١ー.。№ıー",
+"domain": null
+},
+{
+"input": "user@_9́.c.com",
+"domain": null
+},
+{
+"input": "user@b™·-_ﬁ．.com",
+"domain": null
+},
+{
+"input": "user@a‌.😀--1-№Ａ́",
+"domain": null
+},
+{
+"input": "user@。ß",
+"domain": null
+},
+{
+"input": "user@ーıcア1²ü。.№א.jp",
+"domain": null
+},
+{
+"input": "user@‍cxא́ß—.Ω.بz—",
+"domain": null
+},
+{
+"input": "user@‌Ωc_xıüﬁ.İーb.ß.ب—中．́İ",
+"domain": null
+},
+{
+"input": "user@😀😀99",
+"domain": null
+},
+{
+"input": "user@∂.com",
+"domain": null
+},
+{
+"input": "user@.😀1axΩ²",
+"domain": null
+},
+{
+"input": "user@9-²écü‌.‌Ω.%",
+"domain": null
+},
+{
+"input": "user@́א．Ωa١.com",
+"domain": null
+},
+{
+"input": "user@ж۱‌yωzＡ-.com",
+"domain": null
+},
+{
+"input": "user@xωﬁı‍_%.de",
+"domain": null
+},
+{
+"input": "user@жﬁ.üж..אx_ø_.۱‌ﬁ۱Ω😀ب.de",
+"domain": null
+},
+{
+"input": "user@Ω‌.۱∂1ア́1‍ı.™_-。.com",
+"domain": null
+},
+{
+"input": "user@∂．.™—ı.x9.com",
+"domain": null
+},
+{
+"input": "user@ー—Ω9.com",
+"domain": null
+},
+{
+"input": "user@אbİy۱ω.²9.c۱١．%.jp",
+"domain": null
+},
+{
+"input": "user@№١--ü．א.x‌。アb.de",
+"domain": null
+},
+{
+"input": "user@ßaéx-bب.com",
+"domain": null
+},
+{
+"input": "user@😀üb.Ωßıω中·。",
+"domain": null
+},
+{
+"input": "user@1ﬁı١.com",
+"domain": null
+},
+{
+"input": "user@۱١Ω™.ø0a.jp",
+"domain": null
+},
+{
+"input": "user@ßø。_ーø²Ω.。ø中-üz‍.İ．xー😀‍",
+"domain": null
+},
+{
+"input": "user@_‌.com",
+"domain": null
+},
+{
+"input": "user@_١9İ∂ー-_.Ω11‍。éü.øa.№üb.com",
+"domain": null
+},
+{
+"input": "user@．1アא%ー.de",
+"domain": null
+},
+{
+"input": "user@²İı‍．.de",
+"domain": null
+},
+{
+"input": "user@-ж9.com",
+"domain": null
+},
+{
+"input": "user@．™ωıﬁ.jp",
+"domain": null
+},
+{
+"input": "user@Ａ‍Ａ١۱.jp",
+"domain": null
+},
+{
+"input": "user@‌x-жé‌.Ａ中😀9Ａb-_.jp",
+"domain": null
+},
+{
+"input": "user@ıーy-.de",
+"domain": null
+},
+{
+"input": "user@。∂™c.b—İø·．.jp",
+"domain": null
+},
+{
+"input": "user@_́́∂0жé._™.jp",
+"domain": null
+},
+{
+"input": "user@№。..中№™۱.中-．™Ωa.de",
+"domain": null
+},
+{
+"input": "user@%1_∂%²—.y_‌．%אーא.İωßω.jp",
+"domain": null
+},
+{
+"input": "user@_.ü_.jp",
+"domain": null
+},
+{
+"input": "user@ーxİc.́א́́.😀c9y.jp",
+"domain": null
+},
+{
+"input": "user@İאx‌-™.yc-1zبxא.。😀Ａ中١",
+"domain": null
+},
+{
+"input": "user@é中.‌№z™.-a.com",
+"domain": null
+},
+{
+"input": "user@жＡωー‌жb.de",
+"domain": null
+},
+{
+"input": "user@ﬁー.éz№.de",
+"domain": "xn--fi-7n4a.xn--zno-9la.de"
+},
+{
+"input": "user@c·ﬁ.١·—.de",
+"domain": null
+},
+{
+"input": "user@ب%bbー0c.de",
+"domain": null
+},
+{
+"input": "user@™a١١-.a№-ﬁyyب-.de",
+"domain": null
+},
+{
+"input": "user@9üy-‍ω‌™.😀bب‍_.com",
+"domain": null
+},
+{
+"input": "user@0b。‍Ω．.ı_·™中.de",
+"domain": null
+},
+{
+"input": "user@é—.Ω™א.jp",
+"domain": null
+},
+{
+"input": "user@-。😀．cß._0.com",
+"domain": null
+},
+{
+"input": "user@y-.9z0.jp",
+"domain": null
+},
+{
+"input": "user@‌ωa‍.²ıx．c-№é.com",
+"domain": null
+},
+{
+"input": "user@Ａب0ー.jp",
+"domain": null
+},
+{
+"input": "user@z9‍.ωüı™a1Ａ9._9ωø.jp",
+"domain": null
+},
+{
+"input": "user@۱١。بωΩıa.。ý‍0İ—א.yß.com",
+"domain": null
+},
+{
+"input": "user@a_z.ø™0ωcı.de",
+"domain": null
+},
+{
+"input": "user@ب™—-._ø—.com",
+"domain": null
+},
+{
+"input": "user@アאب.1ω∂—cب.a-1١.de",
+"domain": null
+},
+{
+"input": "user@́ー😀a.com",
+"domain": null
+},
+{
+"input": "user@b.١1́∂№y.jp",
+"domain": null
+},
+{
+"input": "user@ı.́😀9z‌.™z.ー.。ø.—́.com",
+"domain": null
+},
+{
+"input": "user@١😀😀a™...—中yy.com",
+"domain": null
+},
+{
+"input": "user@№۱😀ıー.a0-ﬁzω.cא0—%9.com",
+"domain": null
+},
+{
+"input": "user@—y∂אy.de",
+"domain": null
+},
+{
+"input": "user@yﬁΩ.-.².Ａ.de",
+"domain": null
+},
+{
+"input": "user@ω№09.jp",
+"domain": "xn--no09-fpd.jp"
+},
+{
+"input": "user@．c·-א№．.jp",
+"domain": null
+},
+{
+"input": "user@ア—üıＡé%-.·א_∂z.۱Ώ№ー.jp",
+"domain": null
+},
+{
+"input": "user@9∂-z‌",
+"domain": null
+},
+{
+"input": "user@-—øz_ü",
+"domain": null
+},
+{
+"input": "user@a∂№ب.ω-zıאz_·.de",
+"domain": null
+},
+{
+"input": "user@b9Ωß.™·é№.com",
+"domain": null
+},
+{
+"input": "user@%ж.。é_-‌ü-.™1z9ﬁ😀ßア",
+"domain": null
+},
+{
+"input": "user@ب_x‌́Ａ.中bＡ-.jp",
+"domain": null
+},
+{
+"input": "user@Ａ-c9。·a.com",
+"domain": null
+},
+{
+"input": "user@ﬁé۱.中ac∂",
+"domain": null
+},
+{
+"input": "user@ı.۱a。·ﬁΩü9._א中.jp",
+"domain": null
+},
+{
+"input": "user@a.ب。øΩİ_·.com",
+"domain": null
+},
+{
+"input": "user@١.c™∂übab.com",
+"domain": null
+},
+{
+"input": "user@0.∂アبﬁ.ız",
+"domain": null
+},
+{
+"input": "user@²ﬁxΩéy².アc",
+"domain": "xn--2fixy2-eva100d.xn--c-eeu"
+},
+{
+"input": "user@١.%。%́.%-́.de",
+"domain": null
+},
+{
+"input": "user@ー．²zü™ı.²ü._™ß№ızé。.com",
+"domain": null
+},
+{
+"input": "user@№_zωß١b.ıア۱-١_·İ.de",
+"domain": null
+},
+{
+"input": "user@ı.²中1y—.jp",
+"domain": null
+},
+{
+"input": "user@b9İー.jp",
+"domain": "xn--b9i-bec9399c.jp"
+},
+{
+"input": "user@ﬁアω™0́·.zＡı--9.de",
+"domain": null
+},
+{
+"input": "user@_アب.א.ωω中_ω∂.com",
+"domain": null
+},
+{
+"input": "user@ü·y.．—۱.א۱Ωİ0-.ーー№z.—.de",
+"domain": null
+},
+{
+"input": "user@ﬁa.ب9Ａxא.com",
+"domain": null
+},
+{
+"input": "user@.ü.com",
+"domain": null
+},
+{
+"input": "user@z.‍ıאﬁø.é‍.de",
+"domain": null
+},
+{
+"input": "user@。._∂中%c😀üa.ß_zü.com",
+"domain": null
+},
+{
+"input": "user@ßΩ-№c.ßーßΩﬁ.zア.de",
+"domain": "xn---noc-una095b.xn--fi-fiaa448atz3g.xn--z-feu.de"
+},
+{
+"input": "user@ω™١١.·%.Ωyωa١.de",
+"domain": null
+},
+{
+"input": "user@x-א.x².c.de",
+"domain": null
+},
+{
+"input": "user@жא_。·ﬁ.9.b%b-.·c.jp",
+"domain": null
+},
+{
+"input": "user@%אΩＡx%·ü.c_ﬁ0中．א.ß.jp",
+"domain": null
+},
+{
+"input": "user@·x1.。。0א·.ü._.jp",
+"domain": null
+},
+{
+"input": "user@ω。ω²ü1.com",
+"domain": "xn--bya.xn--21-xka08z.com"
+},
+{
+"input": "user@-😀١-.א_́Ω™9.com",
+"domain": null
+},
+{
+"input": "user@Ώ0۱。—.ü۱.com",
+"domain": null
+},
+{
+"input": "user@ﬁ0İz_.xø.com",
+"domain": null
+},
+{
+"input": "user@ーא١",
+"domain": null
+},
+{
+"input": "user@_١b№9.-№́😀.abж9·b%.de",
+"domain": null
+},
+{
+"input": "user@-.ø.com",
+"domain": null
+},
+{
+"input": "user@ж‌́.de",
+"domain": null
+},
+{
+"input": "user@-_ßΩü😀.com",
+"domain": null
+},
+{
+"input": "user@b😀0xéーאא.üア.ﬁ_ßcé.de",
+"domain": null
+},
+{
+"input": "user@bxア-.Ω_жא中._0ب0‍_אü",
+"domain": null
+},
+{
+"input": "user@．-.x™.™..de",
+"domain": null
+},
+{
+"input": "user@zΩ.-ﬁ1a.0.Ωжyøא0%™",
+"domain": null
+},
+{
+"input": "user@ωy%ü.ー·ß中Ａ-.de",
+"domain": null
+},
+{
+"input": "user@b.a—ıø‌™.́.de",
+"domain": null
+},
+{
+"input": "user@üİ.xب.-Ａb—²·é‌.de",
+"domain": null
+},
+{
+"input": "user@1.™Ａ.b.jp",
+"domain": "1.tma.b.jp"
+},
+{
+"input": "user@·ü.com",
+"domain": null
+},
+{
+"input": "user@ß١😀№ü．ー.éab·.de",
+"domain": null
+},
+{
+"input": "user@%.😀.١ب.。.-%ب0y.com",
+"domain": null
+},
+{
+"input": "user@·b∂İ‌ω‍0.بω-אİＡ",
+"domain": null
+},
+{
+"input": "user@א_.jp",
+"domain": null
+},
+{
+"input": "user@b.ωa..de",
+"domain": null
+},
+{
+"input": "user@·0😀ü。.yı0-bΩ",
+"domain": null
+},
+{
+"input": "user@Ａø😀.jp",
+"domain": null
+},
+{
+"input": "user@-",
+"domain": null
+},
+{
+"input": "user@‌00😀.c۱אא.jp",
+"domain": null
+},
+{
+"input": "user@‌‌._-Ａ.∂ø%",
+"domain": null
+},
+{
+"input": "user@№ßΩ™жß%ø.jp",
+"domain": null
+},
+{
+"input": "user@9。ب́%.İ.jp",
+"domain": null
+},
+{
+"input": "user@۱。yא.jp",
+"domain": null
+},
+{
+"input": "user@ı²-∂‍yü.a😀ア۱∂éz.١。·—",
+"domain": null
+},
+{
+"input": "user@—_ıcı😀c.ßx.жx%·№‌．ー.de",
+"domain": null
+},
+{
+"input": "user@%İ%_xba.א.a",
+"domain": null
+},
+{
+"input": "user@_9.",
+"domain": null
+},
+{
+"input": "user@．‌a中_№١́.ø‌c9‌.de",
+"domain": null
+},
+{
+"input": "user@ﬁ。__-.cア.ωΩø..jp",
+"domain": null
+},
+{
+"input": "user@zßcüz‍١.de",
+"domain": null
+},
+{
+"input": "user@—жア_.№-ωжبǘé",
+"domain": null
+},
+{
+"input": "user@zﬁ9Ａyc.__%.z№²—。.jp",
+"domain": null
+},
+{
+"input": "user@øＡ‍xxж..ア.",
+"domain": null
+},
+{
+"input": "user@。۱—_zー.İ́ı.de",
+"domain": null
+},
+{
+"input": "user@%ba%²Ａ١.de",
+"domain": null
+},
+{
+"input": "user@ーΩ9.Ω‍ж.بüı-Ωy.%0😀0a-é",
+"domain": null
+},
+{
+"input": "user@-ß™.中١‍İ_中∂.ı№Ａ.de",
+"domain": null
+},
+{
+"input": "user@。91۱²_.com",
+"domain": null
+},
+{
+"input": "user@ж№ﬁİ中😀·.jp",
+"domain": null
+},
+{
+"input": "user@۱ω1yø.de",
+"domain": "xn--1y-mka59zo9e.de"
+},
+{
+"input": "user@²9xא-.．．z-²۱Ωa.com",
+"domain": null
+},
+{
+"input": "user@_№中アωω_².jp",
+"domain": null
+},
+{
+"input": "user@ı№.com",
+"domain": "xn--no-gpa.com"
+},
+{
+"input": "user@ﬁ.ーøア.ıア．Ａ™by",
+"domain": "fi.xn--pda815vxha.xn--cfa404v.atmby"
+},
+{
+"input": "user@-‌%∂‌.‍Ω.İ·ω.١中z。",
+"domain": null
+},
+{
+"input": "user@0aωc.9۱İ.́0😀ß١‍.jp",
+"domain": null
+},
+{
+"input": "user@a9²™...中—.üＡאøx‌.com",
+"domain": null
+},
+{
+"input": "user@ー．。9.١№№0zﬁ",
+"domain": null
+},
+{
+"input": "user@bＡﬁ.x́אz.jp",
+"domain": null
+},
+{
+"input": "user@ﬁب²ø0z.z.de",
+"domain": null
+},
+{
+"input": "user@b́ب∂ßΩー.jp",
+"domain": null
+},
+{
+"input": "user@بب.yΩ∂.jp",
+"domain": null
+},
+{
+"input": "user@9́١™²ı%ω.Ａ́xüa.ßyz²ü∂é.jp",
+"domain": null
+},
+{
+"input": "user@́ﬁ۱∂0ı.ب́é²²ß١.1üø‌_.de",
+"domain": null
+},
+{
+"input": "user@😀z١yxé№ж.x_ß́.ア№بώ",
+"domain": null
+},
+{
+"input": "user@üﬁ..9ア.jp",
+"domain": null
+},
+{
+"input": "user@жy-™№1-b",
+"domain": "xn--y-tmno1-b-p0h"
+},
+{
+"input": "user@üüＡx.😀zxy.com",
+"domain": null
+},
+{
+"input": "user@1c0．ﬁא.de",
+"domain": null
+},
+{
+"input": "user@_ø²0∂ー²1.∂İ—Ωzı.😀ж._",
+"domain": null
+},
+{
+"input": "user@™ー.·-😀-ア.™.jp",
+"domain": null
+},
+{
+"input": "user@ー-üＡ.²ω—Ａ.١ıア_9_c中.jp",
+"domain": null
+},
+{
+"input": "user@-10üア0א².øω9.‍.%x۱.jp",
+"domain": null
+},
+{
+"input": "user@—ıx．．א-Ａ.%%.jp",
+"domain": null
+},
+{
+"input": "user@́x²١²😀z.ı—bzΩ",
+"domain": null
+},
+{
+"input": "user@жＡ·۱yß™.0Ａ19アﬁ.ß1",
+"domain": null
+},
+{
+"input": "user@ب‌.ı_中é.aazİ1²xΩ.com",
+"domain": null
+},
+{
+"input": "user@x™́№é0.-∂éΩ--‌.com",
+"domain": null
+},
+{
+"input": "user@中",
+"domain": "xn--fiq"
+},
+{
+"input": "user@²。۱ﬁωא中.cé-Ａßß.9بßΩz.com",
+"domain": null
+},
+{
+"input": "user@üc‌.。№ı‌İ-١z.jp",
+"domain": null
+},
+{
+"input": "user@．中éßーﬁ0.jp",
+"domain": null
+},
+{
+"input": "user@™x_ß1ж.ı0ßü.de",
+"domain": null
+},
+{
+"input": "user@Ａ™·01ー.∂№a.́١²%.com",
+"domain": null
+},
+{
+"input": "user@アz.com",
+"domain": "xn--z-eeu.com"
+},
+{
+"input": "user@1😀😀",
+"domain": null
+},
+{
+"input": "user@a№.ΩΩ·.c.de",
+"domain": null
+},
+{
+"input": "user@·b.Ω。ı.de",
+"domain": null
+},
+{
+"input": "user@😀.．😀.‌—.jp",
+"domain": null
+},
+{
+"input": "user@üж.com",
+"domain": "xn--tda66n.com"
+},
+{
+"input": "user@·中.ø‍_bé.com",
+"domain": null
+},
+{
+"input": "user@-0y.．-.9İ١.de",
+"domain": null
+},
+{
+"input": "user@b·İ.jp",
+"domain": null
+},
+{
+"input": "user@1∂%İ—.ж中‌中.9üßبж·.de",
+"domain": null
+},
+{
+"input": "user@%z·中z-",
+"domain": null
+},
+{
+"input": "user@—.-中-.ǘ—‌.de",
+"domain": null
+},
+{
+"input": "user@™ıøω·.com",
+"domain": null
+},
+{
+"input": "user@١İ١ı0-Ａ😀.xー。。ж‍²™",
+"domain": null
+},
+{
+"input": "user@．ア.1א́-.ı.№😀-.jp",
+"domain": null
+},
+{
+"input": "user@。cﬁ.-中жøא.İ™ß·.jp",
+"domain": null
+},
+{
+"input": "user@éıøア😀א.Ａ—.com",
+"domain": null
+},
+{
+"input": "user@ア-x。.．中アıxאب١.b·ーω‌№1",
+"domain": null
+},
+{
+"input": "user@éא́中😀中0.‍z.de",
+"domain": null
+},
+{
+"input": "user@ax😀ﬁ™∂.№א1۱א.Ωωcאﬁy∂.de",
+"domain": null
+},
+{
+"input": "user@№アzωﬁ.。∂_Ω².jp",
+"domain": null
+},
+{
+"input": "user@‌ー²b-Ａø",
+"domain": null
+},
+{
+"input": "user@Ａ-.bzΩ—c.de",
+"domain": null
+},
+{
+"input": "user@éب№c-ア0..b∂ω۱∂.-éب9ß中ﬁø",
+"domain": null
+},
+{
+"input": "user@c‌9y‌ＡＡ..∂",
+"domain": null
+},
+{
+"input": "user@‌ب́.b",
+"domain": null
+},
+{
+"input": "user@ø²™é-ı.中éب中™‌.jp",
+"domain": null
+},
+{
+"input": "user@cωبж.jp",
+"domain": null
+},
+{
+"input": "user@‌😀_ﬁ№.۱жΩωאﬁ-.com",
+"domain": null
+},
+{
+"input": "user@™∂%.Ａﬁé—y.9™.אب",
+"domain": null
+},
+{
+"input": "user@İΩ。z．0%ı.éア́ﬁé.%.jp",
+"domain": null
+},
+{
+"input": "user@yーß.·ı-א_‍-.øİ_‍。9۱",
+"domain": null
+},
+{
+"input": "user@b_².üaé.jp",
+"domain": null
+},
+{
+"input": "user@™.‍c9%.b.com",
+"domain": null
+},
+{
+"input": "user@-üж№İ۱ж١.™_·0Ａ.Ω.com",
+"domain": null
+},
+{
+"input": "user@xøıİ.№Ａ·²1b_‍.jp",
+"domain": null
+},
+{
+"input": "user@。ب∂۱.ß.de",
+"domain": null
+},
+{
+"input": "user@aب。_y۱.∂ß-c.z‌b—‍0۱.com",
+"domain": null
+},
+{
+"input": "user@-Ω²-x.de",
+"domain": null
+},
+{
+"input": "user@‌ーa中é.de",
+"domain": null
+},
+{
+"input": "user@א．.😀アİ%—-.-.ø.com",
+"domain": null
+},
+{
+"input": "user@_№∂.de",
+"domain": null
+},
+{
+"input": "user@—。😀9az.bא",
+"domain": null
+},
+{
+"input": "user@1-א١",
+"domain": null
+},
+{
+"input": "user@١ıİzyaé.²ωＡ™·ω01.😀Ａy·Ω..de",
+"domain": null
+},
+{
+"input": "user@アアبー.中øж.א·١.de",
+"domain": null
+},
+{
+"input": "user@中アア-İ∂c.-İ0∂.jp",
+"domain": null
+},
+{
+"input": "user@ア.1·xİＡアcy.Ａ-büz.de",
+"domain": null
+},
+{
+"input": "user@．.．∂²².ж—ı.com",
+"domain": null
+},
+{
+"input": "user@.Ａ.😀0b．ﬁ·z.de",
+"domain": null
+},
+{
+"input": "user@%۱1ω.™™.ßＡ.jp",
+"domain": null
+},
+{
+"input": "user@Ａß1Ω1Ａ·1.de",
+"domain": null
+},
+{
+"input": "user@‍بΩア.%.zc。—.de",
+"domain": null
+},
+{
+"input": "user@²-‌́üא__.́ß.com",
+"domain": null
+},
+{
+"input": "user@١%-_9אa‍.__é%ω.jp",
+"domain": null
+},
+{
+"input": "user@ﬁİ∂ωa.jp",
+"domain": null
+},
+{
+"input": "user@ー۱.jp",
+"domain": "xn--emb936s.jp"
+},
+{
+"input": "user@é_aא.",
+"domain": null
+},
+{
+"input": "user@1xaアé..ıא9™yж-.0ω0ﬁー-9中.com",
+"domain": null
+},
+{
+"input": "user@中Ω.·-1c™y.ж۱中ア",
+"domain": null
+},
+{
+"input": "user@．b😀ア",
+"domain": null
+},
+{
+"input": "user@™ıー.de",
+"domain": "xn--tm-ipa4500c.de"
+},
+{
+"input": "user@ﬁب١-cx.。0‍∂.jp",
+"domain": null
+},
+{
+"input": "user@😀-²²١0·.é́bж.ø．.jp",
+"domain": null
+},
+{
+"input": "user@‌",
+"domain": null
+},
+{
+"input": "user@éΩ_😀cüאc.jp",
+"domain": null
+},
+{
+"input": "user@-²́.jp",
+"domain": null
+},
+{
+"input": "user@中—ø·1c.com",
+"domain": null
+},
+{
+"input": "user@́üza.com",
+"domain": null
+},
+{
+"input": "user@Ａア.a",
+"domain": "xn--a-feu.a"
+},
+{
+"input": "user@—ıx—™a.éz.中aa",
+"domain": null
+},
+{
+"input": "user@İz--ý²。.İ—😀١́üﬁ.İbжΩy.com",
+"domain": null
+},
+{
+"input": "user@_ーźc١0.ﬁ_ア1ø",
+"domain": null
+},
+{
+"input": "user@́ı．.ß%۱9.．א．²ー№アü.de",
+"domain": null
+},
+{
+"input": "user@-—™",
+"domain": null
+},
+{
+"input": "user@．x.de",
+"domain": null
+},
+{
+"input": "user@²ア-_ı😀-™.jp",
+"domain": null
+},
+{
+"input": "user@é。Ω.Ａ∂ﬁжжß№_.de",
+"domain": null
+},
+{
+"input": "user@²a.9アωø",
+"domain": "2a.xn--9-5ga67sd85e"
+},
+{
+"input": "user@١.jp",
+"domain": null
+},
+{
+"input": "user@١．zωא.ー·ß.אı́.com",
+"domain": null
+},
+{
+"input": "user@·۱b-بéxc.Ａ.cb∂.com",
+"domain": null
+},
+{
+"input": "user@א．.‌%بı.。ø9-‍·ß‍.com",
+"domain": null
+},
+{
+"input": "user@%-́۱xＡü1.com",
+"domain": null
+},
+{
+"input": "user@．ßı‍",
+"domain": null
+},
+{
+"input": "user@́‌__",
+"domain": null
+},
+{
+"input": "user@ΩxＡ._.źyİ‍אy😀",
+"domain": null
+},
+{
+"input": "user@z™١ø.．9.jp",
+"domain": null
+},
+{
+"input": "user@۱אжΩ‍بı..ア∂øéーy∂",
+"domain": null
+},
+{
+"input": "user@ω—y.😀ب‍‍ø.™．9™‌ay%",
+"domain": null
+},
+{
+"input": "user@ж9..‌a9—%-‌.jp",
+"domain": null
+},
+{
+"input": "user@-İ._%·x.‌z‌—∂。c.de",
+"domain": null
+},
+{
+"input": "user@—.中ب·∂y.‍—_ー‌.jp",
+"domain": null
+},
+{
+"input": "user@．™bb№Ａ.de",
+"domain": null
+},
+{
+"input": "user@ø№_.%Ω‌١‌z١.۱™a.jp",
+"domain": null
+},
+{
+"input": "user@ж",
+"domain": "xn--f1a"
+},
+{
+"input": "user@№ω._ーİaz.jp",
+"domain": null
+},
+{
+"input": "user@ü——‌ω‌²0.a‌.²-..de",
+"domain": null
+},
+{
+"input": "user@١中yy-ü.²ж—‌ب😀.jp",
+"domain": null
+},
+{
+"input": "user@№ay№%",
+"domain": null
+},
+{
+"input": "user@۱∂-ー.·zﬁＡ。-c١.aアa_y",
+"domain": null
+},
+{
+"input": "user@x—۱9ω中א.jp",
+"domain": null
+},
+{
+"input": "user@y_‍№ü中İ.№ب.№™中ب。üΩω.jp",
+"domain": null
+},
+{
+"input": "user@·.com",
+"domain": null
+},
+{
+"input": "user@۱ーー19.jp",
+"domain": "xn--19-mbe6614ba.jp"
+},
+{
+"input": "user@́.-́́9.com",
+"domain": null
+},
+{
+"input": "user@۱™.cz١Ａø.Ω·ß%—.de",
+"domain": null
+},
+{
+"input": "user@‍.z‌z-.ﬁß",
+"domain": null
+},
+{
+"input": "user@Ωאﬁ.com",
+"domain": null
+},
+{
+"input": "user@😀ü。²²بü.—b.中ı-∂ж.com",
+"domain": null
+},
+{
+"input": "user@éーж.jp",
+"domain": "xn--9ca40op40d.jp"
+},
+{
+"input": "user@ac.øß∂xω-‍ı.İﬁ_",
+"domain": null
+},
+{
+"input": "user@．.de",
+"domain": null
+},
+{
+"input": "user@ß.‍。😀中9ı.de",
+"domain": null
+},
+{
+"input": "user@zΩ²™bж.‌é%·.😀.jp",
+"domain": null
+},
+{
+"input": "user@-.ب№‌中—%",
+"domain": null
+},
+{
+"input": "user@-Ａé™١İ",
+"domain": null
+},
+{
+"input": "user@．²ж١_é.ー9ωa.Ａ‌‍١∂",
+"domain": null
+},
+{
+"input": "user@__™😀ー．‍é.jp",
+"domain": null
+},
+{
+"input": "user@ب.de",
+"domain": "xn--ngb.de"
+},
+{
+"input": "user@😀z™。。№zא.жü%.١—١．1.jp",
+"domain": null
+},
+{
+"input": "user@İ0_ı_-中.№.بyx.jp",
+"domain": null
+},
+{
+"input": "user@ﬁ😀‌é.́.．ω%ωé.İ۱",
+"domain": null
+},
+{
+"input": "user@ı中.中😀ب.",
+"domain": null
+},
+{
+"input": "user@ı中ß™ﬁı.jp",
+"domain": "xn--tmfi-una50cfa2778m.jp"
+},
+{
+"input": "user@_.™́xé1.de",
+"domain": null
+},
+{
+"input": "user@アーø.jp",
+"domain": "xn--pda715vzha.jp"
+},
+{
+"input": "user@ø_ı.Ａzé.com",
+"domain": null
+},
+{
+"input": "user@アİ·。אب中_.ﬁ۱‍—éＡİ.de",
+"domain": null
+},
+{
+"input": "user@0.アc.—ж‌жxא.de",
+"domain": null
+},
+{
+"input": "user@0™az№__y.ı.z.yc．ø.Ａy1ı∂a",
+"domain": null
+},
+{
+"input": "user@™%İ.com",
+"domain": null
+},
+{
+"input": "user@ß.ж.™İ.zア中😀ǿü.jp",
+"domain": null
+},
+{
+"input": "user@ß0xω1_ーı.de",
+"domain": null
+},
+{
+"input": "user@。ı—ω.de",
+"domain": null
+},
+{
+"input": "user@بー_%.com",
+"domain": null
+},
+{
+"input": "user@№∂∂．.．-アبאωbİ",
+"domain": null
+},
+{
+"input": "user@Ω∂١.Ａ²_ب-™",
+"domain": null
+},
+{
+"input": "user@ア™a²ü_ßＡ.com",
+"domain": null
+},
+{
+"input": "user@İﬁ中۱.éー1.com",
+"domain": "xn--ifi-8dc621cf43k.xn--1-9fa5308a.com"
+},
+{
+"input": "user@ı.‌．-‌ø.de",
+"domain": null
+},
+{
+"input": "user@ーωＡı‍é--.жＡx%😀.Ａ_ı™a-。x.jp",
+"domain": null
+},
+{
+"input": "user@zİ‍ب№.ıبxאø.0ıyＡ",
+"domain": null
+},
+{
+"input": "user@‍-a.ø_-.c‌́b.com",
+"domain": null
+},
+{
+"input": "user@بﬁアzxωא中.9.ж—．",
+"domain": null
+},
+{
+"input": "user@。‌.jp",
+"domain": null
+},
+{
+"input": "user@·ßa.béyب9·Ａ._א-.jp",
+"domain": null
+},
+{
+"input": "user@zy.ı😀ب.Ω.de",
+"domain": null
+},
+{
+"input": "user@№_アب۱😀。.com",
+"domain": null
+},
+{
+"input": "user@abc.²-ﬁ١—.éＡ.de",
+"domain": null
+},
+{
+"input": "user@∂1-.jp",
+"domain": null
+},
+{
+"input": "user@Ａı中．Ａ.jp",
+"domain": "xn--a-fka8320d.a.jp"
+},
+{
+"input": "user@Ωא·_.jp",
+"domain": null
+},
+{
+"input": "user@a9́№.1c.com",
+"domain": "xn--a9no-wvc.1c.com"
+},
+{
+"input": "user@™́ı́ΩＡ.١ж.中bＡ%ﬁ∂．ب.de",
+"domain": null
+},
+{
+"input": "user@😀.א.de",
+"domain": null
+},
+{
+"input": "user@-%xﬁ0c9é.ب",
+"domain": null
+},
+{
+"input": "user@∂ıüİ_.-∂۱™..é۱-9.de",
+"domain": null
+},
+{
+"input": "user@z%中aı😀．™.xc．.bé۱ı0.jp",
+"domain": null
+},
+{
+"input": "user@‍۱-éßア.de",
+"domain": null
+},
+{
+"input": "user@ı1™۱",
+"domain": "xn--1tm-iua774e"
+},
+{
+"input": "user@∂№1.😀b́№.de",
+"domain": null
+},
+{
+"input": "user@ώ۱😀۱x‌_",
+"domain": null
+},
+{
+"input": "user@١-ıアİ😀∂-.ア0́_-.de",
+"domain": null
+},
+{
+"input": "user@。ب.ya.de",
+"domain": null
+},
+{
+"input": "user@ﬁ.c№ı·",
+"domain": null
+},
+{
+"input": "user@é™99.中ﬁ😀.-z—Ω∂™۱0.אß0ω_ー_.jp",
+"domain": null
+},
+{
+"input": "user@İー😀é1.ж—١.com",
+"domain": null
+},
+{
+"input": "user@‌0ﬁ9∂́.١y—™",
+"domain": null
+},
+{
+"input": "user@-中.中9—0.jp",
+"domain": null
+},
+{
+"input": "user@ﬁ·-ーж١-∂.²Ａ19-́．.com",
+"domain": null
+},
+{
+"input": "user@．a.アcøİbß.de",
+"domain": null
+},
+{
+"input": "user@zΩΩ.Ａaz_ﬁüé.∂·．∂ı.de",
+"domain": null
+},
+{
+"input": "user@9—№-ıω‍.ý‌‌",
+"domain": null
+},
+{
+"input": "user@‌0ﬁא1.y۱.com",
+"domain": null
+},
+{
+"input": "user@١cΩبж😀№c.ßc—²Ωaß_.com",
+"domain": null
+},
+{
+"input": "user@9アア·ıﬁ.中a.",
+"domain": null
+},
+{
+"input": "user@0ωΩ.١ﬁzبאΩ",
+"domain": null
+},
+{
+"input": "user@中_ア۱.中́😀ø.jp",
+"domain": null
+},
+{
+"input": "user@アжa١b%·_.de",
+"domain": null
+},
+{
+"input": "user@—١éーﬁ·ب.١ﬁı9-.de",
+"domain": null
+},
+{
+"input": "user@1ıcı_.ー-۱zﬁ.9אßü‌c%١.com",
+"domain": null
+},
+{
+"input": "user@0x.z_ア中",
+"domain": null
+},
+{
+"input": "user@中۱™中ı．-",
+"domain": null
+},
+{
+"input": "user@%ب。∂z_ア.jp",
+"domain": null
+},
+{
+"input": "user@Ａ²é²😀bb.øж-.١_c．-😀‌.jp",
+"domain": null
+},
+{
+"input": "user@ア．بΩ.жİ.۱_zz‍Ａ.de",
+"domain": null
+},
+{
+"input": "user@-№.y∂-İω.com",
+"domain": null
+},
+{
+"input": "user@—c—0—·ー.0_yx™",
+"domain": null
+},
+{
+"input": "user@İ%№c∂y_0.jp",
+"domain": null
+},
+{
+"input": "user@№中™ﬁω.de",
+"domain": "xn--notmfi-n2e1643m.de"
+},
+{
+"input": "user@∂·∂Ω.．Ω.😀א。0ß—‍..ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@9.Ａﬁ.ø_ω№.de",
+"domain": null
+},
+{
+"input": "user@y١١0.ب.jp",
+"domain": null
+},
+{
+"input": "user@∂‍אא1.№.com",
+"domain": null
+},
+{
+"input": "user@Ωa%.de",
+"domain": null
+},
+{
+"input": "user@بΩ²—²_.de",
+"domain": null
+},
+{
+"input": "user@a.™ーyé∂ж۱.de",
+"domain": null
+},
+{
+"input": "user@_‌ア№—_‌x.c_.jp",
+"domain": null
+},
+{
+"input": "user@‍ü-.-א™ア中.١_∂-.jp",
+"domain": null
+},
+{
+"input": "user@.9.‍İ-。%bﬁ0.de",
+"domain": null
+},
+{
+"input": "user@😀∂۱._بéx۱b.%—۱ﬁé%-。.com",
+"domain": null
+},
+{
+"input": "user@ü_アß9.Ａ∂_Ω‌．--.com",
+"domain": null
+},
+{
+"input": "user@—١™ωبb.アz∂中№_—。.de",
+"domain": null
+},
+{
+"input": "user@é™😀é··١-.²y.jp",
+"domain": null
+},
+{
+"input": "user@1ア中．Ａ۱א.ıøaжa.ж№ーa",
+"domain": null
+},
+{
+"input": "user@-‍́xüーＡ_.com",
+"domain": null
+},
+{
+"input": "user@z∂ı‌ı0",
+"domain": null
+},
+{
+"input": "user@。Ώ‌.jp",
+"domain": null
+},
+{
+"input": "user@yéa中∂ー—ア.²ω·0·x中",
+"domain": null
+},
+{
+"input": "user@—‍éü١.ßüaΩéİ.com",
+"domain": null
+},
+{
+"input": "user@bİ·א№۱.-Ａ²١1.№∂·ß—_.jp",
+"domain": null
+},
+{
+"input": "user@中·²№ý.züa·.ﬁ_.de",
+"domain": null
+},
+{
+"input": "user@.ﬁ_Ω。b.İé́x.y.‍_א́—。.jp",
+"domain": null
+},
+{
+"input": "user@x.ıאıbﬁ.жz.jp",
+"domain": null
+},
+{
+"input": "user@ж∂́éＡ∂.de",
+"domain": null
+},
+{
+"input": "user@ü%Ａωア۱‌ı.·.c№ω.jp",
+"domain": null
+},
+{
+"input": "user@№—😀xß™.com",
+"domain": null
+},
+{
+"input": "user@.ω_ß́1™a.com",
+"domain": null
+},
+{
+"input": "user@xİyı%١..́。é.²١",
+"domain": null
+},
+{
+"input": "user@Ω—Ω._.jp",
+"domain": null
+},
+{
+"input": "user@́éx™Ω.ﬁ%ﬁ.²bب.ø%.com",
+"domain": null
+},
+{
+"input": "user@Ω中ı.́—İΩーcא.com",
+"domain": null
+},
+{
+"input": "user@-。ب².de",
+"domain": null
+},
+{
+"input": "user@™1İ·_א%1.∂.ı.com",
+"domain": null
+},
+{
+"input": "user@ーب.aж中-ー‌Ａ.жß№№·́",
+"domain": null
+},
+{
+"input": "user@²yＡ.ü.de",
+"domain": "2ya.xn--tda.de"
+},
+{
+"input": "user@bxжz-中中.-ω-.%İy۱．‌١א.de",
+"domain": null
+},
+{
+"input": "user@y😀—.-ж.de",
+"domain": null
+},
+{
+"input": "user@‍9.a.com",
+"domain": null
+},
+{
+"input": "user@ø№ı·.א.ア™́ب_ﬁ.．.de",
+"domain": null
+},
+{
+"input": "user@-‍.de",
+"domain": null
+},
+{
+"input": "user@b‍́😀",
+"domain": null
+},
+{
+"input": "user@ü中.0.de",
+"domain": "xn--tda6360b.0.de"
+},
+{
+"input": "user@́.jp",
+"domain": null
+},
+{
+"input": "user@zßー.Ω%‌İ.de",
+"domain": null
+},
+{
+"input": "user@1١ーאcéжא.‌.١ω.0a·ー.com",
+"domain": null
+},
+{
+"input": "user@ß́‌中.øア9.-№ü.jp",
+"domain": null
+},
+{
+"input": "user@9_۱.-😀²ø‍．",
+"domain": null
+},
+{
+"input": "user@😀z۱__№_..ー²ーＡa۱-.—ı·中z9-",
+"domain": null
+},
+{
+"input": "user@ß™a‌__.‌_.com",
+"domain": null
+},
+{
+"input": "user@ア",
+"domain": "xn--cck"
+},
+{
+"input": "user@__۱·.a.com",
+"domain": null
+},
+{
+"input": "user@Ａ",
+"domain": "a"
+},
+{
+"input": "user@ıø-ж².א.de",
+"domain": "xn---2-kka1u51l.xn--4db.de"
+},
+{
+"input": "user@-_.com",
+"domain": null
+},
+{
+"input": "user@．١١١.́-.de",
+"domain": null
+},
+{
+"input": "user@№א..de",
+"domain": null
+},
+{
+"input": "user@．‍c.²Ａİ۱éy.de",
+"domain": null
+},
+{
+"input": "user@אΩ١Ω.bİ.ア.com",
+"domain": null
+},
+{
+"input": "user@アΩ.。ー.de",
+"domain": null
+},
+{
+"input": "user@。‍ж-™жー_",
+"domain": null
+},
+{
+"input": "user@ー.ア.‌é№。.com",
+"domain": null
+},
+{
+"input": "user@0x—.jp",
+"domain": null
+},
+{
+"input": "user@a。é۱א_١_.de",
+"domain": null
+},
+{
+"input": "user@ア‌‍‍.c%.com",
+"domain": null
+},
+{
+"input": "user@אß1ﬁ-.ーﬁ-ø.de",
+"domain": null
+},
+{
+"input": "user@_ー‍-ー0².·ب́.1∂bアı．",
+"domain": null
+},
+{
+"input": "user@bø",
+"domain": "xn--b-5ga"
+},
+{
+"input": "user@∂ア.—١ß-øﬁ",
+"domain": null
+},
+{
+"input": "user@_%ﬁ.de",
+"domain": null
+},
+{
+"input": "user@aΩж۱.éж",
+"domain": "xn--a-dnb14ag7g.xn--9ca40o"
+},
+{
+"input": "user@0жب².́_😀-.de",
+"domain": null
+},
+{
+"input": "user@א—№y.jp",
+"domain": null
+},
+{
+"input": "user@ı™10١.№№ж9ب😀·",
+"domain": null
+},
+{
+"input": "user@²ﬁאー-Ａ.com",
+"domain": null
+},
+{
+"input": "user@1‌‌_²ı.com",
+"domain": null
+},
+{
+"input": "user@١۱cb.ø0bz．ωb.%",
+"domain": null
+},
+{
+"input": "user@Ａ²∂́№بア中.--。y1-..de",
+"domain": null
+},
+{
+"input": "user@-中ー.é09.jp",
+"domain": null
+},
+{
+"input": "user@№.жー．b·™.de",
+"domain": null
+},
+{
+"input": "user@øİıé‌.²ア.yćب1.².y١ー‌—ー",
+"domain": null
+},
+{
+"input": "user@‌.9。א.-—xü—.́_∂№.jp",
+"domain": null
+},
+{
+"input": "user@ı.%アー١ω™.—۱。9-—é%.de",
+"domain": null
+},
+{
+"input": "user@.ø.ﬁжＡ·ア．‍b.com",
+"domain": null
+},
+{
+"input": "user@ß‌z—ー.😀ω.۱..b中א__😀0ü",
+"domain": null
+},
+{
+"input": "user@۱-_Ａ.۱1_aé١9é.١アü۱Ａ.de",
+"domain": null
+},
+{
+"input": "user@-·ー™١-א._。ب.com",
+"domain": null
+},
+{
+"input": "user@ア™Ａ．.de",
+"domain": null
+},
+{
+"input": "user@ア．a.ı—．·ız.‌",
+"domain": null
+},
+{
+"input": "user@アü∂..c-%-بz١.²́_بİ",
+"domain": null
+},
+{
+"input": "user@1١∂😀́cı．.ΩyéøＡ.∂ب.com",
+"domain": null
+},
+{
+"input": "user@.אy.9",
+"domain": null
+},
+{
+"input": "user@۱。.1．ü².²ß_İ.com",
+"domain": null
+},
+{
+"input": "user@Ａ0.ﬁ‍øＡ中Ωz中",
+"domain": null
+},
+{
+"input": "user@．‌%ω.de",
+"domain": null
+},
+{
+"input": "user@Ａ.١.com",
+"domain": null
+},
+{
+"input": "user@Ω.jp",
+"domain": "xn--bya.jp"
+},
+{
+"input": "user@™ب‍.0_ß.com",
+"domain": null
+},
+{
+"input": "user@øİé—😀中ü%.de",
+"domain": null
+},
+{
+"input": "user@%caﬁ.жzω.́.de",
+"domain": null
+},
+{
+"input": "user@ß.中.jp",
+"domain": "xn--zca.xn--fiq.jp"
+},
+{
+"input": "user@．-™_zＡ。.9Ａcé",
+"domain": null
+},
+{
+"input": "user@。².com",
+"domain": null
+},
+{
+"input": "user@ß·.́é²-ж·.com",
+"domain": null
+},
+{
+"input": "user@aﬁ·。_øı.😀Ω№",
+"domain": null
+},
+{
+"input": "user@№ü—%a.de",
+"domain": null
+},
+{
+"input": "user@·.de",
+"domain": null
+},
+{
+"input": "user@.—·.yz1😀-.com",
+"domain": null
+},
+{
+"input": "user@́😀b.ı∂.ézー-İ.com",
+"domain": null
+},
+{
+"input": "user@ßé。中۱Ａ.ω.de",
+"domain": "xn--zcau.xn--a-iyc1285c.xn--bya.de"
+},
+{
+"input": "user@ß-b",
+"domain": "xn---b-fia"
+},
+{
+"input": "user@²．∂.-Ωc№.jp",
+"domain": null
+},
+{
+"input": "user@中ーü中xア².jp",
+"domain": "xn--x2-wka7099b1mal06lca.jp"
+},
+{
+"input": "user@́—。²ー.²²́_0∂ア.-.jp",
+"domain": null
+},
+{
+"input": "user@·ı.de",
+"domain": null
+},
+{
+"input": "user@بxb1b.א.09١übＡ.0c。.de",
+"domain": null
+},
+{
+"input": "user@ı．™ı_xé.Ａı۱.éaＡＡω.com",
+"domain": null
+},
+{
+"input": "user@1_.ü1ß.№üıＡİüü.com",
+"domain": null
+},
+{
+"input": "user@ーー́№١۱1ア.Ω😀ıア..com",
+"domain": null
+},
+{
+"input": "user@ı́%cب",
+"domain": null
+},
+{
+"input": "user@øİ‌́Ａ²∂9.אﬁ_😀∂Ａ",
+"domain": null
+},
+{
+"input": "user@ﬁ",
+"domain": "fi"
+},
+{
+"input": "user@ü™Ώ1.-ب。.de",
+"domain": null
+},
+{
+"input": "user@жßø№·∂№.∂。ı.9—́№é．ü",
+"domain": null
+},
+{
+"input": "user@‌²z.ー№Ａz。١.jp",
+"domain": null
+},
+{
+"input": "user@жΩ%™ア·.Ａ-.‍²..jp",
+"domain": null
+},
+{
+"input": "user@№ü‌yＡ-ız.%9-9．.jp",
+"domain": null
+},
+{
+"input": "user@ß™ωア.∂.jp",
+"domain": null
+},
+{
+"input": "user@．.de",
+"domain": null
+},
+{
+"input": "user@‌İ۱Ω۱yßc.jp",
+"domain": null
+},
+{
+"input": "user@١b∂😀‍中ø.com",
+"domain": null
+},
+{
+"input": "user@™١́bı.z.com",
+"domain": null
+},
+{
+"input": "user@09.de",
+"domain": "09.de"
+},
+{
+"input": "user@ü1²bı",
+"domain": "xn--12b-goa2y"
+},
+{
+"input": "user@İ中‍·‍ﬁ.۱-_ı.com",
+"domain": null
+},
+{
+"input": "user@™№·.😀²b.jp",
+"domain": null
+},
+{
+"input": "user@ب1._．™²1אω.com",
+"domain": null
+},
+{
+"input": "user@ß1üı．.™ı-.de",
+"domain": null
+},
+{
+"input": "user@‌zж%c%.de",
+"domain": null
+},
+{
+"input": "user@١ωax1é.אbé0ü..жz·",
+"domain": null
+},
+{
+"input": "user@™éx∂ß．۱ω.x．١Ａ_.%cüa_c中́.com",
+"domain": null
+},
+{
+"input": "user@אω%アøİ.ж‌9._.jp",
+"domain": null
+},
+{
+"input": "user@．Ω١№._.com",
+"domain": null
+},
+{
+"input": "user@1ﬁü.z۱.øİ۱.com",
+"domain": "xn--1fi-joa.xn--z-jyc.xn--i-4ga69msyg.com"
+},
+{
+"input": "user@xü™y9אア1.·.∂",
+"domain": null
+},
+{
+"input": "user@1%c%b.ー.中—．№xω.de",
+"domain": null
+},
+{
+"input": "user@∂é-‍x-x.™‌zé١بＡ.ア∂😀.de",
+"domain": null
+},
+{
+"input": "user@中Ａ.ア",
+"domain": "xn--a-kq6a.xn--cck"
+},
+{
+"input": "user@ω.́ーﬁωאüω.com",
+"domain": null
+},
+{
+"input": "user@0_א́́١ωж.ب№。．™ø.com",
+"domain": null
+},
+{
+"input": "user@́Ａ.™ı.b%ü²éü.jp",
+"domain": null
+},
+{
+"input": "user@😀‌アא中١．%.1..jp",
+"domain": null
+},
+{
+"input": "user@‍.ba--.Ａxü.́0.com",
+"domain": null
+},
+{
+"input": "user@%™-∂ß.ωc∂..😀́ß№xz_.de",
+"domain": null
+},
+{
+"input": "user@İب·éİü9.jp",
+"domain": null
+},
+{
+"input": "user@z．_0.²‍y²yж-ж.jp",
+"domain": null
+},
+{
+"input": "user@zب._😀yアİ",
+"domain": null
+},
+{
+"input": "user@·۱№.‌ж90._Ａz.jp",
+"domain": null
+},
+{
+"input": "user@ω9é١‍‍·",
+"domain": null
+},
+{
+"input": "user@z.0ω™.ﬁ9ß²",
+"domain": "z.xn--0tm-f0c.xn--fi92-xna"
+},
+{
+"input": "user@́ーبー.中™№_ß.de",
+"domain": null
+},
+{
+"input": "user@é0‌.ーＡ²cжx.de",
+"domain": null
+},
+{
+"input": "user@ü.jp",
+"domain": "xn--tda.jp"
+},
+{
+"input": "user@-жＡ١-‍.aü².١ß中Ａzß",
+"domain": null
+},
+{
+"input": "user@ーy۱c..xabΩー9",
+"domain": null
+},
+{
+"input": "user@9yøжא。.xжzbﬁyø.de",
+"domain": null
+},
+{
+"input": "user@א‌жжﬁア™。.bж-%.-.中.de",
+"domain": null
+},
+{
+"input": "user@90.İ.ß0́9.ıc²_—.com",
+"domain": null
+},
+{
+"input": "user@%.com",
+"domain": null
+},
+{
+"input": "user@بß%ж_é.1.۱。ıאü‌",
+"domain": null
+},
+{
+"input": "user@9™ب№。9ß.com",
+"domain": null
+},
+{
+"input": "user@ß.de",
+"domain": "xn--zca.de"
+},
+{
+"input": "user@‌aＡ́9.。9_ﬁ.de",
+"domain": null
+},
+{
+"input": "user@9́Ωアー.jp",
+"domain": "xn--9-xbb41de94l4ma.jp"
+},
+{
+"input": "user@-אİ中—.‌z.-ı-ﬁ1.-∂·．ı1",
+"domain": null
+},
+{
+"input": "user@bжω1ー²—.aß-.—.İ．א.de",
+"domain": null
+},
+{
+"input": "user@üx%².y‍۱0zω.de",
+"domain": null
+},
+{
+"input": "user@ıı中_.jp",
+"domain": null
+},
+{
+"input": "user@中",
+"domain": "xn--fiq"
+},
+{
+"input": "user@.ßアΩ_.ア.．‍.😀.jp",
+"domain": null
+},
+{
+"input": "user@中-x.אΩ",
+"domain": null
+},
+{
+"input": "user@‍中．_١a.a..-%9b.de",
+"domain": null
+},
+{
+"input": "user@中·İ😀ı9-z.ıéאßアﬁωİ.y😀№Ω0中İø.jp",
+"domain": null
+},
+{
+"input": "user@۱Ａ.com",
+"domain": "xn--a-iyc.com"
+},
+{
+"input": "user@İא..de",
+"domain": null
+},
+{
+"input": "user@c.b۱-%-ー.·‌‌.de",
+"domain": null
+},
+{
+"input": "user@ж1y·—.9ybx.x😀aω.́_.jp",
+"domain": null
+},
+{
+"input": "user@z.∂ω中۱۱.jp",
+"domain": null
+},
+{
+"input": "user@Ωı.9Ω.jp",
+"domain": "xn--cfa14k.xn--9-dnb.jp"
+},
+{
+"input": "user@中ж.ﬁ9x‌١™.jp",
+"domain": null
+},
+{
+"input": "user@😀Ω‍y1Ａ.de",
+"domain": null
+},
+{
+"input": "user@0中0Ωy0_.ب。ø._é9·.jp",
+"domain": null
+},
+{
+"input": "user@z™.%∂アz.jp",
+"domain": null
+},
+{
+"input": "user@№_.жy∂0ıøー.z١.",
+"domain": null
+},
+{
+"input": "user@%中بü._ﬁ∂İéﬁ١ω.۱ü‌.de",
+"domain": null
+},
+{
+"input": "user@%.。_ü9١.-—アーアz．.de",
+"domain": null
+},
+{
+"input": "user@c",
+"domain": "c"
+},
+{
+"input": "user@²9·..∂Ａ.ıﬁж%ωz∂—.jp",
+"domain": null
+},
+{
+"input": "user@-.b_中.com",
+"domain": null
+},
+{
+"input": "user@ć.com",
+"domain": "xn--4da.com"
+},
+{
+"input": "user@%9۱y-é1b",
+"domain": null
+},
+{
+"input": "user@Ωアİz∂_%۱.%.アא",
+"domain": null
+},
+{
+"input": "user@™.№.ж_x.yéxźж.jp",
+"domain": null
+},
+{
+"input": "user@́.ω.xωωüé².de",
+"domain": null
+},
+{
+"input": "user@-۱9İ。😀0.ø_zyz-.com",
+"domain": null
+},
+{
+"input": "user@́·.z。_😀́́·.com",
+"domain": null
+},
+{
+"input": "user@9—ı%№ı.۱1cبω9ー.aİ́ب.jp",
+"domain": null
+},
+{
+"input": "user@∂",
+"domain": null
+},
+{
+"input": "user@۱ﬁ0́ß．．-.ー²‌。ωßب.0éアж.com",
+"domain": null
+},
+{
+"input": "user@9א‍zøx.Ωü·∂ﬁøıx.de",
+"domain": null
+},
+{
+"input": "user@—b.com",
+"domain": null
+},
+{
+"input": "user@ﬁ‌cア‌．·z.com",
+"domain": null
+},
+{
+"input": "user@ж_üøü.jp",
+"domain": null
+},
+{
+"input": "user@.。.1zώ-ßжΩ.y™。ﬁא",
+"domain": null
+},
+{
+"input": "user@-a.xبøß1",
+"domain": null
+},
+{
+"input": "user@ー．‍。.ب.ıＡبbжaź.com",
+"domain": null
+},
+{
+"input": "user@アéーxy—١-.jp",
+"domain": null
+},
+{
+"input": "user@😀%.Ａ%.ßü.ø١ﬁ.😀..com",
+"domain": null
+},
+{
+"input": "user@ßب%بıＡİ-.jp",
+"domain": null
+},
+{
+"input": "user@-.z‌üéﬁ‍b.ycbcy—.jp",
+"domain": null
+},
+{
+"input": "user@²ıİø..de",
+"domain": null
+},
+{
+"input": "user@ωaＡ.com",
+"domain": "xn--aa-dcc.com"
+},
+{
+"input": "user@אb́א-．.com",
+"domain": null
+},
+{
+"input": "user@_yﬁ‍yبx.jp",
+"domain": null
+},
+{
+"input": "user@ﬁ.№١ーßı.‍ü_∂.·—ーא.de",
+"domain": null
+},
+{
+"input": "user@∂.١z‌",
+"domain": null
+},
+{
+"input": "user@ж1‍._жa∂.jp",
+"domain": null
+},
+{
+"input": "user@ıı中übبb.z.de",
+"domain": null
+},
+{
+"input": "user@א²۱İ..™.∂™—İ²ب",
+"domain": null
+},
+{
+"input": "user@-1۱b．ßאz.-．²-9😀².%_²۱Ω．١.de",
+"domain": null
+},
+{
+"input": "user@ωжア。中∂中x.Ａ—ω_ß‌.é%0жΩ",
+"domain": null
+},
+{
+"input": "user@∂.ﬁＡ.١²א-.jp",
+"domain": null
+},
+{
+"input": "user@xb.com",
+"domain": "xb.com"
+},
+{
+"input": "user@.ж²😀_éω.·--9ω-",
+"domain": null
+},
+{
+"input": "user@™жüＡ1ω.١9·üب.-ß.jp",
+"domain": null
+},
+{
+"input": "user@中ー·.com",
+"domain": null
+},
+{
+"input": "user@ω∂zω.jp",
+"domain": null
+},
+{
+"input": "user@😀_b%üı.．۱بßω.é.de",
+"domain": null
+},
+{
+"input": "user@—Ωー.jp",
+"domain": null
+},
+{
+"input": "user@ж™א0．ω_.jp",
+"domain": null
+},
+{
+"input": "user@y‍-_ωz.Ａ́．·ﬁ—ﬁü",
+"domain": null
+},
+{
+"input": "user@bー_İ。0．ß.‌øж.%²א.de",
+"domain": null
+},
+{
+"input": "user@—ø∂üb²",
+"domain": null
+},
+{
+"input": "user@ćω.ж‍Ωאωİ-",
+"domain": null
+},
+{
+"input": "user@۱b·ıy.jp",
+"domain": null
+},
+{
+"input": "user@ß.ア‍—ﬁü™.—́9ß.com",
+"domain": null
+},
+{
+"input": "user@‌9א-א1א",
+"domain": null
+},
+{
+"input": "user@.",
+"domain": null
+},
+{
+"input": "user@z².😀Ａ‌y9Ω١9.ж.com",
+"domain": null
+},
+{
+"input": "user@--_İж中Ω😀.ßאy·x😀ß.com",
+"domain": null
+},
+{
+"input": "user@²‍Ωжz.jp",
+"domain": null
+},
+{
+"input": "user@a.de",
+"domain": "a.de"
+},
+{
+"input": "user@·.büı.de",
+"domain": null
+},
+{
+"input": "user@-.™—́İ._ü中.de",
+"domain": null
+},
+{
+"input": "user@。.com",
+"domain": null
+},
+{
+"input": "user@İ۱.ßx.de",
+"domain": "xn--i-9bb021a.xn--x-pfa.de"
+},
+{
+"input": "user@x™y-9.de",
+"domain": "xtmy-9.de"
+},
+{
+"input": "user@ß09ب‌אΩ.ß中№😀‍™۱.9жø™жa.com",
+"domain": null
+},
+{
+"input": "user@。ß0.Ω.ıy.jp",
+"domain": null
+},
+{
+"input": "user@א0ﬁΩж.de",
+"domain": null
+},
+{
+"input": "user@́-1%١·-._．№9x-.-‍۱İー.de",
+"domain": null
+},
+{
+"input": "user@ı.bx.%.com",
+"domain": null
+},
+{
+"input": "user@∂‌بø·∂.com",
+"domain": null
+},
+{
+"input": "user@№·yc%ω",
+"domain": null
+},
+{
+"input": "user@ü1ßüж№‍ﬁ.—Ω😀.com",
+"domain": null
+},
+{
+"input": "user@ﬁ·0۱_.ü.אy‍ızy.א́İ9.jp",
+"domain": null
+},
+{
+"input": "user@😀",
+"domain": null
+},
+{
+"input": "user@ώ",
+"domain": "xn--gya"
+},
+{
+"input": "user@-ßﬁ.-.a١.com",
+"domain": null
+},
+{
+"input": "user@жıı‌x.de",
+"domain": null
+},
+{
+"input": "user@é-.אü-.．‍aΩ9éø.jp",
+"domain": null
+},
+{
+"input": "user@‌ﬁ%אüب.·é-a.-_",
+"domain": null
+},
+{
+"input": "user@中́İω😀ب.∂_.de",
+"domain": null
+},
+{
+"input": "user@bz%∂9.İﬁ.²‍.com",
+"domain": null
+},
+{
+"input": "user@ßé0中™-.ý.é.com",
+"domain": null
+},
+{
+"input": "user@İﬁжﬁ́.Ａжı‌№😀_.com",
+"domain": null
+},
+{
+"input": "user@1‍ı.😀.№ß.‌a.jp",
+"domain": null
+},
+{
+"input": "user@™.😀אア😀．_b．.y·ب9中x.com",
+"domain": null
+},
+{
+"input": "user@xı‍.a0‌.١-．ć",
+"domain": null
+},
+{
+"input": "user@—.Ω.jp",
+"domain": null
+},
+{
+"input": "user@．²——‍1Ω😀",
+"domain": null
+},
+{
+"input": "user@-ー.c.אyω‍üＡ.de",
+"domain": null
+},
+{
+"input": "user@ø.øببİ١é-9.0™b١アΩ∂.jp",
+"domain": null
+},
+{
+"input": "user@№۱%ب۱ø.jp",
+"domain": null
+},
+{
+"input": "user@·ω²0.ü.0.de",
+"domain": null
+},
+{
+"input": "user@1‍·١²№™١.9ー—.de",
+"domain": null
+},
+{
+"input": "user@中Ａ۱c-.·İİא-z.jp",
+"domain": null
+},
+{
+"input": "user@_yß.com",
+"domain": null
+},
+{
+"input": "user@%.-².ア-中İ.",
+"domain": null
+},
+{
+"input": "user@c😀é.com",
+"domain": null
+},
+{
+"input": "user@İ.com",
+"domain": "xn--i-9bb.com"
+},
+{
+"input": "user@́Ω.é١_.jp",
+"domain": null
+},
+{
+"input": "user@١.١‌--%.com",
+"domain": null
+},
+{
+"input": "user@۱ーc中。.١ж.jp",
+"domain": null
+},
+{
+"input": "user@0—Ａж.com",
+"domain": null
+},
+{
+"input": "user@b‍üאé.jp",
+"domain": null
+},
+{
+"input": "user@۱ＡＡア‍😀ax.İb۱中ーc中.jp",
+"domain": null
+},
+{
+"input": "user@²_-c9ı№.yß_∂.9²Ωωب9",
+"domain": null
+},
+{
+"input": "user@Ａb1éc中².1é.א．́アー😀xא.com",
+"domain": null
+},
+{
+"input": "user@۱́ı．zı_.∂١№.com",
+"domain": null
+},
+{
+"input": "user@中ıﬁ",
+"domain": "xn--fi-gpa5499e"
+},
+{
+"input": "user@١²ø😀²ب0ー.ーbب0yé.-abω-№-.jp",
+"domain": null
+},
+{
+"input": "user@ж۱ø∂_1.øωω∂0.ß.com",
+"domain": null
+},
+{
+"input": "user@b00אzy",
+"domain": null
+},
+{
+"input": "user@ﬁ%ﬁ.1zxı.ü0١．a9ж.jp",
+"domain": null
+},
+{
+"input": "user@。😀．ﬁx9z.١.com",
+"domain": null
+},
+{
+"input": "user@_z.بب‍_z‌.jp",
+"domain": null
+},
+{
+"input": "user@%‍_ø.9.ア.жx۱İ.com",
+"domain": null
+},
+{
+"input": "user@ﬁ‍z.中‌z。ーb۱c.com",
+"domain": null
+},
+{
+"input": "user@1cب́ß́.9a_‍_Ａ1.com",
+"domain": null
+},
+{
+"input": "user@中9a١ü.ж№жא._ω²_.com",
+"domain": null
+},
+{
+"input": "user@xب",
+"domain": null
+},
+{
+"input": "user@-y№z.ж.é—.y1。b",
+"domain": null
+},
+{
+"input": "user@·1Ａ²١‍².com",
+"domain": null
+},
+{
+"input": "user@жø.jp",
+"domain": "xn--pda37n.jp"
+},
+{
+"input": "user@-∂%‌a0١.ж—．ж.．.de",
+"domain": null
+},
+{
+"input": "user@·ب́.x.0∂™١",
+"domain": null
+},
+{
+"input": "user@́øbア_.ß_∂1øü—́.com",
+"domain": null
+},
+{
+"input": "user@∂中ßア.com",
+"domain": null
+},
+{
+"input": "user@²_%ć‌.א.ﬁa-ж.jp",
+"domain": null
+},
+{
+"input": "user@‌‍-yא.com",
+"domain": null
+},
+{
+"input": "user@ﬁ۱Ω.ø—ü_é.%ωאyb.com",
+"domain": null
+},
+{
+"input": "user@İé😀",
+"domain": null
+},
+{
+"input": "user@ßı_۱中.zü.b.jp",
+"domain": null
+},
+{
+"input": "user@éy-№zya..z_._0ب™Ω‌。.de",
+"domain": null
+},
+{
+"input": "user@x%Ωアא%—.jp",
+"domain": null
+},
+{
+"input": "user@™1éＡΩ。😀ω.com",
+"domain": null
+},
+{
+"input": "user@ー。é._אü.com",
+"domain": null
+},
+{
+"input": "user@_üø-Ω™..de",
+"domain": null
+},
+{
+"input": "user@ب№١.ー·😀c中.com",
+"domain": null
+},
+{
+"input": "user@́ü١ǘ.de",
+"domain": null
+},
+{
+"input": "user@x.😀ωＡー.com",
+"domain": null
+},
+{
+"input": "user@ı™0.．بא",
+"domain": null
+},
+{
+"input": "user@́‍١.-ب™.com",
+"domain": null
+},
+{
+"input": "user@z²№²—ß.jp",
+"domain": null
+},
+{
+"input": "user@‌9Ωé9。Ａ.א١.com",
+"domain": null
+},
+{
+"input": "user@-_Ωø😀0∂._—™アﬁ__.de",
+"domain": null
+},
+{
+"input": "user@·ー.de",
+"domain": null
+},
+{
+"input": "user@😀ω.de",
+"domain": null
+},
+{
+"input": "user@.۱Ａ™.x。アb.jp",
+"domain": null
+},
+{
+"input": "user@中²-アøωﬁ.жー№ж1b。.de",
+"domain": null
+},
+{
+"input": "user@·1.9א😀.com",
+"domain": null
+},
+{
+"input": "user@ب۱́№².İc😀ß.de",
+"domain": null
+},
+{
+"input": "user@—.y‌9é.١.com",
+"domain": null
+},
+{
+"input": "user@_üı.0́́øbω.ıc.de",
+"domain": null
+},
+{
+"input": "user@y．.́z‍c١a№%.com",
+"domain": null
+},
+{
+"input": "user@ı9א%‌∂ü.jp",
+"domain": null
+},
+{
+"input": "user@ß-Ω_0.0ø-ﬁ۱zzж.jp",
+"domain": null
+},
+{
+"input": "user@c.de",
+"domain": "c.de"
+},
+{
+"input": "user@1é‍-ب²‍.%bz.jp",
+"domain": null
+},
+{
+"input": "user@_.bＡ",
+"domain": null
+},
+{
+"input": "user@‌ßøxü",
+"domain": null
+},
+{
+"input": "user@Ω_.№ﬁ1é.ø_Ａ—x中ı١.de",
+"domain": null
+},
+{
+"input": "user@-øΩİאbbж.jp",
+"domain": null
+},
+{
+"input": "user@cİ́__‌.a-ﬁ.١.jp",
+"domain": null
+},
+{
+"input": "user@--—ø😀İ∂.jp",
+"domain": null
+},
+{
+"input": "user@cאcø",
+"domain": null
+},
+{
+"input": "user@∂—ü．.ıﬁアéa.ω-.com",
+"domain": null
+},
+{
+"input": "user@—😀ıアß.．9.y。0א—アc.com",
+"domain": null
+},
+{
+"input": "user@_۱‌😀.com",
+"domain": null
+},
+{
+"input": "user@١жaﬁ²9́.é.ﬁ%.jp",
+"domain": null
+},
+{
+"input": "user@y۱Ａ№.ω™aøxーжא.jp",
+"domain": null
+},
+{
+"input": "user@。アß._·—_—._üΩ‌x-_.",
+"domain": null
+},
+{
+"input": "user@Ａ۱．ı中™中—.de",
+"domain": null
+},
+{
+"input": "user@∂øİx.ß‌b．·.jp",
+"domain": null
+},
+{
+"input": "user@ж．.．ıé.zø.com",
+"domain": null
+},
+{
+"input": "user@1ı-ж.de",
+"domain": "xn--1--hpa702a.de"
+},
+{
+"input": "user@-。ßＡΩ.com",
+"domain": null
+},
+{
+"input": "user@üy‌b١ω_..™中。.jp",
+"domain": null
+},
+{
+"input": "user@_·.-א。™Ω._™--—ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@_ß²_-ー0‍.-1b··۱‌._ü9",
+"domain": null
+},
+{
+"input": "user@a™ﬁ_。ı0.com",
+"domain": null
+},
+{
+"input": "user@üøı.‍·zж.jp",
+"domain": null
+},
+{
+"input": "user@‍‌².9ß1ﬁßΩøé.アبa‍c9ー.de",
+"domain": null
+},
+{
+"input": "user@éü_ﬁ.жyb9.z-c.de",
+"domain": null
+},
+{
+"input": "user@アaßb9א.com",
+"domain": null
+},
+{
+"input": "user@‌cж۱.91.ıyéı́.de",
+"domain": null
+},
+{
+"input": "user@жx1yж™ı·.Ａ№.-．xß™b-ﬁ.de",
+"domain": null
+},
+{
+"input": "user@．-·™אbø.com",
+"domain": null
+},
+{
+"input": "user@.büωא.de",
+"domain": null
+},
+{
+"input": "user@ーΩ。İ-b1.Ωb№0%0́",
+"domain": null
+},
+{
+"input": "user@².-ж中İßжbb.‌ı-.de",
+"domain": null
+},
+{
+"input": "user@éーbyaж.Ω",
+"domain": "xn--bya-9la243b268f.xn--bya"
+},
+{
+"input": "user@y--²‌.．-x.jp",
+"domain": null
+},
+{
+"input": "user@Ώ-№1üay._11ßa·.‌.de",
+"domain": null
+},
+{
+"input": "user@١-Ａzbﬁa9.بア١Ωaжب",
+"domain": null
+},
+{
+"input": "user@ж.Ωy.·‍c‌́ア.com",
+"domain": null
+},
+{
+"input": "user@．",
+"domain": null
+},
+{
+"input": "user@。.😀ü1.Ａ.de",
+"domain": null
+},
+{
+"input": "user@א·.øİω-.z∂—。ﬁω.com",
+"domain": null
+},
+{
+"input": "user@中9.com",
+"domain": "xn--9-kq6a.com"
+},
+{
+"input": "user@c١².%b.com",
+"domain": null
+},
+{
+"input": "user@b‍ı.™aﬁ.ø0%．·‌zＡ.de",
+"domain": null
+},
+{
+"input": "user@_-ø.de",
+"domain": null
+},
+{
+"input": "user@9ω%áü.de",
+"domain": null
+},
+{
+"input": "user@ж.İ.‌0é۱0%ü_.jp",
+"domain": null
+},
+{
+"input": "user@۱ß9．_.中İıcİ.-abＡ_アy",
+"domain": null
+},
+{
+"input": "user@9．😀.中é9.ı١Ａ.jp",
+"domain": null
+},
+{
+"input": "user@‌بאéb۱.😀éﬁ.١́0。中c.de",
+"domain": null
+},
+{
+"input": "user@😀é0😀Ａ№۱9.xー.com",
+"domain": null
+},
+{
+"input": "user@۱-üアß١0‌.a·bİーééΩ.№ß😀_۱ア0",
+"domain": null
+},
+{
+"input": "user@😀ж😀b№ya.9．cא.de",
+"domain": null
+},
+{
+"input": "user@アb😀ب9بא.ﬁ—ıーアﬁ-.é．́·²İ№",
+"domain": null
+},
+{
+"input": "user@yc..‍a9۱a0ø.jp",
+"domain": null
+},
+{
+"input": "user@́.∂—_üaא😀Ａ.™∂_.com",
+"domain": null
+},
+{
+"input": "user@ü%._²—∂—y.de",
+"domain": null
+},
+{
+"input": "user@∂ﬁ∂é%.jp",
+"domain": null
+},
+{
+"input": "user@😀é😀Ω",
+"domain": null
+},
+{
+"input": "user@№́.jp",
+"domain": "xn--n-vga.jp"
+},
+{
+"input": "user@中bΩ™ー-x.ب",
+"domain": "xn--btm-x-hee3112f815b.xn--ngb"
+},
+{
+"input": "user@😀ж．y0ب‍Ω.jp",
+"domain": null
+},
+{
+"input": "user@١۱ﬁ%y-.жb‍",
+"domain": null
+},
+{
+"input": "user@アü—.9ü.😀™ー😀ø_.de",
+"domain": null
+},
+{
+"input": "user@中بアж№b.№x.—.com",
+"domain": null
+},
+{
+"input": "user@—ωーİ．_.0．ü∂Ω.jp",
+"domain": null
+},
+{
+"input": "user@ﬁωא™1",
+"domain": null
+},
+{
+"input": "user@é。™_.א0-ı·z_-.ω_ж™ø。İ",
+"domain": null
+},
+{
+"input": "user@—İ-_.com",
+"domain": null
+},
+{
+"input": "user@ー-9١0İ۱.z._١.de",
+"domain": null
+},
+{
+"input": "user@ı—é",
+"domain": null
+},
+{
+"input": "user@_øa.jp",
+"domain": null
+},
+{
+"input": "user@ø™ب‌。ب.。א.İ-Ａ．zc",
+"domain": null
+},
+{
+"input": "user@ωı.İ..z",
+"domain": null
+},
+{
+"input": "user@∂—№ﬁßא.‌",
+"domain": null
+},
+{
+"input": "user@İ́²№øア..-😀İ—№.—İب.com",
+"domain": null
+},
+{
+"input": "user@́۱ー№é١ü.de",
+"domain": null
+},
+{
+"input": "user@‍́-9אＡ",
+"domain": null
+},
+{
+"input": "user@∂%ß😀_9-.‌.١．é.jp",
+"domain": null
+},
+{
+"input": "user@中．́øø_．",
+"domain": null
+},
+{
+"input": "user@‌жcba_b。.1．Ａ№é.²z.ж中c9ώﬁ",
+"domain": null
+},
+{
+"input": "user@Ａ1éüア._zア9ア∂²ß",
+"domain": null
+},
+{
+"input": "user@²az.ω™b́.jp",
+"domain": "2az.xn--tmb-mdc01h.jp"
+},
+{
+"input": "user@·—.com",
+"domain": null
+},
+{
+"input": "user@™ı·²ー.jp",
+"domain": null
+},
+{
+"input": "user@xıİ.com",
+"domain": "xn--xi-hpa59p.com"
+},
+{
+"input": "user@²‌ＡΩ№.。́∂ıb—™.de",
+"domain": null
+},
+{
+"input": "user@№́-².%9.ßıc_١.de",
+"domain": null
+},
+{
+"input": "user@．İ١™Ω",
+"domain": null
+},
+{
+"input": "user@.ア.de",
+"domain": null
+},
+{
+"input": "user@жa۱‌%.com",
+"domain": null
+},
+{
+"input": "user@™∂cﬁ.∂アﬁxxＡy—.😀",
+"domain": null
+},
+{
+"input": "user@ı№．ß.x91ب.·é_éc%.com",
+"domain": null
+},
+{
+"input": "user@۱²．ı1。a١.ب·—²∂.com",
+"domain": null
+},
+{
+"input": "user@™cz_ø١.-.ωzé™-.de",
+"domain": null
+},
+{
+"input": "user@_™xxé.Ωﬁ0.ーbİーΩー™۱.de",
+"domain": null
+},
+{
+"input": "user@—．．%%1x.1∂İ。ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@‍.ﬁéжж№·.",
+"domain": null
+},
+{
+"input": "user@1İ．∂",
+"domain": null
+},
+{
+"input": "user@‍بß_²۱アア.c‌١0.Ａ.de",
+"domain": null
+},
+{
+"input": "user@ay²。._91z。∂",
+"domain": null
+},
+{
+"input": "user@ø",
+"domain": "xn--pda"
+},
+{
+"input": "user@№y0ü.jp",
+"domain": "xn--noy0-3ra.jp"
+},
+{
+"input": "user@．.。中c1．。é.。zー0№א-́",
+"domain": null
+},
+{
+"input": "user@Ω．Ａ.۱.de",
+"domain": "xn--bya.a.xn--emb.de"
+},
+{
+"input": "user@x.№yü._中．c..com",
+"domain": null
+},
+{
+"input": "user@İ∂中ıア‍.de",
+"domain": null
+},
+{
+"input": "user@אアø．۱۱bﬁ.😀²cω9²1.。xßyü.com",
+"domain": null
+},
+{
+"input": "user@中—x١y．Ω.．ωß._İb.com",
+"domain": null
+},
+{
+"input": "user@́·.Ａ中c.№b．—。بy.de",
+"domain": null
+},
+{
+"input": "user@ø_中²ı™.ー—∂1．_ب.com",
+"domain": null
+},
+{
+"input": "user@א١c·0ب-x.y😀ωc.жü·y.com",
+"domain": null
+},
+{
+"input": "user@ü.ب",
+"domain": "xn--tda.xn--ngb"
+},
+{
+"input": "user@∂。№بßאω.1İ-—ß·",
+"domain": null
+},
+{
+"input": "user@·ー．İ.ー",
+"domain": null
+},
+{
+"input": "user@١‍.com",
+"domain": null
+},
+{
+"input": "user@ıーωΩ‍-.™",
+"domain": null
+},
+{
+"input": "user@zж_.a.ア%.com",
+"domain": null
+},
+{
+"input": "user@۱Ω№",
+"domain": "xn--no-dcc543a"
+},
+{
+"input": "user@·9。.😀é.jp",
+"domain": null
+},
+{
+"input": "user@_́—™١.%z.1üﬁx.com",
+"domain": null
+},
+{
+"input": "user@.b-.‍∂øba‍ı.ж·-İＡ·ω.com",
+"domain": null
+},
+{
+"input": "user@Ω.jp",
+"domain": "xn--bya.jp"
+},
+{
+"input": "user@éب.∂．́ßbİ.jp",
+"domain": null
+},
+{
+"input": "user@0١9·_۱b.zü0.jp",
+"domain": null
+},
+{
+"input": "user@a-y😀ーy.中ø．_№.0Ａaω.jp",
+"domain": null
+},
+{
+"input": "user@™c%™ü中́ø.com",
+"domain": null
+},
+{
+"input": "user@00.-ω™.·",
+"domain": null
+},
+{
+"input": "user@1-ж..😀0..de",
+"domain": null
+},
+{
+"input": "user@😀øb.é‌-9.de",
+"domain": null
+},
+{
+"input": "user@ß.jp",
+"domain": "xn--zca.jp"
+},
+{
+"input": "user@%a9y.中b²ß.Ａ.™İΩبß∂",
+"domain": null
+},
+{
+"input": "user@ß._ß№.de",
+"domain": null
+},
+{
+"input": "user@∂́‍9۱∂жy.∂é.zc-",
+"domain": null
+},
+{
+"input": "user@ﬁ-.·́😀İ中ア00.%",
+"domain": null
+},
+{
+"input": "user@ø№%ب—😀.١yı²",
+"domain": null
+},
+{
+"input": "user@1ー—a-bж..jp",
+"domain": null
+},
+{
+"input": "user@ø.de",
+"domain": "xn--pda.de"
+},
+{
+"input": "user@۱øΩß9.jp",
+"domain": "xn--9-pfa8ey7ln9e.jp"
+},
+{
+"input": "user@0üßá1ıc.ﬁア·ж.de",
+"domain": null
+},
+{
+"input": "user@Ωب_∂́-·.y．.ー۱。中9.．א中ωж.jp",
+"domain": null
+},
+{
+"input": "user@é",
+"domain": "xn--9ca"
+},
+{
+"input": "user@bΩ·²۱™",
+"domain": null
+},
+{
+"input": "user@y.com",
+"domain": "y.com"
+},
+{
+"input": "user@١—™ø.de",
+"domain": null
+},
+{
+"input": "user@-😀_．.com",
+"domain": null
+},
+{
+"input": "user@-‍øß%a∂.com",
+"domain": null
+},
+{
+"input": "user@%.Ａ‌.cüé．™.jp",
+"domain": null
+},
+{
+"input": "user@بz_。ー",
+"domain": null
+},
+{
+"input": "user@אc.Ω.de",
+"domain": null
+},
+{
+"input": "user@·",
+"domain": null
+},
+{
+"input": "user@c.‍ア.ßa．c。0ー。.ωﬁж",
+"domain": null
+},
+{
+"input": "user@😀א́.١中.jp",
+"domain": null
+},
+{
+"input": "user@éß0.ø-²x²😀∂.-9cy.jp",
+"domain": null
+},
+{
+"input": "user@9İ.²%жýж_.—.com",
+"domain": null
+},
+{
+"input": "user@۱ب10۱İİ.жﬁ",
+"domain": null
+},
+{
+"input": "user@a.。1ー∂‌。..jp",
+"domain": null
+},
+{
+"input": "user@。9ب1z-².de",
+"domain": null
+},
+{
+"input": "user@Ａb.y.١İ·.com",
+"domain": null
+},
+{
+"input": "user@中.‌™ﬁé_‌.com",
+"domain": null
+},
+{
+"input": "user@x.ı²yz_x-ﬁ.com",
+"domain": null
+},
+{
+"input": "user@‍Ａ.ب0·‌İ0·№.jp",
+"domain": null
+},
+{
+"input": "user@_ب_0жc‌a.‍.com",
+"domain": null
+},
+{
+"input": "user@zωıı.x%.a",
+"domain": null
+},
+{
+"input": "user@_—😀Ａ.9ωé1é%א",
+"domain": null
+},
+{
+"input": "user@．́üﬁa.™-№øøー‌😀",
+"domain": null
+},
+{
+"input": "user@9c١-.de",
+"domain": null
+},
+{
+"input": "user@™بİa😀.jp",
+"domain": null
+},
+{
+"input": "user@😀‍.éー‌-%_²́.—²‍üжüーﬁ",
+"domain": null
+},
+{
+"input": "user@ﬁ.de",
+"domain": "fi.de"
+},
+{
+"input": "user@é.9.jp",
+"domain": "xn--9ca.9.jp"
+},
+{
+"input": "user@b².-ω中0-_١ø.jp",
+"domain": null
+},
+{
+"input": "user@ıé9b_._．ı。ж·😀.jp",
+"domain": null
+},
+{
+"input": "user@—。_-א۱øΩ.۱ø-ıız.١",
+"domain": null
+},
+{
+"input": "user@İж‌．.ﬁİ.com",
+"domain": null
+},
+{
+"input": "user@-—.jp",
+"domain": null
+},
+{
+"input": "user@-.ب.№١xxı中ü",
+"domain": null
+},
+{
+"input": "user@üΩzz中9_",
+"domain": null
+},
+{
+"input": "user@x№².jp",
+"domain": "xno2.jp"
+},
+{
+"input": "user@1xy0c00.%ー№-‌..א1²1ß.de",
+"domain": null
+},
+{
+"input": "user@‌Ａ.jp",
+"domain": null
+},
+{
+"input": "user@۱́-．ß.øx",
+"domain": null
+},
+{
+"input": "user@1_۱Ａﬁ.com",
+"domain": null
+},
+{
+"input": "user@a—c9--·.İب∂жＡ-İ.jp",
+"domain": null
+},
+{
+"input": "user@01-ﬁ‍%١_.№中İz.‍۱אc-ı.jp",
+"domain": null
+},
+{
+"input": "user@א.™жﬁ·.bﬁø9.de",
+"domain": null
+},
+{
+"input": "user@．²ωx‍א.́∂—-z.com",
+"domain": null
+},
+{
+"input": "user@z1.üー。-.com",
+"domain": null
+},
+{
+"input": "user@z1-א._١.c01ب۱.‌0b‌‌ø0c.com",
+"domain": null
+},
+{
+"input": "user@Ωß中.com",
+"domain": "xn--zca50mn64h.com"
+},
+{
+"input": "user@‌xжé_ωø.İ",
+"domain": null
+},
+{
+"input": "user@Ａ.Ａ_0.．_۱ø.ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@—.com",
+"domain": null
+},
+{
+"input": "user@۱۱_%ǘ‍.ωza∂zb.y.de",
+"domain": null
+},
+{
+"input": "user@Ω١ß。%.жﬁ²x-.ø．ıΩ.com",
+"domain": null
+},
+{
+"input": "user@·%.by_№y²._ﬁ™😀.jp",
+"domain": null
+},
+{
+"input": "user@—‍19。.com",
+"domain": null
+},
+{
+"input": "user@™-№².²ø._²١%-b١.de",
+"domain": null
+},
+{
+"input": "user@øー۱².de",
+"domain": "xn--2-4ga107bb42c.de"
+},
+{
+"input": "user@-‌.́.a.jp",
+"domain": null
+},
+{
+"input": "user@™1.·∂ız.com",
+"domain": null
+},
+{
+"input": "user@c١.jp",
+"domain": null
+},
+{
+"input": "user@Ω²a9.com",
+"domain": "xn--2a9-e0c.com"
+},
+{
+"input": "user@א9‌中ω.%.‌™.com",
+"domain": null
+},
+{
+"input": "user@́ax.zア%x.de",
+"domain": null
+},
+{
+"input": "user@א.de",
+"domain": "xn--4db.de"
+},
+{
+"input": "user@%.de",
+"domain": null
+},
+{
+"input": "user@ü‍..·1%1中.com",
+"domain": null
+},
+{
+"input": "user@ω%üー.№ø.b-",
+"domain": null
+},
+{
+"input": "user@‍xaé—%b1.com",
+"domain": null
+},
+{
+"input": "user@x‌²∂c—.%١é١中.com",
+"domain": null
+},
+{
+"input": "user@².😀№א1.jp",
+"domain": null
+},
+{
+"input": "user@™—ωc‌_ー.™ü_yb.😀∂.ab中9.com",
+"domain": null
+},
+{
+"input": "user@c-中Ａ١.com",
+"domain": null
+},
+{
+"input": "user@ıΩ‍.é1ı.y.9Ωé．∂．",
+"domain": null
+},
+{
+"input": "user@y1.de",
+"domain": "y1.de"
+},
+{
+"input": "user@．.com",
+"domain": null
+},
+{
+"input": "user@0ب.‌ب·.۱١ﬁア_x。.de",
+"domain": null
+},
+{
+"input": "user@‍.··üüc中.。‌%ーéア.de",
+"domain": null
+},
+{
+"input": "user@c．--.Ωǘ。c.۱z∂c",
+"domain": null
+},
+{
+"input": "user@-.١жü%ıßü%.x-_אﬁＡΩΩ.de",
+"domain": null
+},
+{
+"input": "user@Ω.‍١é١́.́·-c.-x-—.de",
+"domain": null
+},
+{
+"input": "user@b²אΩøİ._b.de",
+"domain": null
+},
+{
+"input": "user@_.😀ー．ب_é中.de",
+"domain": null
+},
+{
+"input": "user@-ﬁアü-ø.ø",
+"domain": null
+},
+{
+"input": "user@%yy™.%1ﬁ。.y™.0",
+"domain": null
+},
+{
+"input": "user@a-y_0.．øéİ.—א.😀۱cb1.com",
+"domain": null
+},
+{
+"input": "user@ø²بé0中bb.ø_.com",
+"domain": null
+},
+{
+"input": "user@ー0.com",
+"domain": "xn--0-jju.com"
+},
+{
+"input": "user@0ωcb0_zﬁ.-·ア9ア‍b。.ب_‌ب№a",
+"domain": null
+},
+{
+"input": "user@١١0.9.Ａ%b́．😀9.com",
+"domain": null
+},
+{
+"input": "user@y1c..x",
+"domain": null
+},
+{
+"input": "user@a۱·.ωΩ۱ーא.ü—№0١ω.jp",
+"domain": null
+},
+{
+"input": "user@%1b²%ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@9№.com",
+"domain": "9no.com"
+},
+{
+"input": "user@ı_№1._1zz—ーxü._cü‍жzı.de",
+"domain": null
+},
+{
+"input": "user@．—.́אアＡ².́ーー．-.de",
+"domain": null
+},
+{
+"input": "user@́．y.ωー.com",
+"domain": null
+},
+{
+"input": "user@∂‌™ω0b.bızب-c‌ß._١y_‌‍y.com",
+"domain": null
+},
+{
+"input": "user@ーア1x1b..²١№",
+"domain": null
+},
+{
+"input": "user@·ø_b.١—.アبж9",
+"domain": null
+},
+{
+"input": "user@。ø中ﬁ.。ー.é.de",
+"domain": null
+},
+{
+"input": "user@‍۱Ωø.Ω∂.de",
+"domain": null
+},
+{
+"input": "user@中x.a—‍.‌.y1.c-ж.com",
+"domain": null
+},
+{
+"input": "user@‍0c²—ø.de",
+"domain": null
+},
+{
+"input": "user@١Ω‌١_™_.jp",
+"domain": null
+},
+{
+"input": "user@_ーc·.ΩyΩüー9Ａ۱.—yü١بø.b",
+"domain": null
+},
+{
+"input": "user@üé‍。1‌.№١_.ıy1™zzー∂.com",
+"domain": null
+},
+{
+"input": "user@—א中.™™.com",
+"domain": null
+},
+{
+"input": "user@_-™Ａ-ωß．.jp",
+"domain": null
+},
+{
+"input": "user@—İİж™ß∂Ω.-ーyüı.com",
+"domain": null
+},
+{
+"input": "user@‌y²——™x́",
+"domain": null
+},
+{
+"input": "user@ııﬁ中жøé.アω.com",
+"domain": "xn--fi-cja3d1pa725c816o.xn--bya570u.com"
+},
+{
+"input": "user@ß‍_aーß.。0.-Ａ№_-·_y.com",
+"domain": null
+},
+{
+"input": "user@0жz.．.١—ć中Ａ",
+"domain": null
+},
+{
+"input": "user@éß_中。.ø_۱aא😀.jp",
+"domain": null
+},
+{
+"input": "user@∂™-́‌a.jp",
+"domain": null
+},
+{
+"input": "user@アİΏ́№-",
+"domain": null
+},
+{
+"input": "user@😀—-١́—．.-™bé.com",
+"domain": null
+},
+{
+"input": "user@_ー·™a.de",
+"domain": null
+},
+{
+"input": "user@．ﬁİacア.ー.bé۱‌.com",
+"domain": null
+},
+{
+"input": "user@%·．.-ب-א.zøı.com",
+"domain": null
+},
+{
+"input": "user@x1ü.№y0·ı.—بb١xß-.com",
+"domain": null
+},
+{
+"input": "user@Ａ́‌.ßж0übﬁω.._9_İ😀.de",
+"domain": null
+},
+{
+"input": "user@‍x.-ω².∂",
+"domain": null
+},
+{
+"input": "user@z_ıxﬁx.de",
+"domain": null
+},
+{
+"input": "user@́۱‌axxß..ー١bא_-.de",
+"domain": null
+},
+{
+"input": "user@_—.ø·x‌..—ıωب😀_",
+"domain": null
+},
+{
+"input": "user@١zﬁーİ0∂中.de",
+"domain": null
+},
+{
+"input": "user@Ａ²ß00№cω",
+"domain": "xn--a200noc-1va338d"
+},
+{
+"input": "user@bж__́z",
+"domain": null
+},
+{
+"input": "user@™--a😀üب.😀アω0。ώ.∂بж9ß.jp",
+"domain": null
+},
+{
+"input": "user@ıü.。.com",
+"domain": null
+},
+{
+"input": "user@-_ß.‍۱́.com",
+"domain": null
+},
+{
+"input": "user@—-Ａ²．.²é№ب.．́zø‍1.jp",
+"domain": null
+},
+{
+"input": "user@ア²אß-ب.jp",
+"domain": null
+},
+{
+"input": "user@0.．ø中ж-",
+"domain": null
+},
+{
+"input": "user@😀ßωאx.．́ー‌²9",
+"domain": null
+},
+{
+"input": "user@_9ω.אü01۱אyı.com",
+"domain": null
+},
+{
+"input": "user@_·Ａبア0øø.ü‍‍.jp",
+"domain": null
+},
+{
+"input": "user@۱b．™_.jp",
+"domain": null
+},
+{
+"input": "user@—ＡＡ‍",
+"domain": null
+},
+{
+"input": "user@.∂é—.de",
+"domain": null
+},
+{
+"input": "user@İ™ﬁ中ﬁ中.-.²Ａx™ж中жy.com",
+"domain": null
+},
+{
+"input": "user@%.中İ‌.de",
+"domain": null
+},
+{
+"input": "user@ü.∂.‌ア1№ı.de",
+"domain": null
+},
+{
+"input": "user@9.·ü‍ﬁΩ۱.jp",
+"domain": null
+},
+{
+"input": "user@%aＡx．ж‍∂.۱۱١-アy.jp",
+"domain": null
+},
+{
+"input": "user@ب😀a.com",
+"domain": null
+},
+{
+"input": "user@-—b9😀ж😀Ａ.א™·1́Ω.de",
+"domain": null
+},
+{
+"input": "user@-.١zyＡب.ß.com",
+"domain": null
+},
+{
+"input": "user@۱.jp",
+"domain": "xn--emb.jp"
+},
+{
+"input": "user@ü",
+"domain": "xn--tda"
+},
+{
+"input": "user@0Ａア‍-Ωß™.yz.۱ア́．",
+"domain": null
+},
+{
+"input": "user@_-1№.á.ø².de",
+"domain": null
+},
+{
+"input": "user@_ﬁ．",
+"domain": null
+},
+{
+"input": "user@a-Ａ。c.com",
+"domain": "a-a.c.com"
+},
+{
+"input": "user@Ω。_.Ａİ9_ωω",
+"domain": null
+},
+{
+"input": "user@ß™بא™ı.Ａ.‌‌.com",
+"domain": null
+},
+{
+"input": "user@—éア0%∂😀‌.yアー..éİ.-",
+"domain": null
+},
+{
+"input": "user@-😀.jp",
+"domain": null
+},
+{
+"input": "user@١.de",
+"domain": null
+},
+{
+"input": "user@yー.́0·-Ａü.de",
+"domain": null
+},
+{
+"input": "user@アyー²ß.ø-bж．😀.™∂·Ω",
+"domain": null
+},
+{
+"input": "user@Ω·a1．‌‌.İ.۱‍אﬁ.de",
+"domain": null
+},
+{
+"input": "user@ー．²a。-жø.ı._‌..com",
+"domain": null
+},
+{
+"input": "user@١ü．‌9-.ー_0cü-üア.øbＡア‍ﬁé😀.jp",
+"domain": null
+},
+{
+"input": "user@-bー.y😀ı",
+"domain": null
+},
+{
+"input": "user@cー.b",
+"domain": "xn--c-kju.b"
+},
+{
+"input": "user@‌y.com",
+"domain": null
+},
+{
+"input": "user@_۱ß™Ａب‌.№1_😀😀.ßω-№",
+"domain": null
+},
+{
+"input": "user@‌b۱.jp",
+"domain": null
+},
+{
+"input": "user@ب™é0ω.².．é",
+"domain": null
+},
+{
+"input": "user@·.x²9ızz.İ-.com",
+"domain": null
+},
+{
+"input": "user@Ａü0．_.‍.cxب.jp",
+"domain": null
+},
+{
+"input": "user@ж_∂",
+"domain": null
+},
+{
+"input": "user@.İ́ßz。Ω—.™жＡ.·_ﬁω.com",
+"domain": null
+},
+{
+"input": "user@א.é1。_😀-0.Ωßωzü™%.com",
+"domain": null
+},
+{
+"input": "user@．.۱́жж—‌xø",
+"domain": null
+},
+{
+"input": "user@éé%ωﬁø_-.aжب。.№ー",
+"domain": null
+},
+{
+"input": "user@😀-%∂.№‍‌。éﬁﬁy.de",
+"domain": null
+},
+{
+"input": "user@é№_۱ø.ø-z_1ж۱.c۱١xא",
+"domain": null
+},
+{
+"input": "user@ß_·ب́zéж.0_1‍a.‌1™😀%²١9",
+"domain": null
+},
+{
+"input": "user@·😀™‍.-",
+"domain": null
+},
+{
+"input": "user@c．é1ب中.jp",
+"domain": null
+},
+{
+"input": "user@-Ωéー№.zア-a.1.jp",
+"domain": null
+},
+{
+"input": "user@a9😀№.é_ﬁ²0_ßא.．∂y.jp",
+"domain": null
+},
+{
+"input": "user@.a-İ．_",
+"domain": null
+},
+{
+"input": "user@.aＡ-øＡ№Ω.。.com",
+"domain": null
+},
+{
+"input": "user@ж_b™́.№بø-アжı.‍‍y-.jp",
+"domain": null
+},
+{
+"input": "user@-‌cc™.de",
+"domain": null
+},
+{
+"input": "user@א№.de",
+"domain": null
+},
+{
+"input": "user@№x.№١∂.com",
+"domain": null
+},
+{
+"input": "user@。‌%ー.́́.9Ａ--_é-",
+"domain": null
+},
+{
+"input": "user@0ü١١%中∂-.‍.b‌.de",
+"domain": null
+},
+{
+"input": "user@·_.‌.ーﬁ",
+"domain": null
+},
+{
+"input": "user@0.ß.de",
+"domain": "0.xn--zca.de"
+},
+{
+"input": "user@́١xאc²ß.-",
+"domain": null
+},
+{
+"input": "user@ß中بω.jp",
+"domain": null
+},
+{
+"input": "user@ж0۱-.z.́ßxz.́א.de",
+"domain": null
+},
+{
+"input": "user@_.%ωＡ．‌中².۱∂.x№∂%.de",
+"domain": null
+},
+{
+"input": "user@ıΩx∂ー́ﬁ..ß_",
+"domain": null
+},
+{
+"input": "user@²a．ж-b۱.ıé%—.‌²-ー·²Ａ",
+"domain": null
+},
+{
+"input": "user@‌№‌",
+"domain": null
+},
+{
+"input": "user@Ａアaz.ﬁーé._.jp",
+"domain": null
+},
+{
+"input": "user@😀ızア№😀™.ω١ay．ü。．.99%İ.com",
+"domain": null
+},
+{
+"input": "user@xzb.de",
+"domain": "xzb.de"
+},
+{
+"input": "user@ıﬁ",
+"domain": "xn--fi-gpa"
+},
+{
+"input": "user@éca-№‌b.0ßー·.—a-אωyー.de",
+"domain": null
+},
+{
+"input": "user@۱-z№.ب．_İ．.de",
+"domain": null
+},
+{
+"input": "user@．Ω中—².de",
+"domain": null
+},
+{
+"input": "user@．.é́İüＡжá.jp",
+"domain": null
+},
+{
+"input": "user@_۱9١‌-א.‍_中·cΏy.—∂ーبßж.com",
+"domain": null
+},
+{
+"input": "user@。-.-.بü-²ü∂ж№.com",
+"domain": null
+},
+{
+"input": "user@™№yxyİ.™.com",
+"domain": "xn--tmnoyxyi-v0e.tm.com"
+},
+{
+"input": "user@·Ａ.😀aﬁ‍é01ø.۱²א中.jp",
+"domain": null
+},
+{
+"input": "user@İＡ_ø.-ーжıxc.de",
+"domain": null
+},
+{
+"input": "user@ω.c9bbא.。א.com",
+"domain": null
+},
+{
+"input": "user@zü%x.üé．·-™._.com",
+"domain": null
+},
+{
+"input": "user@_Ω²ア.b_..‍ーΩ1é0-",
+"domain": null
+},
+{
+"input": "user@·жﬁ.ωİーب。ßİİ.jp",
+"domain": null
+},
+{
+"input": "user@‌ー_ı.ıﬁı∂.üüωİzü·1",
+"domain": null
+},
+{
+"input": "user@™ω",
+"domain": "xn--tm-fcc"
+},
+{
+"input": "user@‌c-0.yー—א1ب.jp",
+"domain": null
+},
+{
+"input": "user@9éبﬁ١😀0._91ﬁＡアı",
+"domain": null
+},
+{
+"input": "user@١İＡ.com",
+"domain": null
+},
+{
+"input": "user@۱x.-ж．x.xé-",
+"domain": null
+},
+{
+"input": "user@..de",
+"domain": null
+},
+{
+"input": "user@אب。",
+"domain": "xn--4db0p."
+},
+{
+"input": "user@—́∂İ́%-.com",
+"domain": null
+},
+{
+"input": "user@Ωİc.jp",
+"domain": "xn--ic-rub88e.jp"
+},
+{
+"input": "user@™‍١ß_.czayß_。.a-‍アאж0.de",
+"domain": null
+},
+{
+"input": "user@z—bø١.jp",
+"domain": null
+},
+{
+"input": "user@x.b—.com",
+"domain": null
+},
+{
+"input": "user@ω中א",
+"domain": null
+},
+{
+"input": "user@ﬁ۱אø😀。∂™.jp",
+"domain": null
+},
+{
+"input": "user@中‍Ω.بyİ_az١.—.com",
+"domain": null
+},
+{
+"input": "user@™0İ0c.cبωé😀²._™é。",
+"domain": null
+},
+{
+"input": "user@üＡ∂.۱xyאΩ-😀².éア。x．∂—ア.jp",
+"domain": null
+},
+{
+"input": "user@∂z.cz%№ı.de",
+"domain": null
+},
+{
+"input": "user@中١—.com",
+"domain": null
+},
+{
+"input": "user@ß.́zİ0ー№۱.1İ.com",
+"domain": null
+},
+{
+"input": "user@ı中.Ω-9.com",
+"domain": "xn--cfa0350b.xn---9-dcc.com"
+},
+{
+"input": "user@%aaאı.—b™😀.",
+"domain": null
+},
+{
+"input": "user@中_x—.jp",
+"domain": null
+},
+{
+"input": "user@9ーy²ß中1.yø1Ωx.1۱ﬁＡıアΩ١.jp",
+"domain": null
+},
+{
+"input": "user@·بyωﬁ._øx№.jp",
+"domain": null
+},
+{
+"input": "user@x‌ø‌．™0.ア😀0ω。中a.jp",
+"domain": null
+},
+{
+"input": "user@-c中∂ßb‌-.de",
+"domain": null
+},
+{
+"input": "user@%∂ーcאー.axbı._№aø..jp",
+"domain": null
+},
+{
+"input": "user@.",
+"domain": null
+},
+{
+"input": "user@ı²ب_∂№—.١😀.·.。۱-źıא.jp",
+"domain": null
+},
+{
+"input": "user@øüø—·́bb.de",
+"domain": null
+},
+{
+"input": "user@1%c.ب.de",
+"domain": null
+},
+{
+"input": "user@-ж_%😀ب·.jp",
+"domain": null
+},
+{
+"input": "user@אω.de",
+"domain": null
+},
+{
+"input": "user@·_.__·中😀‌üa.-ω-_z.jp",
+"domain": null
+},
+{
+"input": "user@١bب1-́™۱.אא",
+"domain": null
+},
+{
+"input": "user@。·.ü_。‌Ω",
+"domain": null
+},
+{
+"input": "user@xω.².-ア%b。x.com",
+"domain": null
+},
+{
+"input": "user@9™1∂жーéb.jp",
+"domain": null
+},
+{
+"input": "user@İ∂ー%%",
+"domain": null
+},
+{
+"input": "user@．%é.ーøıー.ø™ж.com",
+"domain": null
+},
+{
+"input": "user@ΩＡ.ı_א。%.∂۱1.jp",
+"domain": null
+},
+{
+"input": "user@zbc..com",
+"domain": null
+},
+{
+"input": "user@א.x-😀ب.de",
+"domain": null
+},
+{
+"input": "user@ω™1。ー-.۱ø",
+"domain": null
+},
+{
+"input": "user@-..．Ａı.9.com",
+"domain": null
+},
+{
+"input": "user@Ω∂中ω.jp",
+"domain": null
+},
+{
+"input": "user@za.de",
+"domain": "za.de"
+},
+{
+"input": "user@∂x²·._ア_ø_‍ω",
+"domain": null
+},
+{
+"input": "user@．中ω١_.ı9éＡ😀İ．.%۱.com",
+"domain": null
+},
+{
+"input": "user@_.jp",
+"domain": null
+},
+{
+"input": "user@11アı-אא．.ア‍aé.‍.．.de",
+"domain": null
+},
+{
+"input": "user@y1İ-²0∂.中²ayß۱.0.de",
+"domain": null
+},
+{
+"input": "user@жאı😀.-ba-c_·.de",
+"domain": null
+},
+{
+"input": "user@-.№.b",
+"domain": null
+},
+{
+"input": "user@-1١‍b‍۱.—١.9ü۱²́жİア.com",
+"domain": null
+},
+{
+"input": "user@9Ω9∂.א·zω.ß·.de",
+"domain": null
+},
+{
+"input": "user@∂™_y.com",
+"domain": null
+},
+{
+"input": "user@.‌۱zＡ.1́١.Ａ‌-Ａ²Ａب.de",
+"domain": null
+},
+{
+"input": "user@øøü.üøß.com",
+"domain": "xn--pdaam.xn--zca3cl.com"
+},
+{
+"input": "user@ー。بy_.by中アc.com",
+"domain": null
+},
+{
+"input": "user@ı..۱™ć.ı😀1ø0",
+"domain": null
+},
+{
+"input": "user@™9中א.a1_yı.ßø.de",
+"domain": null
+},
+{
+"input": "user@™∂١.™b.com",
+"domain": null
+},
+{
+"input": "user@‍0ア--۱ﬁ_.²ıאΩ.אＡ²%۱.jp",
+"domain": null
+},
+{
+"input": "user@-xİ-.jp",
+"domain": null
+},
+{
+"input": "user@_א.·9²Ａß۱9中.-a1.de",
+"domain": null
+},
+{
+"input": "user@.😀.de",
+"domain": null
+},
+{
+"input": "user@ж_Ａﬁ١Ａ",
+"domain": null
+},
+{
+"input": "user@ß.ﬁ.ı١אאß",
+"domain": null
+},
+{
+"input": "user@-üıxx.™中.ﬁー.9øıΩ9ß.jp",
+"domain": null
+},
+{
+"input": "user@9·ب0İж.jp",
+"domain": null
+},
+{
+"input": "user@ı‍ßאcωωy.jp",
+"domain": null
+},
+{
+"input": "user@ı。z.com",
+"domain": "xn--cfa.z.com"
+},
+{
+"input": "user@a№·-.ーzxx.a。．́.jp",
+"domain": null
+},
+{
+"input": "user@——.a‌é.ßﬁ∂.0İΩ-.de",
+"domain": null
+},
+{
+"input": "user@İ.ж‍",
+"domain": null
+},
+{
+"input": "user@中_-.1-é∂ß.de",
+"domain": null
+},
+{
+"input": "user@İΩ%ßبア9.ж0büΩア😀.-y中ßßı.de",
+"domain": null
+},
+{
+"input": "user@ﬁyé_。üーﬁ.jp",
+"domain": null
+},
+{
+"input": "user@az™‌b．‍中.😀中ωー.İ١．.%y-y.de",
+"domain": null
+},
+{
+"input": "user@。xé́.Ａ",
+"domain": null
+},
+{
+"input": "user@-01中1жé.-™.Ａı_",
+"domain": null
+},
+{
+"input": "user@ω—.א²aİ‌é-١.é-z№.com",
+"domain": null
+},
+{
+"input": "user@Ａ́١.ーبb",
+"domain": null
+},
+{
+"input": "user@∂١0.com",
+"domain": null
+},
+{
+"input": "user@y-ﬁ-۱.中‌́0∂xøb.́—bß.de",
+"domain": null
+},
+{
+"input": "user@²c．Ω-ø.١y²。אb😀.ß.jp",
+"domain": null
+},
+{
+"input": "user@9Ａ0№.9ب.jp",
+"domain": null
+},
+{
+"input": "user@-øé́0ﬁ😀。.بΩ.de",
+"domain": null
+},
+{
+"input": "user@😀—ω.cアzø™üx.de",
+"domain": null
+},
+{
+"input": "user@アאアyア中ω-.中．-‍.א™1۱·z",
+"domain": null
+},
+{
+"input": "user@9ー́İ-.．ﬁ。بＡé.com",
+"domain": null
+},
+{
+"input": "user@--9-ı.de",
+"domain": null
+},
+{
+"input": "user@ΩＡ∂۱.ب·_.jp",
+"domain": null
+},
+{
+"input": "user@..de",
+"domain": null
+},
+{
+"input": "user@zz‍ーＡ™İ.ü™x۱a.²1.de",
+"domain": null
+},
+{
+"input": "user@۱。.١ア۱b",
+"domain": null
+},
+{
+"input": "user@x.-ız‌。__İ.№..jp",
+"domain": null
+},
+{
+"input": "user@‌0™ﬁ%ж😀.بא-‌0z۱א.de",
+"domain": null
+},
+{
+"input": "user@Ａ-źü.9_.bx۱ーé.com",
+"domain": null
+},
+{
+"input": "user@cжxß‍.jp",
+"domain": null
+},
+{
+"input": "user@ß_—b-．-",
+"domain": null
+},
+{
+"input": "user@z—İ‍²́ب中.。ω№ı.·。١ж.com",
+"domain": null
+},
+{
+"input": "user@b١c_́x.bΩω١_™™y",
+"domain": null
+},
+{
+"input": "user@ø．ßı%ü..caア.z.com",
+"domain": null
+},
+{
+"input": "user@😀1.ß😀·",
+"domain": null
+},
+{
+"input": "user@．9İx‌№ب.é中9.de",
+"domain": null
+},
+{
+"input": "user@。İ.א١.·.de",
+"domain": null
+},
+{
+"input": "user@éーü.y_中İ.۱_c.de",
+"domain": null
+},
+{
+"input": "user@ßア.—😀‍ü.ж.com",
+"domain": null
+},
+{
+"input": "user@١·Ω中9.com",
+"domain": null
+},
+{
+"input": "user@_İー_b.com",
+"domain": null
+},
+{
+"input": "user@z.b-😀.ωω",
+"domain": null
+},
+{
+"input": "user@‌-yıc..jp",
+"domain": null
+},
+{
+"input": "user@Ａ.№.com",
+"domain": "a.no.com"
+},
+{
+"input": "user@ж。0y∂9.∂ı😀.-．‌.com",
+"domain": null
+},
+{
+"input": "user@א۱ω№cﬁω.de",
+"domain": null
+},
+{
+"input": "user@Ω‍zアΩß‍1.jp",
+"domain": null
+},
+{
+"input": "user@·™ßé。١%.-.com",
+"domain": null
+},
+{
+"input": "user@。.jp",
+"domain": null
+},
+{
+"input": "user@ﬁ.com",
+"domain": "fi.com"
+},
+{
+"input": "user@-Ａ‌‍ı%。‍.a_∂.۱9%ー中‍۱.jp",
+"domain": null
+},
+{
+"input": "user@²1アﬁ١.™אω∂.ΩΩー。😀™1.de",
+"domain": null
+},
+{
+"input": "user@א1ß—.．-́‌²😀ω..%אa.jp",
+"domain": null
+},
+{
+"input": "user@²١_Ａy.jp",
+"domain": null
+},
+{
+"input": "user@ü中中._Ａ№ー‌.́.jp",
+"domain": null
+},
+{
+"input": "user@™™İאωİ.c١ー.-z",
+"domain": null
+},
+{
+"input": "user@b.yé™%ω",
+"domain": null
+},
+{
+"input": "user@‌%b—.com",
+"domain": null
+},
+{
+"input": "user@™y.ø．۱™éＡーア.com",
+"domain": "tmy.xn--pda.xn--tma-cma138e1u1e8ra.com"
+},
+{
+"input": "user@z.́ж№.de",
+"domain": null
+},
+{
+"input": "user@😀x-.de",
+"domain": null
+},
+{
+"input": "user@۱中ア²™．ж·.__²Ωb——.jp",
+"domain": null
+},
+{
+"input": "user@919١ب.۱.de",
+"domain": null
+},
+{
+"input": "user@.—.中.אب‍жー_1b.jp",
+"domain": null
+},
+{
+"input": "user@cΩé.zＡ9x9Ω-",
+"domain": null
+},
+{
+"input": "user@%²‍İж%№。.́．١ı😀א.‌İー·²™.com",
+"domain": null
+},
+{
+"input": "user@-.😀.xéアİ№.-0́%‌∂a.de",
+"domain": null
+},
+{
+"input": "user@_Ω.ü.·∂.a.‍y.de",
+"domain": null
+},
+{
+"input": "user@éß.ßب😀.jp",
+"domain": null
+},
+{
+"input": "user@™.жb．Ωİ.∂́😀.jp",
+"domain": null
+},
+{
+"input": "user@ccb1.com",
+"domain": "ccb1.com"
+},
+{
+"input": "user@。a1．№.ア²。.ü-Ａ.de",
+"domain": null
+},
+{
+"input": "user@yıＡ.-アxжΩΩ。.∂.jp",
+"domain": null
+},
+{
+"input": "user@x.xﬁ.9‌™-.de",
+"domain": null
+},
+{
+"input": "user@%.。a%-İ№.ý.😀é😀ü∂.jp",
+"domain": null
+},
+{
+"input": "user@—%a—0.jp",
+"domain": null
+},
+{
+"input": "user@_1·∂ü—。.∂١",
+"domain": null
+},
+{
+"input": "user@-ж%ﬁ.。‌",
+"domain": null
+},
+{
+"input": "user@%א‍Ａ‌xü.jp",
+"domain": null
+},
+{
+"input": "user@۱0",
+"domain": "xn--0-iyc"
+},
+{
+"input": "user@x™0-.ﬁ.بıaア。™ж",
+"domain": null
+},
+{
+"input": "user@c.com",
+"domain": "c.com"
+},
+{
+"input": "user@ø．ß.de",
+"domain": "xn--pda.xn--zca.de"
+},
+{
+"input": "user@ب№жc№ﬁ∂.Ωж™.øø.ı",
+"domain": null
+},
+{
+"input": "user@№№—1中ya1.com",
+"domain": null
+},
+{
+"input": "user@א™Ａıω™—.中c_z.com",
+"domain": null
+},
+{
+"input": "user@ı‍_№.com",
+"domain": null
+},
+{
+"input": "user@بжüé‍.-_ж.ω_İ.ب№۱Ωßبア.de",
+"domain": null
+},
+{
+"input": "user@a.١.².²9ー_Ω1",
+"domain": null
+},
+{
+"input": "user@אüＡb-.xωω",
+"domain": null
+},
+{
+"input": "user@א.com",
+"domain": "xn--4db.com"
+},
+{
+"input": "user@ø．№ω.ー1·Ω.́üжーא۱‍‌.jp",
+"domain": null
+},
+{
+"input": "user@ß1cب.éب。İ.com",
+"domain": null
+},
+{
+"input": "user@-😀Ωcب.x́‌中.com",
+"domain": null
+},
+{
+"input": "user@üc😀ω0_.．9∂_Ωא.中ı́۱™9-.com",
+"domain": null
+},
+{
+"input": "user@é.com",
+"domain": "xn--9ca.com"
+},
+{
+"input": "user@İ.²ßzжy😀0∂.0א-ı.com",
+"domain": null
+},
+{
+"input": "user@İ-‍c.№b.com",
+"domain": null
+},
+{
+"input": "user@·∂éx0.com",
+"domain": null
+},
+{
+"input": "user@yİ.‍Ａﬁﬁ∂.א",
+"domain": null
+},
+{
+"input": "user@ßz№ıア‍.·.-中.de",
+"domain": null
+},
+{
+"input": "user@‌．9№ß۱z.de",
+"domain": null
+},
+{
+"input": "user@．xx∂ω中·א.😀%é9א中z0.jp",
+"domain": null
+},
+{
+"input": "user@-‌c",
+"domain": null
+},
+{
+"input": "user@ı9№.́1‍²b.de",
+"domain": null
+},
+{
+"input": "user@١∂∂ø.жーé‍ﬁ-",
+"domain": null
+},
+{
+"input": "user@ü%c1.xİ.ア%cωアza.jp",
+"domain": null
+},
+{
+"input": "user@。ß中ßＡa™.com",
+"domain": null
+},
+{
+"input": "user@́_.۱中.jp",
+"domain": null
+},
+{
+"input": "user@a.jp",
+"domain": "a.jp"
+},
+{
+"input": "user@·ba%Ａωz.жΩ-.de",
+"domain": null
+},
+{
+"input": "user@-ﬁب۱İ·۱%.de",
+"domain": null
+},
+{
+"input": "user@·.ж.cü.́№。ø™a.de",
+"domain": null
+},
+{
+"input": "user@1ø😀aéø‍.jp",
+"domain": null
+},
+{
+"input": "user@ı‌z·Ａب.Ａ—.ー۱9אא_—ب.jp",
+"domain": null
+},
+{
+"input": "user@ßＡ.com",
+"domain": "xn--a-pfa.com"
+},
+{
+"input": "user@ω™-.ب_۱😀‍١ü",
+"domain": null
+},
+{
+"input": "user@😀c-ß١.%Ω9ー—İb‌",
+"domain": null
+},
+{
+"input": "user@жé.-ıω.de",
+"domain": null
+},
+{
+"input": "user@ب.中ーcyア中.١-中۱²́0-.com",
+"domain": null
+},
+{
+"input": "user@-1.Ωア..0بaø",
+"domain": null
+},
+{
+"input": "user@Ａب_",
+"domain": null
+},
+{
+"input": "user@．%.z.jp",
+"domain": null
+},
+{
+"input": "user@ı中x0．بx.jp",
+"domain": null
+},
+{
+"input": "user@Ω。az中",
+"domain": "xn--bya.xn--az-ry2c"
+},
+{
+"input": "user@۱9。-.-9.z．İé·ßaΩ.de",
+"domain": null
+},
+{
+"input": "user@—-a.中😀ωωア9́.😀ü۱ı‍א.jp",
+"domain": null
+},
+{
+"input": "user@éＡx._-",
+"domain": null
+},
+{
+"input": "user@b™😀—アz۱№.%ーßω😀.%.😀ア..com",
+"domain": null
+},
+{
+"input": "user@。0ıa№--",
+"domain": null
+},
+{
+"input": "user@ß.‍ア‌aبא-Ω.ー.com",
+"domain": null
+},
+{
+"input": "user@ßa-—²‌.א‌İ．ü",
+"domain": null
+},
+{
+"input": "user@—.b‍-c‌Ａc．.™۱ア-.com",
+"domain": null
+},
+{
+"input": "user@ü",
+"domain": "xn--tda"
+},
+{
+"input": "user@xzøz.Ａıİ۱øaΩ.é.com",
+"domain": "xn--xzz-1na.xn--aia-1na7zi1h4tbv2m.xn--9ca.com"
+},
+{
+"input": "user@b²‍№%bب™.%źＡyø.jp",
+"domain": null
+},
+{
+"input": "user@ω",
+"domain": "xn--bya"
+},
+{
+"input": "user@‍-Ω．_Ω‌.jp",
+"domain": null
+},
+{
+"input": "user@́ß۱.9.jp",
+"domain": null
+},
+{
+"input": "user@-∂ωyz.‌1．.。²é—😀b∂.de",
+"domain": null
+},
+{
+"input": "user@y‌۱ω.de",
+"domain": null
+},
+{
+"input": "user@ıー_жxc.jp",
+"domain": null
+},
+{
+"input": "user@-😀١0ß.de",
+"domain": null
+},
+{
+"input": "user@ß№b∂Ω·.۱øж-c.com",
+"domain": null
+},
+{
+"input": "user@cyéİ‍0-_.ب_．א",
+"domain": null
+},
+{
+"input": "user@b.。．.é-😀‍ー.com",
+"domain": null
+},
+{
+"input": "user@üı",
+"domain": "xn--tda0i"
+},
+{
+"input": "user@cж1中-zж۱.com",
+"domain": "xn--c1-z-04dd700ceq7o.com"
+},
+{
+"input": "user@ア‍.%ب—ü·א..·_.²²_İ.com",
+"domain": null
+},
+{
+"input": "user@ıＡΩx.jp",
+"domain": "xn--ax-gpa17x.jp"
+},
+{
+"input": "user@بßé№.😀.9.Ａ-。ß。",
+"domain": null
+},
+{
+"input": "user@ß۱ax",
+"domain": "xn--ax-fia033d"
+},
+{
+"input": "user@。é%90zc‌",
+"domain": null
+},
+{
+"input": "user@‍ß_-%ø．.de",
+"domain": null
+},
+{
+"input": "user@ب²．",
+"domain": "xn--2-0mc."
+},
+{
+"input": "user@éß—.é😀Ω·.²Ω‌ア",
+"domain": null
+},
+{
+"input": "user@😀.😀_cc-²😀Ω.de",
+"domain": null
+},
+{
+"input": "user@é😀‌™.de",
+"domain": null
+},
+{
+"input": "user@ω.ıア-ω.ücaıéب0",
+"domain": null
+},
+{
+"input": "user@．۱·.‌İωאü∂·.de",
+"domain": null
+},
+{
+"input": "user@．z١_‌%。—.com",
+"domain": null
+},
+{
+"input": "user@0.0.de",
+"domain": "0.0.de"
+},
+{
+"input": "user@™0-١‌²Ａ.x²。-‍．².ı∂.jp",
+"domain": null
+},
+{
+"input": "user@۱.‌．№ー%́a.ж№y.com",
+"domain": null
+},
+{
+"input": "user@アß.a%ø.yﬁ",
+"domain": null
+},
+{
+"input": "user@-z—cø.jp",
+"domain": null
+},
+{
+"input": "user@aø.0²ب‍.Ａc1ßxyω.de",
+"domain": null
+},
+{
+"input": "user@²Ω∂zü.de",
+"domain": null
+},
+{
+"input": "user@1ω.ø.‌中ア∂∂。．ø.com",
+"domain": null
+},
+{
+"input": "user@üz_yx².1∂א.١۱—∂1²_.com",
+"domain": null
+},
+{
+"input": "user@．ж.axアü.9😀.jp",
+"domain": null
+},
+{
+"input": "user@xＡc—",
+"domain": null
+},
+{
+"input": "user@ßı%‍‍b²ü.ızωΩ².com",
+"domain": null
+},
+{
+"input": "user@אＡ.%éü—é。İ",
+"domain": null
+},
+{
+"input": "user@ﬁー..1b_.de",
+"domain": null
+},
+{
+"input": "user@ب.‍é-·ü.jp",
+"domain": null
+},
+{
+"input": "user@№.jp",
+"domain": "no.jp"
+},
+{
+"input": "user@‍№。‌.😀.com",
+"domain": null
+},
+{
+"input": "user@∂بω",
+"domain": null
+},
+{
+"input": "user@‌中ﬁıø中中².‍-ж_中x_ア.de",
+"domain": null
+},
+{
+"input": "user@_y·中%aＡ.·aΏ۱_.İ.jp",
+"domain": null
+},
+{
+"input": "user@ب-́_·_.yx-😀.z1ﬁ.de",
+"domain": null
+},
+{
+"input": "user@%١—.de",
+"domain": null
+},
+{
+"input": "user@²bc‌ß_۱",
+"domain": null
+},
+{
+"input": "user@۱😀.jp",
+"domain": null
+},
+{
+"input": "user@中.9ωア‌ー",
+"domain": null
+},
+{
+"input": "user@。😀™._.アßー∂.de",
+"domain": null
+},
+{
+"input": "user@bжac.ßＡアü.™ba™א—a.com",
+"domain": null
+},
+{
+"input": "user@ü",
+"domain": "xn--tda"
+},
+{
+"input": "user@-0-Ωb.de",
+"domain": null
+},
+{
+"input": "user@Ａ۱アжーé.éＡ-№ı_.ﬁ.de",
+"domain": null
+},
+{
+"input": "user@ﬁ™.de",
+"domain": "fitm.de"
+},
+{
+"input": "user@‍·∂.ß9İ.de",
+"domain": null
+},
+{
+"input": "user@́-_。😀-x。.com",
+"domain": null
+},
+{
+"input": "user@ω-éİ.😀١ﬁéーa9.com",
+"domain": null
+},
+{
+"input": "user@ж.de",
+"domain": "xn--f1a.de"
+},
+{
+"input": "user@ız..",
+"domain": null
+},
+{
+"input": "user@é١².bアー.-Ω。²zbbİ",
+"domain": null
+},
+{
+"input": "user@é%ü²№中.∂øé。x.0א-y—ıж_.de",
+"domain": null
+},
+{
+"input": "user@。.jp",
+"domain": null
+},
+{
+"input": "user@．1ß.۱0-yω∂א.1·İéa‍.de",
+"domain": null
+},
+{
+"input": "user@z-²ω.jp",
+"domain": "xn--z-2-h0c.jp"
+},
+{
+"input": "user@ﬁب‍ア۱.א‌é_-_.ж中۱·1‌.de",
+"domain": null
+},
+{
+"input": "user@жü",
+"domain": "xn--tda56n"
+},
+{
+"input": "user@cİü№中.de",
+"domain": "xn--cino-1ra152ay15q.de"
+},
+{
+"input": "user@%ı۱ж.™b.😀ß.de",
+"domain": null
+},
+{
+"input": "user@é.中ø‍.-。ﬁ№aア‍",
+"domain": null
+},
+{
+"input": "user@ü·-éア™.．ß۱1%yıİ.de",
+"domain": null
+},
+{
+"input": "user@№üﬁüжω.bxß‌ー·x.zz².com",
+"domain": null
+},
+{
+"input": "user@0ﬁبbéж١。.jp",
+"domain": null
+},
+{
+"input": "user@№éーba·_.Ω。ﬁ%😀́ω.de",
+"domain": null
+},
+{
+"input": "user@ß‍א。∂_9№.жﬁ1́．ω№—.ж_a-.de",
+"domain": null
+},
+{
+"input": "user@²ωc。y١-ж.·١‌.بı-😀.de",
+"domain": null
+},
+{
+"input": "user@ı9céø.ø.-9ßéxy",
+"domain": null
+},
+{
+"input": "user@‍b.∂-．ıyب.zy",
+"domain": null
+},
+{
+"input": "user@z_1∂İz—b",
+"domain": null
+},
+{
+"input": "user@_—.．ü.。.de",
+"domain": null
+},
+{
+"input": "user@אＡ™xﬁzc.com",
+"domain": null
+},
+{
+"input": "user@ﬁﬁéø—.。İ№.a·b.jp",
+"domain": null
+},
+{
+"input": "user@09∂ж.de",
+"domain": null
+},
+{
+"input": "user@№_.ﬁbİİ™Ωü",
+"domain": null
+},
+{
+"input": "user@́0ж.de",
+"domain": null
+},
+{
+"input": "user@_b.∂Ａﬁ.de",
+"domain": null
+},
+{
+"input": "user@ア‍ı。ب",
+"domain": null
+},
+{
+"input": "user@́—١‌_ßＡ-.jp",
+"domain": null
+},
+{
+"input": "user@بcİא9ßİ‌",
+"domain": null
+},
+{
+"input": "user@™∂é١9.de",
+"domain": null
+},
+{
+"input": "user@1ß.·.·。∂_ıＡ",
+"domain": null
+},
+{
+"input": "user@İ9İøא_c.ß.١‌ж‌",
+"domain": null
+},
+{
+"input": "user@ﬁü_١",
+"domain": null
+},
+{
+"input": "user@́№۱_ー.ーbא.™ω中№",
+"domain": null
+},
+{
+"input": "user@ﬁaж.1ü1№1١.de",
+"domain": null
+},
+{
+"input": "user@²ü۱ωy.com",
+"domain": "xn--2y-xka28zo9e.com"
+},
+{
+"input": "user@x．1ﬁ.ı-ß_İøبü.jp",
+"domain": null
+},
+{
+"input": "user@_c。™øß‌é.ب😀。∂øßא.y0بא.x.de",
+"domain": null
+},
+{
+"input": "user@aＡ∂‌ü9ﬁü.ω_1😀．.de",
+"domain": null
+},
+{
+"input": "user@😀.١ー-ǿ‌№.de",
+"domain": null
+},
+{
+"input": "user@١ø∂١ﬁ۱.a_™.jp",
+"domain": null
+},
+{
+"input": "user@.ж9．-．ß.üéＡ1.jp",
+"domain": null
+},
+{
+"input": "user@中z%11۱-c.א_0😀‍y.№1z😀.jp",
+"domain": null
+},
+{
+"input": "user@-yéＡü.de",
+"domain": null
+},
+{
+"input": "user@_∂·．büc—.com",
+"domain": null
+},
+{
+"input": "user@™中。۱_İ．.İ№.́™ω.jp",
+"domain": null
+},
+{
+"input": "user@א9ωı．ßﬁ.com",
+"domain": null
+},
+{
+"input": "user@²．üアıＡb.jp",
+"domain": "2.xn--ab-wka6s226t.jp"
+},
+{
+"input": "user@.z0üy№ﬁ™.ü-ア.Ａب",
+"domain": null
+},
+{
+"input": "user@‌Ωß∂中بxア.ﬁب。😀-.™Ａ",
+"domain": null
+},
+{
+"input": "user@中².·١0ﬁ.بü1۱ー.com",
+"domain": null
+},
+{
+"input": "user@—۱۱ж9cé.jp",
+"domain": null
+},
+{
+"input": "user@-™∂.‍.de",
+"domain": null
+},
+{
+"input": "user@ıc😀ü∂́.😀ﬁ№—́ı.y_0üz.",
+"domain": null
+},
+{
+"input": "user@-ω中--__。",
+"domain": null
+},
+{
+"input": "user@ω.-™‍zø.ﬁ._ωı9．😀́.de",
+"domain": null
+},
+{
+"input": "user@ж.😀0.de",
+"domain": null
+},
+{
+"input": "user@.1%ア9.zøø.de",
+"domain": null
+},
+{
+"input": "user@.c№ßé‍ﬁ.de",
+"domain": null
+},
+{
+"input": "user@ﬁ.Ωx.de",
+"domain": "fi.xn--x-cnb.de"
+},
+{
+"input": "user@²‌ıー.-ﬁa.·Ωアж².com",
+"domain": null
+},
+{
+"input": "user@بω№øz.x%.—%",
+"domain": null
+},
+{
+"input": "user@アİ·ü-_b١.²ب0Ωz",
+"domain": null
+},
+{
+"input": "user@中ー۱№bby..アß-א™a",
+"domain": null
+},
+{
+"input": "user@z．x中b._-.de",
+"domain": null
+},
+{
+"input": "user@-😀-·.x.1Ａ😀™0ー.jp",
+"domain": null
+},
+{
+"input": "user@-.ø·._№9∂yz",
+"domain": null
+},
+{
+"input": "user@。%",
+"domain": null
+},
+{
+"input": "user@．ßبא",
+"domain": null
+},
+{
+"input": "user@۱..9∂%üßc.بﬁ.jp",
+"domain": null
+},
+{
+"input": "user@—1üca中9.ø—_Ω².jp",
+"domain": null
+},
+{
+"input": "user@אß.-۱",
+"domain": null
+},
+{
+"input": "user@-．ア．.Ａ",
+"domain": null
+},
+{
+"input": "user@№№c1١z.‌-。ب%ω.™😀.com",
+"domain": null
+},
+{
+"input": "user@%.jp",
+"domain": null
+},
+{
+"input": "user@b9.ж中·Ω١.de",
+"domain": null
+},
+{
+"input": "user@ب²ıýß.-İüжßay.de",
+"domain": null
+},
+{
+"input": "user@Ａéبc—中",
+"domain": null
+},
+{
+"input": "user@アーＡ∂.jp",
+"domain": null
+},
+{
+"input": "user@%א∂‍。9·́.jp",
+"domain": null
+},
+{
+"input": "user@c0øé😀.com",
+"domain": null
+},
+{
+"input": "user@アΩ۱۱.øz·1_.z²·ćب9。.jp",
+"domain": null
+},
+{
+"input": "user@ﬁ。øıжß.com",
+"domain": "fi.xn--zca3c9iy2j.com"
+},
+{
+"input": "user@́1_0中ßΩx.ø_c。.1.com",
+"domain": null
+},
+{
+"input": "user@a‍1é.jp",
+"domain": null
+},
+{
+"input": "user@。",
+"domain": null
+},
+{
+"input": "user@ü۱-ß.1™0ü_0b—",
+"domain": null
+},
+{
+"input": "user@_۱😀ー.%.com",
+"domain": null
+},
+{
+"input": "user@ü.de",
+"domain": "xn--tda.de"
+},
+{
+"input": "user@İ.-∂Ωyø.Ａ.com",
+"domain": null
+},
+{
+"input": "user@z😀∂.№アﬁz。.‌‍.de",
+"domain": null
+},
+{
+"input": "user@．9.",
+"domain": null
+},
+{
+"input": "user@-.com",
+"domain": null
+},
+{
+"input": "user@アü0ø.c.中ü．.de",
+"domain": null
+},
+{
+"input": "user@ıжßc_zΩ№.de",
+"domain": null
+},
+{
+"input": "user@9y١．.de",
+"domain": null
+},
+{
+"input": "user@ー😀ü",
+"domain": null
+},
+{
+"input": "user@ü%́_1.øø‌.%ı．．xø",
+"domain": null
+},
+{
+"input": "user@0.yא1ø‍·.א中éxß‌א.אא.jp",
+"domain": null
+},
+{
+"input": "user@z۱·__Ａ",
+"domain": null
+},
+{
+"input": "user@بx∂zＡß.øıc²۱‍0b.ı.jp",
+"domain": null
+},
+{
+"input": "user@😀_١.com",
+"domain": null
+},
+{
+"input": "user@ω.jp",
+"domain": "xn--bya.jp"
+},
+{
+"input": "user@0·.de",
+"domain": null
+},
+{
+"input": "user@ア0.™۱-b9жﬁ-.com",
+"domain": null
+},
+{
+"input": "user@アc№́1.·アωy1x۱.aİア.de",
+"domain": null
+},
+{
+"input": "user@²y™۱-ß‍ı",
+"domain": null
+},
+{
+"input": "user@™1中ب_ü.жa.jp",
+"domain": null
+},
+{
+"input": "user@ωＡc-",
+"domain": null
+},
+{
+"input": "user@ß١.ü0™.-1-.de",
+"domain": null
+},
+{
+"input": "user@İüy²№—.Ａ№ж-.x·۱∂İ.de",
+"domain": null
+},
+{
+"input": "user@ßب‌ー.ー№.中́x_ア№.%é",
+"domain": null
+},
+{
+"input": "user@b.·ı™az.jp",
+"domain": null
+},
+{
+"input": "user@z۱ßøüー.com",
+"domain": "xn--z-qfa9eqa637egj2e.com"
+},
+{
+"input": "user@ßız1.‍ﬁ_·😀é.com",
+"domain": null
+},
+{
+"input": "user@۱ＡＡ中∂∂a.jp",
+"domain": null
+},
+{
+"input": "user@éİーzøﬁ",
+"domain": "xn--izfi-9oa6g17pf15j"
+},
+{
+"input": "user@∂．",
+"domain": null
+},
+{
+"input": "user@ß́-№.ж10-b😀0ı.._😀。жz-..de",
+"domain": null
+},
+{
+"input": "user@-_中۱ı.de",
+"domain": null
+},
+{
+"input": "user@-ω-١.-x._y.‍‌-%ー.com",
+"domain": null
+},
+{
+"input": "user@İ09Ωüé0。.ﬁ_y%。üアx.-‍.com",
+"domain": null
+},
+{
+"input": "user@́۱．‌.ı№ıüΩ∂.com",
+"domain": null
+},
+{
+"input": "user@ø.Ａy‌ω..de",
+"domain": null
+},
+{
+"input": "user@‍a—́．·ﬁa.-א-.com",
+"domain": null
+},
+{
+"input": "user@a-øøß.é。.üüüüİ。ß.de",
+"domain": null
+},
+{
+"input": "user@b.b№ı-z-‌y.com",
+"domain": null
+},
+{
+"input": "user@%жжب_cİ́.·ø١_‍‍.́.com",
+"domain": null
+},
+{
+"input": "user@アü.́۱._ﬁü._ー0بー.de",
+"domain": null
+},
+{
+"input": "user@。·cßı—™0.ﬁ1∂.de",
+"domain": null
+},
+{
+"input": "user@²..x-.۱.de",
+"domain": null
+},
+{
+"input": "user@.%.ω۱アy.0·",
+"domain": null
+},
+{
+"input": "user@_۱%_y·1Ａ.ßaωİ._·.yب_ア．.de",
+"domain": null
+},
+{
+"input": "user@·אω.jp",
+"domain": null
+},
+{
+"input": "user@éz-c.cжü.",
+"domain": "xn--z-c-9la.xn--c-eha19v"
+},
+{
+"input": "user@%1üc·1١a.cü²😀‌%-·",
+"domain": null
+},
+{
+"input": "user@ycü.-ß·.de",
+"domain": null
+},
+{
+"input": "user@ß·.com",
+"domain": null
+},
+{
+"input": "user@á．c.ø·‌²0",
+"domain": null
+},
+{
+"input": "user@．1ωж9אc.́.№∂ü.com",
+"domain": null
+},
+{
+"input": "user@b😀—_ü№ア_",
+"domain": null
+},
+{
+"input": "user@ωaبж1۱-№.١😀bＡ²‌.ßya",
+"domain": null
+},
+{
+"input": "user@-é·_́中a.jp",
+"domain": null
+},
+{
+"input": "user@．‍.a._‌ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@١İ.de",
+"domain": null
+},
+{
+"input": "user@a.é_‌́‌·ω.ж%_b.．アü.de",
+"domain": null
+},
+{
+"input": "user@™Ω‍·.אΩİ%ー™.com",
+"domain": null
+},
+{
+"input": "user@bcア‌ı0.Ωazﬁﬁ1%.de",
+"domain": null
+},
+{
+"input": "user@İ中_0c。。_.İ。אΩ۱.0ﬁ．0—·.de",
+"domain": null
+},
+{
+"input": "user@ﬁ9",
+"domain": "fi9"
+},
+{
+"input": "user@アyı😀yж9ø.éж́ü.ω1∂ω.jp",
+"domain": null
+},
+{
+"input": "user@yİ·-．_.١中Ａ-x",
+"domain": null
+},
+{
+"input": "user@0ωyy™١ı.ﬁzΩ™üü۱.de",
+"domain": null
+},
+{
+"input": "user@١ü9—۱́a.™İ.ﬁ1۱.com",
+"domain": null
+},
+{
+"input": "user@ü-ب۱アーアy.ø١_́_ß.jp",
+"domain": null
+},
+{
+"input": "user@_Ωبж",
+"domain": null
+},
+{
+"input": "user@-.%%.de",
+"domain": null
+},
+{
+"input": "user@‍אé_אアaa.。№́™ω．.aü.İ。1۱.jp",
+"domain": null
+},
+{
+"input": "user@ü._‌İx．.de",
+"domain": null
+},
+{
+"input": "user@ب9™zé۱.ア.Ａ．%²ı..№.com",
+"domain": null
+},
+{
+"input": "user@™b۱ω-aΩ‍._ćü。ﬁ.-9_.İ́.de",
+"domain": null
+},
+{
+"input": "user@—1‌.ýßאアø._ßc∂.de",
+"domain": null
+},
+{
+"input": "user@.ア．.·∂x%.y.de",
+"domain": null
+},
+{
+"input": "user@。ア‍Ωcー._%ﬁ·.cＡＡжyＡ.de",
+"domain": null
+},
+{
+"input": "user@İ‍İ-zω._1.com",
+"domain": null
+},
+{
+"input": "user@ı‍xーーＡé.y۱ı..́жcx∂Ωﬁ.com",
+"domain": null
+},
+{
+"input": "user@ωω∂١.بüאж‍™b.com",
+"domain": null
+},
+{
+"input": "user@١۱．№9́Ａ.ア™ب۱中．Ａz.jp",
+"domain": null
+},
+{
+"input": "user@‌ب.jp",
+"domain": null
+},
+{
+"input": "user@١ーア²ж_ßz",
+"domain": null
+},
+{
+"input": "user@9ж‌ωa1.jp",
+"domain": null
+},
+{
+"input": "user@Ωß·.ﬁ-۱.com",
+"domain": null
+},
+{
+"input": "user@ü%²١%١۱z",
+"domain": null
+},
+{
+"input": "user@İ‌İＡΩＡ́ب.de",
+"domain": null
+},
+{
+"input": "user@cж.😀™ω—99。.ώא·Ａ-·",
+"domain": null
+},
+{
+"input": "user@ý--.İ١_éΩ.∂.jp",
+"domain": null
+},
+{
+"input": "user@中Ａa。.²ﬁ．xyﬁ.™אＡxﬁ.com",
+"domain": null
+},
+{
+"input": "user@。😀.de",
+"domain": null
+},
+{
+"input": "user@é",
+"domain": "xn--9ca"
+},
+{
+"input": "user@._بx·.jp",
+"domain": null
+},
+{
+"input": "user@%.。y۱9ﬁ90Ω.Ａ—·。жアb",
+"domain": null
+},
+{
+"input": "user@-😀.éж.ب۱üıж∂ب∂",
+"domain": null
+},
+{
+"input": "user@א۱ı™—.ﬁ.۱-a_z1",
+"domain": null
+},
+{
+"input": "user@.İy™.de",
+"domain": null
+},
+{
+"input": "user@ü-y‍№™x",
+"domain": null
+},
+{
+"input": "user@．·Ａßبy9中.۱9b.jp",
+"domain": null
+},
+{
+"input": "user@∂.c∂ø™-.com",
+"domain": null
+},
+{
+"input": "user@ж..۱😀ж.№İア_²ı²",
+"domain": null
+},
+{
+"input": "user@-ж·c。١.de",
+"domain": null
+},
+{
+"input": "user@%ß。9中%·ﬁ..éΩ™ب.com",
+"domain": null
+},
+{
+"input": "user@中İ中%_.com",
+"domain": null
+},
+{
+"input": "user@_ß²😀№9y",
+"domain": null
+},
+{
+"input": "user@1۱١.-№·ı١0.́_·ω—",
+"domain": null
+},
+{
+"input": "user@bb。_∂-%",
+"domain": null
+},
+{
+"input": "user@9ア_b‌_ß..9.y۱ж№‍_́.jp",
+"domain": null
+},
+{
+"input": "user@ー..com",
+"domain": null
+},
+{
+"input": "user@c.com",
+"domain": "c.com"
+},
+{
+"input": "user@١中ø‍.com",
+"domain": null
+},
+{
+"input": "user@中۱é1‍._中xΩ۱é",
+"domain": null
+},
+{
+"input": "user@ωøyıبy.jp",
+"domain": null
+},
+{
+"input": "user@‌😀1ж.jp",
+"domain": null
+},
+{
+"input": "user@Ａアzıא.aー-∂-",
+"domain": null
+},
+{
+"input": "user@x№ﬁ.·アx.com",
+"domain": null
+},
+{
+"input": "user@ß%1²∂ß№.́",
+"domain": null
+},
+{
+"input": "user@0№™.ω.com",
+"domain": "0notm.xn--bya.com"
+},
+{
+"input": "user@cy%.™.bßé.com",
+"domain": null
+},
+{
+"input": "user@1жé。😀%.b·.—",
+"domain": null
+},
+{
+"input": "user@zßب™中。-ω.øΩaøＡＡ%-.bب．中a—.jp",
+"domain": null
+},
+{
+"input": "user@_—ﬁxx😀x0.·.ǘ·Ａxé∂.com",
+"domain": null
+},
+{
+"input": "user@😀·İ-.。·‌№😀.Ａ™.de",
+"domain": null
+},
+{
+"input": "user@Ω№².بﬁ😀Ａ.بア-zé1́",
+"domain": null
+},
+{
+"input": "user@ß😀。ー.com",
+"domain": null
+},
+{
+"input": "user@zø№№._∂😀.bzωzbーı.jp",
+"domain": null
+},
+{
+"input": "user@™bzー.é9ア·z",
+"domain": null
+},
+{
+"input": "user@😀.。‍。́-bc9.ＡΩ中İー١%‌.jp",
+"domain": null
+},
+{
+"input": "user@y_١øßcıー.jp",
+"domain": null
+},
+{
+"input": "user@é.．.9y—™z.de",
+"domain": null
+},
+{
+"input": "user@жyﬁ-ー..0—۱.de",
+"domain": null
+},
+{
+"input": "user@%．%中².アب.com",
+"domain": null
+},
+{
+"input": "user@ﬁﬁé_-..—‌",
+"domain": null
+},
+{
+"input": "user@ø😀øü.com",
+"domain": null
+},
+{
+"input": "user@。١é١Ａ中ﬁ.—。xcω.Ａ1éx.de",
+"domain": null
+},
+{
+"input": "user@x‍_。‌.zア9ı.jp",
+"domain": null
+},
+{
+"input": "user@ﬁ.1١xΩ—.de",
+"domain": null
+},
+{
+"input": "user@中№1a۱Ω",
+"domain": "xn--no1a-jpd169bcx5m"
+},
+{
+"input": "user@№_İ．İ",
+"domain": null
+},
+{
+"input": "user@—ßωﬁ_aé.xİＡ1xy.%-_ーİ9.jp",
+"domain": null
+},
+{
+"input": "user@.∂∂-‍۱_ー.ب.。%-z",
+"domain": null
+},
+{
+"input": "user@ßж.·😀ß∂.com",
+"domain": null
+},
+{
+"input": "user@中ーωİωﬁ.de",
+"domain": "xn--ifi-8dc28gca7012fd25b.de"
+},
+{
+"input": "user@zé١².‍．.ωﬁא.ー。ß١.com",
+"domain": null
+},
+{
+"input": "user@-‍yü。.a．.‌‌.x中Ω1.com",
+"domain": null
+},
+{
+"input": "user@ж.ø·ü.ーbø·",
+"domain": null
+},
+{
+"input": "user@øアアж.9.İーüxب.com",
+"domain": null
+},
+{
+"input": "user@ж∂a_。。ア😀",
+"domain": null
+},
+{
+"input": "user@b90ü．-№.№-‌א—_z.jp",
+"domain": null
+},
+{
+"input": "user@١1中bжﬁжz.😀™アжüー١.א.com",
+"domain": null
+},
+{
+"input": "user@‍—Ω.™",
+"domain": null
+},
+{
+"input": "user@Ａ中cza．ø.jp",
+"domain": "xn--acza-0f5f.xn--pda.jp"
+},
+{
+"input": "user@∂üアبy.c中%ß😀.de",
+"domain": null
+},
+{
+"input": "user@yΩ。∂1cø😀.Ω.ı‌ı中∂99.com",
+"domain": null
+},
+{
+"input": "user@۱אİ-ω.jp",
+"domain": null
+},
+{
+"input": "user@-‌№．Ａü.ж0א0ﬁ😀١.de",
+"domain": null
+},
+{
+"input": "user@_Ω²-۱a١.۱ﬁßü.ıİİΩーü١",
+"domain": null
+},
+{
+"input": "user@™é-中—",
+"domain": null
+},
+{
+"input": "user@Ａ‍·üüİＡ9",
+"domain": null
+},
+{
+"input": "user@١.．-Ａ—·بΩア.c9アü.com",
+"domain": null
+},
+{
+"input": "user@ü.‌.∂ø.-‍中··.jp",
+"domain": null
+},
+{
+"input": "user@é‍é_ß™۱.jp",
+"domain": null
+},
+{
+"input": "user@．",
+"domain": null
+},
+{
+"input": "user@ü．א",
+"domain": "xn--tda.xn--4db"
+},
+{
+"input": "user@%Ａzー́。Ω™._ü.ーİx۱ώ™ω",
+"domain": null
+},
+{
+"input": "user@‌Ａ∂中．́™9.²ﬁ№.۱.jp",
+"domain": null
+},
+{
+"input": "user@²1-Ω_",
+"domain": null
+},
+{
+"input": "user@Ａx_.com",
+"domain": null
+},
+{
+"input": "user@_—9א.y-‌بßΩ№é.́a-aーж۱。",
+"domain": null
+},
+{
+"input": "user@ü—.ーж_。ア.ω.éß.de",
+"domain": null
+},
+{
+"input": "user@b_b_Ａ‍Ω.y中中ー.com",
+"domain": null
+},
+{
+"input": "user@ＡＡ.jp",
+"domain": "aa.jp"
+},
+{
+"input": "user@²-—‍-ωﬁx.ωب‌.—-b中1",
+"domain": null
+},
+{
+"input": "user@a²中∂_‌0.1ب́c۱x．.jp",
+"domain": null
+},
+{
+"input": "user@0א1жac‌.ω-∂²．xİ‍.アz😀بx²İ·.de",
+"domain": null
+},
+{
+"input": "user@z_۱_‍١．.²アccア.yzbΩ²ø²·",
+"domain": null
+},
+{
+"input": "user@__ü‍-.com",
+"domain": null
+},
+{
+"input": "user@жyz.😀ア∂Ω‌-ー.de",
+"domain": null
+},
+{
+"input": "user@жж—üж.com",
+"domain": null
+},
+{
+"input": "user@™-．.۱xﬁé-..de",
+"domain": null
+},
+{
+"input": "user@א.İ-Ω_.%ж.%.jp",
+"domain": null
+},
+{
+"input": "user@١.∂∂0.ب™ıx",
+"domain": null
+},
+{
+"input": "user@™אΩ_y%.jp",
+"domain": null
+},
+{
+"input": "user@10😀z_ب‌.jp",
+"domain": null
+},
+{
+"input": "user@アжü.de",
+"domain": "xn--tda56nzw0d.de"
+},
+{
+"input": "user@é.aーy·۱١a.-ж。́_90.com",
+"domain": null
+},
+{
+"input": "user@_²·ø²_.·∂-.jp",
+"domain": null
+},
+{
+"input": "user@١.de",
+"domain": null
+},
+{
+"input": "user@😀-.9ω1.de",
+"domain": null
+},
+{
+"input": "user@ω‍.-Ω__∂éé.com",
+"domain": null
+},
+{
+"input": "user@·_‍øyﬁ",
+"domain": null
+},
+{
+"input": "user@№.com",
+"domain": "no.com"
+},
+{
+"input": "user@Ａıжア.jp",
+"domain": "xn--a-fka33ux01e.jp"
+},
+{
+"input": "user@z😀ー‍—İ́۱.。%x.zж№x",
+"domain": null
+},
+{
+"input": "user@yΩ.。ب—bz·بＡ.‍-١",
+"domain": null
+},
+{
+"input": "user@a_ωıyıé·.0.de",
+"domain": null
+},
+{
+"input": "user@yب-١ΩéΩ9.yba.jp",
+"domain": null
+},
+{
+"input": "user@yzΩ..∂z١.ﬁ.ー。",
+"domain": null
+},
+{
+"input": "user@_ж．．zczب.1‌́ıé.",
+"domain": null
+},
+{
+"input": "user@ア.．²x∂zİ-.ı9∂№١ﬁ_",
+"domain": null
+},
+{
+"input": "user@·Ωא.jp",
+"domain": null
+},
+{
+"input": "user@。ﬁ%İ-ß·İ.😀c",
+"domain": null
+},
+{
+"input": "user@ß∂²-.².de",
+"domain": null
+},
+{
+"input": "user@ı😀xzー中ﬁ..-∂·_øＡx.de",
+"domain": null
+},
+{
+"input": "user@-—.．。‌9.jp",
+"domain": null
+},
+{
+"input": "user@‌∂Ａıİאyı",
+"domain": null
+},
+{
+"input": "user@0c1بب.jp",
+"domain": null
+},
+{
+"input": "user@™。ж中ب.™·Ω.0ー.jp",
+"domain": null
+},
+{
+"input": "user@0yx²øa.ア‌z😀.üøж_x.com",
+"domain": null
+},
+{
+"input": "user@-İ😀١0Ａ²ж.jp",
+"domain": null
+},
+{
+"input": "user@x١.1·∂—İc.com",
+"domain": null
+},
+{
+"input": "user@bאω١ー-İ∂.😀ж∂aß‍۱",
+"domain": null
+},
+{
+"input": "user@😀·ü.1ーıx-ж.アאＡﬁж∂א.jp",
+"domain": null
+},
+{
+"input": "user@ø.-アß№۱İΩ.١²∂ア·™.de",
+"domain": null
+},
+{
+"input": "user@۱..de",
+"domain": null
+},
+{
+"input": "user@ω-.0∂ß%cﬁ._1.de",
+"domain": null
+},
+{
+"input": "user@ıﬁ·‌.ωΩ-.²بΩ—。.com",
+"domain": null
+},
+{
+"input": "user@ıא۱1.א.de",
+"domain": null
+},
+{
+"input": "user@‍ーß‌Ωyı‌.אßωcＡ．..üΩ中ببß.de",
+"domain": null
+},
+{
+"input": "user@üb.yc.de",
+"domain": "xn--b-dha.yc.de"
+},
+{
+"input": "user@·_™Ａcア.de",
+"domain": null
+},
+{
+"input": "user@.́ж№İ.™ー۱0.com",
+"domain": null
+},
+{
+"input": "user@b.y‍ア．²y_∂",
+"domain": null
+},
+{
+"input": "user@y0İxＡa.éω中．中.‍。%øж.com",
+"domain": null
+},
+{
+"input": "user@ﬁ。Ω😀Ａ∂.بa∂_‍.́.com",
+"domain": null
+},
+{
+"input": "user@ß_۱‌ø.com",
+"domain": null
+},
+{
+"input": "user@ı۱_.א%жж",
+"domain": null
+},
+{
+"input": "user@b1™_...de",
+"domain": null
+},
+{
+"input": "user@Ωب9١xא²",
+"domain": null
+},
+{
+"input": "user@éé.😀א.中アz",
+"domain": null
+},
+{
+"input": "user@‌😀中‍.de",
+"domain": null
+},
+{
+"input": "user@9üz",
+"domain": "xn--9z-xka"
+},
+{
+"input": "user@Ａy.١·xé中.jp",
+"domain": null
+},
+{
+"input": "user@xー.😀١-.ー۱ﬁ0.jp",
+"domain": null
+},
+{
+"input": "user@Ａー²ー_—%%.-y∂жﬁ№²y.de",
+"domain": null
+},
+{
+"input": "user@∂zーΩ.İøy.‌·。中",
+"domain": null
+},
+{
+"input": "user@。_øİ.ı™ﬁ.‌。.‍_™™z١%ω.de",
+"domain": null
+},
+{
+"input": "user@·%%üжb.com",
+"domain": null
+},
+{
+"input": "user@∂bب‌_z-№",
+"domain": null
+},
+{
+"input": "user@́1™́.jp",
+"domain": null
+},
+{
+"input": "user@ア-—0.x1-.x.com",
+"domain": null
+},
+{
+"input": "user@zİ.ﬁb中%ﬁ中_.ﬁ。%İüー‌",
+"domain": null
+},
+{
+"input": "user@b中bж.com",
+"domain": "xn--bb-rlc2586e.com"
+},
+{
+"input": "user@∂א.ω—1∂İ_.de",
+"domain": null
+},
+{
+"input": "user@c۱́—ﬁ·",
+"domain": null
+},
+{
+"input": "user@øx‌אy-",
+"domain": null
+},
+{
+"input": "user@Ω‌-1．∂.中ω‍9-_.jp",
+"domain": null
+},
+{
+"input": "user@ア_ب™ı．.😀😀№c.İ",
+"domain": null
+},
+{
+"input": "user@ü™№אب._١Ωü中١．.²0ß_‌aø%",
+"domain": null
+},
+{
+"input": "user@ω™b‍.jp",
+"domain": null
+},
+{
+"input": "user@%‍アİ١.de",
+"domain": null
+},
+{
+"input": "user@1üü😀0ω-",
+"domain": null
+},
+{
+"input": "user@‍İß.‍。ß。²_yж.™bжΩ™.de",
+"domain": null
+},
+{
+"input": "user@。c_١b_.-ß.com",
+"domain": null
+},
+{
+"input": "user@．ب١ﬁ。a‍.0́жＡz-∂.com",
+"domain": null
+},
+{
+"input": "user@😀ı😀ж.²_zb№øz.jp",
+"domain": null
+},
+{
+"input": "user@א。-ア.アＡ9ーa.‌ø",
+"domain": null
+},
+{
+"input": "user@-אbé_9²z.İ‌.א.jp",
+"domain": null
+},
+{
+"input": "user@ω.İ1بώı1.😀İa_ب😀中Ａ.de",
+"domain": null
+},
+{
+"input": "user@١.．∂Ａ́Ω.de",
+"domain": null
+},
+{
+"input": "user@y-xx.jp",
+"domain": "y-xx.jp"
+},
+{
+"input": "user@-١.‌．0ж",
+"domain": null
+},
+{
+"input": "user@xω.0ωﬁ.de",
+"domain": "xn--x-dnb.xn--0fi-f0c.de"
+},
+{
+"input": "user@-ı.cﬁ۱%·.com",
+"domain": null
+},
+{
+"input": "user@0²№ー١c.ж😀№ーıＡ.jp",
+"domain": null
+},
+{
+"input": "user@_ø.∂№-ø😀.com",
+"domain": null
+},
+{
+"input": "user@zﬁxü№́9",
+"domain": "xn--zfixn9-fxa4e"
+},
+{
+"input": "user@ﬁ0²y١́.jp",
+"domain": null
+},
+{
+"input": "user@·ıωß.ж.com",
+"domain": null
+},
+{
+"input": "user@Ω.-́Ωéb_。‌.de",
+"domain": null
+},
+{
+"input": "user@üü№x۱c.de",
+"domain": "xn--noxc-zraa297h.de"
+},
+{
+"input": "user@yaİ.com",
+"domain": "xn--yai-bec.com"
+},
+{
+"input": "user@ω-%.de",
+"domain": null
+},
+{
+"input": "user@_ı.—ǘyжz-中.jp",
+"domain": null
+},
+{
+"input": "user@b0.١øı_xü_．.жx™ＡΩx.jp",
+"domain": null
+},
+{
+"input": "user@..de",
+"domain": null
+},
+{
+"input": "user@ü.de",
+"domain": "xn--tda.de"
+},
+{
+"input": "user@ßıxyü_ー._™a.zİz9é.jp",
+"domain": null
+},
+{
+"input": "user@y。é．بb._Ａ-·İü_.a。ıa‌́۱_.com",
+"domain": null
+},
+{
+"input": "user@İa‍.№·-.de",
+"domain": null
+},
+{
+"input": "user@́.de",
+"domain": null
+},
+{
+"input": "user@۱9‍∂。²9İ.-0.بωب.jp",
+"domain": null
+},
+{
+"input": "user@ж😀ı١—-y.c١10",
+"domain": null
+},
+{
+"input": "user@∂.cyba．øبz.com",
+"domain": null
+},
+{
+"input": "user@😀10-™。·‍.x™.com",
+"domain": null
+},
+{
+"input": "user@Ω١éb™-é.com",
+"domain": null
+},
+{
+"input": "user@_№‍—-Ａ.™.com",
+"domain": null
+},
+{
+"input": "user@-1ж.Ａéy.jp",
+"domain": null
+},
+{
+"input": "user@۱‍.İω²é-‍..%—-a№",
+"domain": null
+},
+{
+"input": "user@١.-·ж_。.ﬁı",
+"domain": null
+},
+{
+"input": "user@a0ı.com",
+"domain": "xn--a0-ipa.com"
+},
+{
+"input": "user@1ıжー.😀．ı9‍-№.jp",
+"domain": null
+},
+{
+"input": "user@．é۱0ü.x—yאبx.jp",
+"domain": null
+},
+{
+"input": "user@™ー中._",
+"domain": null
+},
+{
+"input": "user@_9אİ.jp",
+"domain": null
+},
+{
+"input": "user@́-.。éبa",
+"domain": null
+},
+{
+"input": "user@ω—．ب-9‌.9ø_中é—.de",
+"domain": null
+},
+{
+"input": "user@.™9İß².com",
+"domain": null
+},
+{
+"input": "user@_üc1。.Ａa‍._²1..de",
+"domain": null
+},
+{
+"input": "user@بب0ーΩ",
+"domain": null
+},
+{
+"input": "user@‍™İc",
+"domain": null
+},
+{
+"input": "user@0y中ﬁb_😀ı.jp",
+"domain": null
+},
+{
+"input": "user@ß—b9-__.de",
+"domain": null
+},
+{
+"input": "user@.ı.．ﬁω™.com",
+"domain": null
+},
+{
+"input": "user@ωé².™--²y.١.de",
+"domain": null
+},
+{
+"input": "user@·0∂1́‌.۱™Ω.de",
+"domain": null
+},
+{
+"input": "user@_ß.._アω.éb.jp",
+"domain": null
+},
+{
+"input": "user@™9😀№y.1İø‌zyc.ba。😀cbﬁ.com",
+"domain": null
+},
+{
+"input": "user@9ж.a%—😀‍ıΩ",
+"domain": null
+},
+{
+"input": "user@بx。üＡz.ßı_ay.z.de",
+"domain": null
+},
+{
+"input": "user@-😀Ａ_‌.²—́ßﬁ.9.de",
+"domain": null
+},
+{
+"input": "user@·ıア∂ＡＡ.中ー%中ω%™.de",
+"domain": null
+},
+{
+"input": "user@xאzc۱a.de",
+"domain": null
+},
+{
+"input": "user@́_yωжyb😀.😀אωжж",
+"domain": null
+},
+{
+"input": "user@жΩ.jp",
+"domain": "xn--bya1t.jp"
+},
+{
+"input": "user@ßcאж‌.١%",
+"domain": null
+},
+{
+"input": "user@۱ー-_ω..İ-—·ب.jp",
+"domain": null
+},
+{
+"input": "user@_بaéΩ.ーİא1ω™۱.%zＡ́‍.jp",
+"domain": null
+},
+{
+"input": "user@א-ب.—a。א́‍_a",
+"domain": null
+},
+{
+"input": "user@。.ア。..中ø‌İ²١№9",
+"domain": null
+},
+{
+"input": "user@.™a.jp",
+"domain": null
+},
+{
+"input": "user@9y№بø∂‌_.b·y%.ア∂😀。yı",
+"domain": null
+},
+{
+"input": "user@yΩア．ßωＡb.—ø·9א∂9.ﬁ．́",
+"domain": null
+},
+{
+"input": "user@_ø²%a.øΩ۱.jp",
+"domain": null
+},
+{
+"input": "user@ﬁア9١ü。。y.com",
+"domain": null
+},
+{
+"input": "user@́😀.ア.Ωı.de",
+"domain": null
+},
+{
+"input": "user@بﬁ™ü.de",
+"domain": null
+},
+{
+"input": "user@991.İ—b.ß。.de",
+"domain": null
+},
+{
+"input": "user@ß_—²İ.中yжー‌.9Ａ0c..jp",
+"domain": null
+},
+{
+"input": "user@ア．-ü.b中cx²۱ب.com",
+"domain": null
+},
+{
+"input": "user@İø中.™™.0№ø∂∂‌∂.de",
+"domain": null
+},
+{
+"input": "user@—_́.‍ア.ж-™",
+"domain": null
+},
+{
+"input": "user@™Ａéب.é-．y·",
+"domain": null
+},
+{
+"input": "user@b№ж9b.com",
+"domain": "xn--bno9b-7we.com"
+},
+{
+"input": "user@א™ß.Ω.‍😀.．中-ب1·—",
+"domain": null
+},
+{
+"input": "user@%·².∂ーア—üﬁﬁy.ア‍中",
+"domain": null
+},
+{
+"input": "user@™א",
+"domain": null
+},
+{
+"input": "user@™İ1ø.de",
+"domain": "xn--tmi1-jra472a.de"
+},
+{
+"input": "user@·cー",
+"domain": null
+},
+{
+"input": "user@א™y.c-ızＡ—1№.·😀ア-‍.de",
+"domain": null
+},
+{
+"input": "user@№ø‌∂∂",
+"domain": null
+},
+{
+"input": "user@بאbー.-．‌.com",
+"domain": null
+},
+{
+"input": "user@—z.İß.ı",
+"domain": null
+},
+{
+"input": "user@Ａßcøü.de",
+"domain": "xn--ac-gia5hua.de"
+},
+{
+"input": "user@😀__中ＡＡ.com",
+"domain": null
+},
+{
+"input": "user@ﬁーﬁア.1.‌_bبアı.jp",
+"domain": null
+},
+{
+"input": "user@_．😀ø。א².de",
+"domain": null
+},
+{
+"input": "user@‍жaبé.%№²..۱™．ı",
+"domain": null
+},
+{
+"input": "user@ﬁaü中™-.∂ω∂².jp",
+"domain": null
+},
+{
+"input": "user@9。。.jp",
+"domain": null
+},
+{
+"input": "user@．bア۱.‌١ア.com",
+"domain": null
+},
+{
+"input": "user@。中İж№.b∂z0%.xب.de",
+"domain": null
+},
+{
+"input": "user@ﬁ.de",
+"domain": "fi.de"
+},
+{
+"input": "user@۱۱ж́éアİ.üﬁ_.z™。zb۱ア.com",
+"domain": null
+},
+{
+"input": "user@91yü😀y۱.com",
+"domain": null
+},
+{
+"input": "user@。bøyーyب.·™بΩ™.۱%__c.jp",
+"domain": null
+},
+{
+"input": "user@—ß‌אa№ıＡ.--².۱x‍1·א.jp",
+"domain": null
+},
+{
+"input": "user@．中c١øー.0.c—‌1cx.de",
+"domain": null
+},
+{
+"input": "user@😀́ω😀ﬁ．.—بü.com",
+"domain": null
+},
+{
+"input": "user@_ω.١",
+"domain": null
+},
+{
+"input": "user@．İß‍",
+"domain": null
+},
+{
+"input": "user@_́ﬁ0アﬁ.-.ø1.com",
+"domain": null
+},
+{
+"input": "user@1Ａ١Ａ.c.de",
+"domain": null
+},
+{
+"input": "user@אאz9™-z．.de",
+"domain": null
+},
+{
+"input": "user@x。Ａ∂1y‍ー.0ー.de",
+"domain": null
+},
+{
+"input": "user@́№‍ı😀ア-._",
+"domain": null
+},
+{
+"input": "user@אø۱.de",
+"domain": null
+},
+{
+"input": "user@。c∂۱.．",
+"domain": null
+},
+{
+"input": "user@．c1ب‌·۱。.ﬁ.ωبжı.com",
+"domain": null
+},
+{
+"input": "user@жüＡ∂.de",
+"domain": null
+},
+{
+"input": "user@😀%№.0∂éー_א.jp",
+"domain": null
+},
+{
+"input": "user@²a．.xア²_1İ.de",
+"domain": null
+},
+{
+"input": "user@0x_ßy∂.øア‌._.de",
+"domain": null
+},
+{
+"input": "user@İ.jp",
+"domain": "xn--i-9bb.jp"
+},
+{
+"input": "user@Ωø.jp",
+"domain": "xn--pda55l.jp"
+},
+{
+"input": "user@жı😀ø．™_",
+"domain": null
+},
+{
+"input": "user@İ́Ω。·.jp",
+"domain": null
+},
+{
+"input": "user@_ب١%ب0.de",
+"domain": null
+},
+{
+"input": "user@0١0y9a№.jp",
+"domain": null
+},
+{
+"input": "user@١жİﬁc.0İ0中Ａ0_.ßﬁ.jp",
+"domain": null
+},
+{
+"input": "user@ﬁzz.z.Ａ²c۱x-.jp",
+"domain": null
+},
+{
+"input": "user@😀ー.۱‍%xzzc.İω№-№",
+"domain": null
+},
+{
+"input": "user@‌😀中İ™١.de",
+"domain": null
+},
+{
+"input": "user@۱.x。1_中．.jp",
+"domain": null
+},
+{
+"input": "user@Ａ..ω%№۱.—アc№%中9.com",
+"domain": null
+},
+{
+"input": "user@ø™·²ー中بc",
+"domain": null
+},
+{
+"input": "user@c😀‍.Ａー00İ.².de",
+"domain": null
+},
+{
+"input": "user@‍ı_Ａü№アب",
+"domain": null
+},
+{
+"input": "user@ア．_ωa.c‌",
+"domain": null
+},
+{
+"input": "user@9øーéж́.Ａ۱.jp",
+"domain": "xn--9-bga8b41le1b462l.xn--a-jyc.jp"
+},
+{
+"input": "user@ø",
+"domain": "xn--pda"
+},
+{
+"input": "user@_·.de",
+"domain": null
+},
+{
+"input": "user@İ.de",
+"domain": "xn--i-9bb.de"
+},
+{
+"input": "user@ﬁß__ybω..—ßxー.ー№中·İ‌жﬁ",
+"domain": null
+},
+{
+"input": "user@١アωΩzc۱™.-z中.-·_9—．.jp",
+"domain": null
+},
+{
+"input": "user@۱中.١øア.jp",
+"domain": null
+},
+{
+"input": "user@ж.jp",
+"domain": "xn--f1a.jp"
+},
+{
+"input": "user@́.a.é.jp",
+"domain": null
+},
+{
+"input": "user@²ω.—∂∂-1.א²№.jp",
+"domain": null
+},
+{
+"input": "user@_ıy_ب",
+"domain": null
+},
+{
+"input": "user@··-x_😀。ß.yﬁ.de",
+"domain": null
+},
+{
+"input": "user@ωア١.١x№İ—.ıı.0øüı.de",
+"domain": null
+},
+{
+"input": "user@0ﬁ‌b١-bア.אıİω∂.ー.com",
+"domain": null
+},
+{
+"input": "user@a²א‌.de",
+"domain": null
+},
+{
+"input": "user@ーc‍.jp",
+"domain": null
+},
+{
+"input": "user@x0z.1́.com",
+"domain": "x0z.xn--1-xbb.com"
+},
+{
+"input": "user@üa😀ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@Ωbア№ー№‌١.1.jp",
+"domain": null
+},
+{
+"input": "user@0ب-.אüz_a‍.ω№ß_😀ж",
+"domain": null
+},
+{
+"input": "user@c.com",
+"domain": "c.com"
+},
+{
+"input": "user@．éＡ9№.́-́c1ー́.İＡ%ax.jp",
+"domain": null
+},
+{
+"input": "user@·zبüü-",
+"domain": null
+},
+{
+"input": "user@c.de",
+"domain": "c.de"
+},
+{
+"input": "user@́_ﬁжبא.‌ßaéω١́.com",
+"domain": null
+},
+{
+"input": "user@İ‍..۱.١z∂∂1.com",
+"domain": null
+},
+{
+"input": "user@№∂١b-。́-.א。.jp",
+"domain": null
+},
+{
+"input": "user@™cc™z．。.ﬁﬁＡ.de",
+"domain": null
+},
+{
+"input": "user@😀a™ж‍.١İאxאא_0.·ж.jp",
+"domain": null
+},
+{
+"input": "user@—.zΩ%ø.com",
+"domain": null
+},
+{
+"input": "user@yאxøא١.9．‍üİ١z№.de",
+"domain": null
+},
+{
+"input": "user@b",
+"domain": "b"
+},
+{
+"input": "user@ü0́c‌üz1",
+"domain": null
+},
+{
+"input": "user@Ω",
+"domain": "xn--bya"
+},
+{
+"input": "user@∂_·۱.Ω.com",
+"domain": null
+},
+{
+"input": "user@№אß_.-y.。%%ü.jp",
+"domain": null
+},
+{
+"input": "user@²_中ü.ж№ア-a.com",
+"domain": null
+},
+{
+"input": "user@%b_a.№_‌.Ａبﬁ.Ａıω.jp",
+"domain": null
+},
+{
+"input": "user@-№é‍²x∂Ω.a.jp",
+"domain": null
+},
+{
+"input": "user@۱",
+"domain": "xn--emb"
+},
+{
+"input": "user@א‌ı9。Ω",
+"domain": null
+},
+{
+"input": "user@‍y%ーー.Ａ.ıx.de",
+"domain": null
+},
+{
+"input": "user@İ😀.%.é中ア.9ﬁßßΩ.jp",
+"domain": null
+},
+{
+"input": "user@۱‌_é0x.‌x.de",
+"domain": null
+},
+{
+"input": "user@😀بx١zøc0.com",
+"domain": null
+},
+{
+"input": "user@ж.Ａ.‌—y∂ı.de",
+"domain": null
+},
+{
+"input": "user@ﬁ№z_-😀",
+"domain": null
+},
+{
+"input": "user@0.ア№z。١™。.com",
+"domain": null
+},
+{
+"input": "user@™ü%Ａ.™‍",
+"domain": null
+},
+{
+"input": "user@1c™ア.。.com",
+"domain": null
+},
+{
+"input": "user@．№·x²aーא.ﬁ-ø.9．b😀.com",
+"domain": null
+},
+{
+"input": "user@.-xøü.İ.com",
+"domain": null
+},
+{
+"input": "user@ß1۱中Ωω∂",
+"domain": null
+},
+{
+"input": "user@😀·a%ー·.‍·ab‍.ﬁ́.com",
+"domain": null
+},
+{
+"input": "user@∂—ー0́Ａ0z.بø_.com",
+"domain": null
+},
+{
+"input": "user@0é‌ω²-İא.com",
+"domain": null
+},
+{
+"input": "user@_-.b_∂.-№øı",
+"domain": null
+},
+{
+"input": "user@∂ı0№1‌‌‌.́",
+"domain": null
+},
+{
+"input": "user@۱.ü—۱",
+"domain": null
+},
+{
+"input": "user@²بＡﬁא_.😀́9bΩא.com",
+"domain": null
+},
+{
+"input": "user@10%。.．．.jp",
+"domain": null
+},
+{
+"input": "user@жc中",
+"domain": "xn--c-ktb0297c"
+},
+{
+"input": "user@9アＡ%·。.ﬁ.ж.jp",
+"domain": null
+},
+{
+"input": "user@Ωß١·yΩ‍.∂.jp",
+"domain": null
+},
+{
+"input": "user@_۱😀ーxω.de",
+"domain": null
+},
+{
+"input": "user@..∂é.Ａ.́éz%%²ø中.com",
+"domain": null
+},
+{
+"input": "user@_._²xＡ。%.∂_∂c‌1ア.ω№アxΩאß.jp",
+"domain": null
+},
+{
+"input": "user@x_‌·™ß.de",
+"domain": null
+},
+{
+"input": "user@-",
+"domain": null
+},
+{
+"input": "user@١́ﬁ‌_۱—.a.yΩßx.com",
+"domain": null
+},
+{
+"input": "user@№אıب。.-。́.1א.de",
+"domain": null
+},
+{
+"input": "user@_́_Ω.-yア😀.z.jp",
+"domain": null
+},
+{
+"input": "user@‌...‍‌1.。-™.jp",
+"domain": null
+},
+{
+"input": "user@é²‌́ж.Ａ1ж.de",
+"domain": null
+},
+{
+"input": "user@z‌İü．İ.com",
+"domain": null
+},
+{
+"input": "user@中ж.-Ω．．™∂.acبø·_.de",
+"domain": null
+},
+{
+"input": "user@—é.é-́1._a中.com",
+"domain": null
+},
+{
+"input": "user@אΩﬁß.com",
+"domain": null
+},
+{
+"input": "user@0b.жyß‍ア.jp",
+"domain": null
+},
+{
+"input": "user@ß。b_中y_",
+"domain": null
+},
+{
+"input": "user@9жa_üz%.é.0١x·́жＡı.jp",
+"domain": null
+},
+{
+"input": "user@中",
+"domain": "xn--fiq"
+},
+{
+"input": "user@😀.№ب.com",
+"domain": null
+},
+{
+"input": "user@··ーωＡ😀c1.jp",
+"domain": null
+},
+{
+"input": "user@Ω.jp",
+"domain": "xn--bya.jp"
+},
+{
+"input": "user@_a中__x.%1∂bﬁب‌ب",
+"domain": null
+},
+{
+"input": "user@yーc.ı.0.a0c．.com",
+"domain": null
+},
+{
+"input": "user@ﬁé中%ı.۱∂∂ßア.de",
+"domain": null
+},
+{
+"input": "user@y١9.Ａ́²..‌ı9ﬁy.中9۱‌.com",
+"domain": null
+},
+{
+"input": "user@™.😀‌İ-a-.com",
+"domain": null
+},
+{
+"input": "user@ı0ー.ü‍0.Ωb_.de",
+"domain": null
+},
+{
+"input": "user@0ω™Ω№",
+"domain": "xn--0tmno-heec"
+},
+{
+"input": "user@0ü．-.com",
+"domain": null
+},
+{
+"input": "user@‍·．ア™.—%א%.́‌—ж.jp",
+"domain": null
+},
+{
+"input": "user@—א—中۱ω.b9א.ωİ‌№.com",
+"domain": null
+},
+{
+"input": "user@·z.∂ΩüΩω.jp",
+"domain": null
+},
+{
+"input": "user@b№9😀ß_.c.",
+"domain": null
+},
+{
+"input": "user@.‍ＡжbＡß..۱—.jp",
+"domain": null
+},
+{
+"input": "user@بé",
+"domain": null
+},
+{
+"input": "user@0²é.jp",
+"domain": "xn--02-cja.jp"
+},
+{
+"input": "user@9y—™za²%.—中0.com",
+"domain": null
+},
+{
+"input": "user@ı9жﬁ١ωא．.x.№。.😀.de",
+"domain": null
+},
+{
+"input": "user@²ﬁ中²øüİ.۱ı-_.com",
+"domain": null
+},
+{
+"input": "user@üא́ω0．ア.א.de",
+"domain": null
+},
+{
+"input": "user@9é-ωア²‌.∂́ı_ı∂·.de",
+"domain": null
+},
+{
+"input": "user@۱%．Ωcx.²۱中1中.中.ب。",
+"domain": null
+},
+{
+"input": "user@ü.ب-א.com",
+"domain": "xn--tda.xn----0hc6x.com"
+},
+{
+"input": "user@y.́.de",
+"domain": null
+},
+{
+"input": "user@.ж́ア.",
+"domain": null
+},
+{
+"input": "user@№‍.ー中.x.9zא№éω.de",
+"domain": null
+},
+{
+"input": "user@.éﬁΩ_²._.jp",
+"domain": null
+},
+{
+"input": "user@üＡ́。．-بー.۱بzé۱",
+"domain": null
+},
+{
+"input": "user@ßא.jp",
+"domain": null
+},
+{
+"input": "user@-ー．中_.jp",
+"domain": null
+},
+{
+"input": "user@中Ωİж_1ж.z.øü。c-",
+"domain": null
+},
+{
+"input": "user@.‌ﬁ。™",
+"domain": null
+},
+{
+"input": "user@Ωyー.．ب.jp",
+"domain": null
+},
+{
+"input": "user@İ∂..y۱b9ー...。Ω%。b.jp",
+"domain": null
+},
+{
+"input": "user@۱Ａ.ßア№ωΩ²_.™😀.de",
+"domain": null
+},
+{
+"input": "user@-۱øü-ж.ßＡ1‍アﬁ.²-.de",
+"domain": null
+},
+{
+"input": "user@ω²—ü.a١жب%א_.‌",
+"domain": null
+},
+{
+"input": "user@אıaı.́0%y.9.jp",
+"domain": null
+},
+{
+"input": "user@№_%№ﬁb．1.com",
+"domain": null
+},
+{
+"input": "user@‌١1№．%.z.‌.9アﬁbＡ",
+"domain": null
+},
+{
+"input": "user@0·",
+"domain": null
+},
+{
+"input": "user@ß²アé·.́́Ωcİxéx.com",
+"domain": null
+},
+{
+"input": "user@∂中ж_—😀.jp",
+"domain": null
+},
+{
+"input": "user@ü²øca.com",
+"domain": "xn--2ca-0nas.com"
+},
+{
+"input": "user@9№_·.ж№y.de",
+"domain": null
+},
+{
+"input": "user@.ж-ж0—‌ж.‌é‍øİ.‍é.de",
+"domain": null
+},
+{
+"input": "user@١ア№ーy·0.de",
+"domain": null
+},
+{
+"input": "user@́ﬁ中.com",
+"domain": null
+},
+{
+"input": "user@‌№z.a0.жa0.jp",
+"domain": null
+},
+{
+"input": "user@Ωxß.Ａ-—‌∂99😀.-.com",
+"domain": null
+},
+{
+"input": "user@ア™ﬁ．00١‍.-c0.ω‌∂.com",
+"domain": null
+},
+{
+"input": "user@ﬁبーbжΩ.de",
+"domain": null
+},
+{
+"input": "user@中",
+"domain": "xn--fiq"
+},
+{
+"input": "user@אßx.İж‍‍.-™ﬁω.².com",
+"domain": null
+},
+{
+"input": "user@xé1.com",
+"domain": "xn--x1-bja.com"
+},
+{
+"input": "user@%ı。.com",
+"domain": null
+},
+{
+"input": "user@Ω.١é_∂_cøﬁ.jp",
+"domain": null
+},
+{
+"input": "user@b。·x9.jp",
+"domain": null
+},
+{
+"input": "user@zﬁ́—%x.中ø.0ybー‌アßø",
+"domain": null
+},
+{
+"input": "user@9_ب.jp",
+"domain": null
+},
+{
+"input": "user@ıbж-.com",
+"domain": null
+},
+{
+"input": "user@😀é١ya.‌.1中",
+"domain": null
+},
+{
+"input": "user@．·²·_́.b.。_‍ø.com",
+"domain": null
+},
+{
+"input": "user@́ー·́ü-ﬁ.ω‍™aıc_x.∂.com",
+"domain": null
+},
+{
+"input": "user@ω—².‍İﬁa-。بé.de",
+"domain": null
+},
+{
+"input": "user@ß_İ.y-ア.de",
+"domain": null
+},
+{
+"input": "user@。.jp",
+"domain": null
+},
+{
+"input": "user@жжﬁéж．ı۱.۱-ωببéb№.jp",
+"domain": null
+},
+{
+"input": "user@ıж%%Ａ۱0Ａ.ßcøİ́№.jp",
+"domain": null
+},
+{
+"input": "user@Ａßω™中😀Ωب.ı‍_.com",
+"domain": null
+},
+{
+"input": "user@ﬁ．é.．😀Ａーø.-ıﬁ.com",
+"domain": null
+},
+{
+"input": "user@-中.øz١_-.de",
+"domain": null
+},
+{
+"input": "user@x.—_.com",
+"domain": null
+},
+{
+"input": "user@%.‌‍.com",
+"domain": null
+},
+{
+"input": "user@-‍é—.b.١™ﬁøyİアא.jp",
+"domain": null
+},
+{
+"input": "user@Ａ١。.™cب",
+"domain": null
+},
+{
+"input": "user@_",
+"domain": null
+},
+{
+"input": "user@1ß。ca.アßжßa∂Ａω.com",
+"domain": null
+},
+{
+"input": "user@😀ω№c.א.۱。",
+"domain": null
+},
+{
+"input": "user@．.ﬁxア😀．😀-ж",
+"domain": null
+},
+{
+"input": "user@™∂x.．cא_c.jp",
+"domain": null
+},
+{
+"input": "user@9.jp",
+"domain": "9.jp"
+},
+{
+"input": "user@İ́١øü²Ａ.com",
+"domain": null
+},
+{
+"input": "user@_9ーアﬁé中.ø.com",
+"domain": null
+},
+{
+"input": "user@11üＡéﬁ.de",
+"domain": "xn--11afi-dsa5k.de"
+},
+{
+"input": "user@ーz.‍ア-ж_",
+"domain": null
+},
+{
+"input": "user@a²-.ー",
+"domain": null
+},
+{
+"input": "user@．y·א._א№.b.com",
+"domain": null
+},
+{
+"input": "user@-.№ア۱.de",
+"domain": null
+},
+{
+"input": "user@ıΩ∂‍中.jp",
+"domain": null
+},
+{
+"input": "user@™‍Ａ™9。",
+"domain": null
+},
+{
+"input": "user@א™ı1‍İﬁé.de",
+"domain": null
+},
+{
+"input": "user@aø.．中.א1ب😀ب_.jp",
+"domain": null
+},
+{
+"input": "user@жж_-.İ.²1ж_😀́ßア.jp",
+"domain": null
+},
+{
+"input": "user@-é.‌yéア².۱9ü‍ß.com",
+"domain": null
+},
+{
+"input": "user@ü。．xア．.中c∂.com",
+"domain": null
+},
+{
+"input": "user@ーzı1b中ı-.-—ー_øﬁ۱—.9ب中Ａ١İ.com",
+"domain": null
+},
+{
+"input": "user@x™١cıb١.-bーーüé_。.jp",
+"domain": null
+},
+{
+"input": "user@İＡ%😀.com",
+"domain": null
+},
+{
+"input": "user@c—ωω—.jp",
+"domain": null
+},
+{
+"input": "user@·—∂y-بω.jp",
+"domain": null
+},
+{
+"input": "user@∂中²ü。。ı.com",
+"domain": null
+},
+{
+"input": "user@א-İ-．_א.™c%.ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@İcz中ı‍™.com",
+"domain": null
+},
+{
+"input": "user@%İبba_é‍",
+"domain": null
+},
+{
+"input": "user@0².yωzx9.Ωאא9١١。.jp",
+"domain": null
+},
+{
+"input": "user@-.—™..%。∂0‌a中İ.de",
+"domain": null
+},
+{
+"input": "user@№™bb11ﬁ.Ωı.😀-b∂c.com",
+"domain": null
+},
+{
+"input": "user@-0_üü_بب._ーΩ.9%a۱%ß-.de",
+"domain": null
+},
+{
+"input": "user@x·ア--.aΩＡ.de",
+"domain": null
+},
+{
+"input": "user@İaﬁb0Ａ.א_zーı1—.ć—😀。0アω.com",
+"domain": null
+},
+{
+"input": "user@ω.de",
+"domain": "xn--bya.de"
+},
+{
+"input": "user@ü1中..∂b∂ب—z.‌Ａ№.%",
+"domain": null
+},
+{
+"input": "user@cж.z．.jp",
+"domain": null
+},
+{
+"input": "user@-∂yж‌%жא.😀",
+"domain": null
+},
+{
+"input": "user@中中%.-xß9😀‌a.jp",
+"domain": null
+},
+{
+"input": "user@Ａ‍אİ́ж.yé·.。_",
+"domain": null
+},
+{
+"input": "user@_.0-アßx9Ａω.—%ßω中ø.com",
+"domain": null
+},
+{
+"input": "user@9．‌‍.com",
+"domain": null
+},
+{
+"input": "user@øﬁ‌́øж١",
+"domain": null
+},
+{
+"input": "user@%.ー11ıbéxω.№Ω‍İ.jp",
+"domain": null
+},
+{
+"input": "user@_.Ω۱.jp",
+"domain": null
+},
+{
+"input": "user@‍۱ﬁı.áİ‍İ.😀۱—1-.com",
+"domain": null
+},
+{
+"input": "user@™😀c．1ж.ı™aアa١ı·.de",
+"domain": null
+},
+{
+"input": "user@№_ﬁ",
+"domain": null
+},
+{
+"input": "user@²-ø9a∂.∂.ア№İüアж%1.com",
+"domain": null
+},
+{
+"input": "user@²Ω.😀üΩé中.x中ø",
+"domain": null
+},
+{
+"input": "user@_.com",
+"domain": null
+},
+{
+"input": "user@́‌19bب.éü—ب·x∂İ.com",
+"domain": null
+},
+{
+"input": "user@xß‌..—ı١z№ß.de",
+"domain": null
+},
+{
+"input": "user@_é.—z.de",
+"domain": null
+},
+{
+"input": "user@中.жア_—.‍אéーı0.de",
+"domain": null
+},
+{
+"input": "user@‍.—c№ﬁ-.．بa.com",
+"domain": null
+},
+{
+"input": "user@‍_∂١‌_.de",
+"domain": null
+},
+{
+"input": "user@bzz-%.jp",
+"domain": null
+},
+{
+"input": "user@中é..a",
+"domain": null
+},
+{
+"input": "user@アب.éж².de",
+"domain": null
+},
+{
+"input": "user@ﬁ·ıcж‍_—",
+"domain": null
+},
+{
+"input": "user@·ア∂ب.com",
+"domain": null
+},
+{
+"input": "user@١中_·אωﬁ中.com",
+"domain": null
+},
+{
+"input": "user@№byø。™中ı.a١́_.com",
+"domain": null
+},
+{
+"input": "user@_אx‍№۱.9中№ﬁy—‌ß.ü—アé١ア‍.com",
+"domain": null
+},
+{
+"input": "user@‍z™™ć。.-。١‌.de",
+"domain": null
+},
+{
+"input": "user@ーＡ．9.com",
+"domain": "xn--a-jju.9.com"
+},
+{
+"input": "user@_0‍😀aω.№∂ب۱-ж_ø.9№_Ωøyø.com",
+"domain": null
+},
+{
+"input": "user@İxﬁ.a😀Ａ9.1.jp",
+"domain": null
+},
+{
+"input": "user@Ａ‍.アb·١١.com",
+"domain": null
+},
+{
+"input": "user@ω١中.ω1zy١‌.a‍ω_İ١",
+"domain": null
+},
+{
+"input": "user@_·ﬁ．.．。א",
+"domain": null
+},
+{
+"input": "user@．z.—.ﬁ%",
+"domain": null
+},
+{
+"input": "user@__.́aa",
+"domain": null
+},
+{
+"input": "user@ア%アé۱ж%.ーxø。²é.。_²№ø1",
+"domain": null
+},
+{
+"input": "user@ア.y№。™·.İ..de",
+"domain": null
+},
+{
+"input": "user@b😀‍.ﬁ∂.de",
+"domain": null
+},
+{
+"input": "user@．۱_b.ーーü.de",
+"domain": null
+},
+{
+"input": "user@%_۱ﬁ😀.yzy∂%😀ﬁ—.jp",
+"domain": null
+},
+{
+"input": "user@%́ﬁüー№.．%́.com",
+"domain": null
+},
+{
+"input": "user@™%.jp",
+"domain": null
+},
+{
+"input": "user@ız．.∂1.．中١ayé.ﬁ.-中ø—中．",
+"domain": null
+},
+{
+"input": "user@xー.de",
+"domain": "xn--x-kju.de"
+},
+{
+"input": "user@😀́—..中²-b0Ω._ﬁ_·",
+"domain": null
+},
+{
+"input": "user@ü.0ア.com",
+"domain": "xn--tda.xn--0-feu.com"
+},
+{
+"input": "user@·Ω²∂中1.jp",
+"domain": null
+},
+{
+"input": "user@—ー∂中́.9.-ı-1.com",
+"domain": null
+},
+{
+"input": "user@İbωzー%_.jp",
+"domain": null
+},
+{
+"input": "user@ア-.İ∂😀z‍·-.de",
+"domain": null
+},
+{
+"input": "user@éx∂cω۱².com",
+"domain": null
+},
+{
+"input": "user@ü™·™-._x0ーé۱́.com",
+"domain": null
+},
+{
+"input": "user@∂.c№。a😀²אİ",
+"domain": null
+},
+{
+"input": "user@‌1é‍.ω—.😀́%x．x.۱жアアßx.de",
+"domain": null
+},
+{
+"input": "user@bＡアaaø%.com",
+"domain": null
+},
+{
+"input": "user@·́.de",
+"domain": null
+},
+{
+"input": "user@ﬁ‍中_—۱·́.١№.ø۱ω۱۱‍.com",
+"domain": null
+},
+{
+"input": "user@-.--ж·x.jp",
+"domain": null
+},
+{
+"input": "user@™.😀.。.%™ø1۱yü.com",
+"domain": null
+},
+{
+"input": "user@ß😀ж№é∂.xy.ß١۱c۱a",
+"domain": null
+},
+{
+"input": "user@aıＡー0.de",
+"domain": "xn--aa0-jua0922d.de"
+},
+{
+"input": "user@-.·‌øж_中.jp",
+"domain": null
+},
+{
+"input": "user@_bİﬁ۱Ａ.de",
+"domain": null
+},
+{
+"input": "user@1_y١.0éωＡ_ø",
+"domain": null
+},
+{
+"input": "user@bø‌ж۱.‍Ａ²́_.אﬁ1ώﬁ.com",
+"domain": null
+},
+{
+"input": "user@中.de",
+"domain": "xn--fiq.de"
+},
+{
+"input": "user@ø.é😀ﬁ_1_.com",
+"domain": null
+},
+{
+"input": "user@بb_İ.jp",
+"domain": null
+},
+{
+"input": "user@1",
+"domain": "1"
+},
+{
+"input": "user@_۱aızyж.acz%b‍۱א.№ß😀™.com",
+"domain": null
+},
+{
+"input": "user@ω_́‍№.ΩüΩ.com",
+"domain": null
+},
+{
+"input": "user@øω😀ー‌№",
+"domain": null
+},
+{
+"input": "user@アz1.jp",
+"domain": "xn--z1-gg4a.jp"
+},
+{
+"input": "user@Ωж́‍..1é№ø_™xı.ß∂.jp",
+"domain": null
+},
+{
+"input": "user@y．ж9ø.de",
+"domain": "y.xn--9-5ga20w.de"
+},
+{
+"input": "user@.ıア́™.·cy.∂-İ.jp",
+"domain": null
+},
+{
+"input": "user@_‍bß．.1²№.ω。.-.de",
+"domain": null
+},
+{
+"input": "user@·∂-́a.‌ー№№א_Ω..ü.jp",
+"domain": null
+},
+{
+"input": "user@·.b∂۱ø№ß.Ａ",
+"domain": null
+},
+{
+"input": "user@xبyc№.com",
+"domain": null
+},
+{
+"input": "user@ωø．øøΏ.ب.com",
+"domain": "xn--pda55l.xn--pdaa29s.xn--ngb.com"
+},
+{
+"input": "user@²²Ω.ωaé.́1ب1.com",
+"domain": null
+},
+{
+"input": "user@‌ア中™",
+"domain": null
+},
+{
+"input": "user@c.com",
+"domain": "c.com"
+},
+{
+"input": "user@%.ü.。アー№ßж·。.jp",
+"domain": null
+},
+{
+"input": "user@0́._Ω١-۱a-.de",
+"domain": null
+},
+{
+"input": "user@™אİ9·.jp",
+"domain": null
+},
+{
+"input": "user@bωω.com",
+"domain": "xn--b-dnba.com"
+},
+{
+"input": "user@b.ж中😀y™ø_№.źﬁü∂́.jp",
+"domain": null
+},
+{
+"input": "user@c١™中ﬁ.ώ%",
+"domain": null
+},
+{
+"input": "user@١.%b．.z۱‍中.com",
+"domain": null
+},
+{
+"input": "user@ø·-z²ßİ0.jp",
+"domain": null
+},
+{
+"input": "user@ω.·بאжz.a.",
+"domain": null
+},
+{
+"input": "user@ﬁı№∂ж.ب™.²́",
+"domain": null
+},
+{
+"input": "user@Ω№c.de",
+"domain": "xn--noc-e0c.de"
+},
+{
+"input": "user@.ーøø..de",
+"domain": null
+},
+{
+"input": "user@‌éж∂ﬁüø..-%z.∂·ø0øé9z",
+"domain": null
+},
+{
+"input": "user@İ😀١cz.ー.jp",
+"domain": null
+},
+{
+"input": "user@_．ǿ—ß．.İİーb%Ａ™.com",
+"domain": null
+},
+{
+"input": "user@zΩ№。ﬁ-².z中İﬁ.-",
+"domain": null
+},
+{
+"input": "user@9ß%١アж—b.١0№%².ж9—™ü.jp",
+"domain": null
+},
+{
+"input": "user@cアbü.∂-ж́ώ۱.de",
+"domain": null
+},
+{
+"input": "user@b.jp",
+"domain": "b.jp"
+},
+{
+"input": "user@۱ーz∂中.ア1b.ø.com",
+"domain": null
+},
+{
+"input": "user@__ب中_.∂xyé™—0．.Ａ-١éж_z².com",
+"domain": null
+},
+{
+"input": "user@_́.ω١ı‍ßΩ.中9∂a",
+"domain": null
+},
+{
+"input": "user@-ωж0é١ø._.de",
+"domain": null
+},
+{
+"input": "user@..жı‌中-№.jp",
+"domain": null
+},
+{
+"input": "user@%.de",
+"domain": null
+},
+{
+"input": "user@ωאİcy0.b．1²́.·ーø😀bー™z.jp",
+"domain": null
+},
+{
+"input": "user@ー-́c™́0.‍-№ıж.de",
+"domain": null
+},
+{
+"input": "user@xß.ßß9́ﬁ-.b-．.com",
+"domain": null
+},
+{
+"input": "user@ßー۱éア‌.ب‍№.́́．。中²",
+"domain": null
+},
+{
+"input": "user@%بx™.ω·bø۱x.ﬁc.™%Ａ.de",
+"domain": null
+},
+{
+"input": "user@aß™א%№.∂١ﬁ．.ć—9.jp",
+"domain": null
+},
+{
+"input": "user@.%Ａж_‍c.de",
+"domain": null
+},
+{
+"input": "user@a😀بıא1．",
+"domain": null
+},
+{
+"input": "user@.‍ア.c™ü．∂ﬁ..ø。·א。.İ.jp",
+"domain": null
+},
+{
+"input": "user@アبİー‍-ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@zz.1ж...de",
+"domain": null
+},
+{
+"input": "user@b.ωω.%‌²́²‍0x.com",
+"domain": null
+},
+{
+"input": "user@ω0.ı™.—ß.jp",
+"domain": null
+},
+{
+"input": "user@İжーω.²-.жﬁ·.de",
+"domain": null
+},
+{
+"input": "user@c-ﬁ́é.Ωω.-א۱acω1ж.com",
+"domain": null
+},
+{
+"input": "user@．.אax.İx.ßx中‍ß۱ー.Ω∂.jp",
+"domain": null
+},
+{
+"input": "user@.yΩ1",
+"domain": null
+},
+{
+"input": "user@ب‌Ώبøb9.Ａب.jp",
+"domain": null
+},
+{
+"input": "user@．.0™№a.de",
+"domain": null
+},
+{
+"input": "user@·—c9z.ー😀‌№．.jp",
+"domain": null
+},
+{
+"input": "user@ーzﬁ9№99.jp",
+"domain": "xn--zfi9no99-xg5g.jp"
+},
+{
+"input": "user@́·.10∂.y😀..jp",
+"domain": null
+},
+{
+"input": "user@.-ب_™.jp",
+"domain": null
+},
+{
+"input": "user@_",
+"domain": null
+},
+{
+"input": "user@Ａ².jp",
+"domain": "a2.jp"
+},
+{
+"input": "user@-۱ア.com",
+"domain": null
+},
+{
+"input": "user@Ａ_ーøb._‌．۱.com",
+"domain": null
+},
+{
+"input": "user@ω·İ中--١.bא——9øİa._aøøc",
+"domain": null
+},
+{
+"input": "user@-ーøı.Ω۱z.com",
+"domain": null
+},
+{
+"input": "user@²—z0.y.jp",
+"domain": null
+},
+{
+"input": "user@aü__中..1bＡ.—١ب™-жア.jp",
+"domain": null
+},
+{
+"input": "user@ﬁccب.²‍.de",
+"domain": null
+},
+{
+"input": "user@²__ı١.de",
+"domain": null
+},
+{
+"input": "user@ω-.jp",
+"domain": null
+},
+{
+"input": "user@۱øー∂axب.№-‌.．.de",
+"domain": null
+},
+{
+"input": "user@ø_ア9-z1.Ωא_İ∂0ß0",
+"domain": null
+},
+{
+"input": "user@·.1·.jp",
+"domain": null
+},
+{
+"input": "user@ﬁ.Ωz.jp",
+"domain": "fi.xn--z-cnb.jp"
+},
+{
+"input": "user@b_.de",
+"domain": null
+},
+{
+"input": "user@́x‍ı_中中",
+"domain": null
+},
+{
+"input": "user@。‌üı.۱Ａ№。‍İ😀x.com",
+"domain": null
+},
+{
+"input": "user@cøz.ß-́.x。ωx1é-．.de",
+"domain": null
+},
+{
+"input": "user@é😀.com",
+"domain": null
+},
+{
+"input": "user@-ßü_ー-x.-中。—9.ー_.9Ａb№²ﬁ∂c.de",
+"domain": null
+},
+{
+"input": "user@-é.Ω😀b._Ω",
+"domain": null
+},
+{
+"input": "user@ß.‍.jp",
+"domain": null
+},
+{
+"input": "user@1ﬁ‌—．9",
+"domain": null
+},
+{
+"input": "user@Ω.jp",
+"domain": "xn--bya.jp"
+},
+{
+"input": "user@·́——.de",
+"domain": null
+},
+{
+"input": "user@9ب—cx.de",
+"domain": null
+},
+{
+"input": "user@_9№yアωé.—アＡ",
+"domain": null
+},
+{
+"input": "user@_%ø．.ώ.İ.com",
+"domain": null
+},
+{
+"input": "user@．—b-∂.ж‍.de",
+"domain": null
+},
+{
+"input": "user@١．²ı1١。c",
+"domain": null
+},
+{
+"input": "user@İ.üωb_ж。...de",
+"domain": null
+},
+{
+"input": "user@é01ب.com",
+"domain": null
+},
+{
+"input": "user@üΩア۱ア．—‌.jp",
+"domain": null
+},
+{
+"input": "user@ü-Ωzz_İ中.—_۱ア-ж😀a",
+"domain": null
+},
+{
+"input": "user@_١İ‍.́א．‌™%ß.．😀™.de",
+"domain": null
+},
+{
+"input": "user@-.‍%™.jp",
+"domain": null
+},
+{
+"input": "user@ж_．۱x.jp",
+"domain": null
+},
+{
+"input": "user@ıé1∂b_1.1∂y_²ıאı.jp",
+"domain": null
+},
+{
+"input": "user@.ー∂™%アü😀.אø‍.com",
+"domain": null
+},
+{
+"input": "user@ω0%ω%b.‌_",
+"domain": null
+},
+{
+"input": "user@‍y١∂.Ａ😀.١١١ー_‍中.com",
+"domain": null
+},
+{
+"input": "user@.a__™۱.ﬁ·.jp",
+"domain": null
+},
+{
+"input": "user@-ア_.ü0²١yーıب.jp",
+"domain": null
+},
+{
+"input": "user@é.x۱1אж∂‌.c№ücωאé.de",
+"domain": null
+},
+{
+"input": "user@بب_中№中-x",
+"domain": null
+},
+{
+"input": "user@x😀́ı۱́.۱.com",
+"domain": null
+},
+{
+"input": "user@b9.Ａ².øΩﬁ。∂.jp",
+"domain": null
+},
+{
+"input": "user@éźüアé😀İ.-١‌ﬁー_№ー",
+"domain": null
+},
+{
+"input": "user@1。——‍.．a™.de",
+"domain": null
+},
+{
+"input": "user@۱a∂a.de",
+"domain": null
+},
+{
+"input": "user@00——z",
+"domain": null
+},
+{
+"input": "user@۱-жc.‍́א·y‍z0",
+"domain": null
+},
+{
+"input": "user@ー.١-.de",
+"domain": null
+},
+{
+"input": "user@—İ۱́.%.jp",
+"domain": null
+},
+{
+"input": "user@№بa∂.😀",
+"domain": null
+},
+{
+"input": "user@ж.-ﬁa∂-éΩ١.com",
+"domain": null
+},
+{
+"input": "user@y².中Ω‌0.．0١",
+"domain": null
+},
+{
+"input": "user@．...ß№™.com",
+"domain": null
+},
+{
+"input": "user@ب١0ア١%aＡ",
+"domain": null
+},
+{
+"input": "user@zy。∂™ω.jp",
+"domain": null
+},
+{
+"input": "user@אﬁ².ω．жß.Ω.de",
+"domain": null
+},
+{
+"input": "user@жßΩΩıı9-.jp",
+"domain": null
+},
+{
+"input": "user@жж_.com",
+"domain": null
+},
+{
+"input": "user@。a∂.∂ー‌™.́.de",
+"domain": null
+},
+{
+"input": "user@_ب-№İ中øж.١ß😀·ı۱∂.jp",
+"domain": null
+},
+{
+"input": "user@ーﬁ١ーﬁø😀ﬁ.١z.‍²ß%_0cb.com",
+"domain": null
+},
+{
+"input": "user@00．ß9.ωبéア—z№‍.jp",
+"domain": null
+},
+{
+"input": "user@‍۱z—y·بb.ü.jp",
+"domain": null
+},
+{
+"input": "user@∂ß№Ω‍bＡ",
+"domain": null
+},
+{
+"input": "user@١yzΩ۱.jp",
+"domain": null
+},
+{
+"input": "user@ü.بé—ーß%Ω.jp",
+"domain": null
+},
+{
+"input": "user@‍ア．.ω№_.de",
+"domain": null
+},
+{
+"input": "user@Ω%aıω.-z™.é№",
+"domain": null
+},
+{
+"input": "user@ü%بyc1Ａß",
+"domain": null
+},
+{
+"input": "user@Ａ‍№Ａøー.-",
+"domain": null
+},
+{
+"input": "user@中0.üzß۱.com",
+"domain": "xn--0-kq6a.xn--z-qfa9f730a.com"
+},
+{
+"input": "user@²ıü_ب😀c.c№.90∂ب.com",
+"domain": null
+},
+{
+"input": "user@ー-.アc—b0øc.11.de",
+"domain": null
+},
+{
+"input": "user@ﬁ%İ∂.com",
+"domain": null
+},
+{
+"input": "user@xé_。ب·.com",
+"domain": null
+},
+{
+"input": "user@ア中z.jp",
+"domain": "xn--z-eeu374i.jp"
+},
+{
+"input": "user@-.‍.‍.com",
+"domain": null
+},
+{
+"input": "user@א·.jp",
+"domain": null
+},
+{
+"input": "user@üı۱b。üﬁ∂.%0-_-א.com",
+"domain": null
+},
+{
+"input": "user@x²0ø.́",
+"domain": null
+},
+{
+"input": "user@١́😀‍.😀😀ب́אı.com",
+"domain": null
+},
+{
+"input": "user@ーøİﬁ。",
+"domain": "xn--ifi-zna05x1v9h."
+},
+{
+"input": "user@éx。.∂ー.ωcz",
+"domain": null
+},
+{
+"input": "user@ب。ßßé-a.jp",
+"domain": "xn--ngb.xn---a-fiaa4c.jp"
+},
+{
+"input": "user@アー.中b。ø中_bı.жay%²üüω",
+"domain": null
+},
+{
+"input": "user@ーz_._۱́.́Ａ..jp",
+"domain": null
+},
+{
+"input": "user@．١ß۱Ω.jp",
+"domain": null
+},
+{
+"input": "user@-—1—.-cz·中İ",
+"domain": null
+},
+{
+"input": "user@aー№ß∂́中b.-1ı1.jp",
+"domain": null
+},
+{
+"input": "user@9№x١ー.éア1ーy.de",
+"domain": null
+},
+{
+"input": "user@́∂-‍İ.́∂.アcﬁ١xω№.de",
+"domain": null
+},
+{
+"input": "user@ﬁﬁー%._²İ中91ж.😀.com",
+"domain": null
+},
+{
+"input": "user@‍😀Ａﬁ.‌_．ı²z۱.。‌́ü_.jp",
+"domain": null
+},
+{
+"input": "user@™∂™0ü.—中..",
+"domain": null
+},
+{
+"input": "user@۱—№.jp",
+"domain": null
+},
+{
+"input": "user@ﬁΩΩ.‌‌%Ａ.0א0。😀_́%",
+"domain": null
+},
+{
+"input": "user@ω‍",
+"domain": null
+},
+{
+"input": "user@-üﬁ.—ﬁ.cx",
+"domain": null
+},
+{
+"input": "user@．.__ω%.ü.com",
+"domain": null
+},
+{
+"input": "user@_א‌zy—.c۱‌中.de",
+"domain": null
+},
+{
+"input": "user@øéﬁ́b.com",
+"domain": "xn--fb-9iar6c.com"
+},
+{
+"input": "user@Ω·Ω-_ßz😀.jp",
+"domain": null
+},
+{
+"input": "user@b·cé١c.y١ー—ω.com",
+"domain": null
+},
+{
+"input": "user@-é-1Ａc．．.。ßßß.de",
+"domain": null
+},
+{
+"input": "user@·.№xé١.com",
+"domain": null
+},
+{
+"input": "user@ーc.jp",
+"domain": "xn--c-jju.jp"
+},
+{
+"input": "user@ーＡb0ı.cーı_c．.de",
+"domain": null
+},
+{
+"input": "user@ー.Ａ-א.‍_Ω9.com",
+"domain": null
+},
+{
+"input": "user@∂.۱‌.ı.jp",
+"domain": null
+},
+{
+"input": "user@Ωx·%·.de",
+"domain": null
+},
+{
+"input": "user@·😀é™中‍ü.بcж0ı.‌Ω.jp",
+"domain": null
+},
+{
+"input": "user@—אz-.9·%™۱́.de",
+"domain": null
+},
+{
+"input": "user@Ωİ1Ωبı‌b.de",
+"domain": null
+},
+{
+"input": "user@z-жא‍",
+"domain": null
+},
+{
+"input": "user@-².0c_0ü_.jp",
+"domain": null
+},
+{
+"input": "user@ب™١0Ωé™.%。.9y9ﬁ.²ー∂_א_١1.de",
+"domain": null
+},
+{
+"input": "user@中-ж.١cא中😀bא.com",
+"domain": null
+},
+{
+"input": "user@۱א‌ーİy.ø9",
+"domain": null
+},
+{
+"input": "user@·",
+"domain": null
+},
+{
+"input": "user@ı9·ж.com",
+"domain": null
+},
+{
+"input": "user@א中-Ａ.ω۱א.ωxc中ω۱ü_",
+"domain": null
+},
+{
+"input": "user@²-a.—‍é.de",
+"domain": null
+},
+{
+"input": "user@ア²‍ж.de",
+"domain": null
+},
+{
+"input": "user@∂ア²．.ø_́∂üωア.אİ—‍ıＡ",
+"domain": null
+},
+{
+"input": "user@_ø№c.ーאy—ア·.com",
+"domain": null
+},
+{
+"input": "user@_1😀",
+"domain": null
+},
+{
+"input": "user@—中b∂c™0ø.İ.́xж_ø.de",
+"domain": null
+},
+{
+"input": "user@‍ω.ア0ب.com",
+"domain": null
+},
+{
+"input": "user@ßø.·_ωı.de",
+"domain": null
+},
+{
+"input": "user@ーü-Ωézß.ーΩ。№0😀.ب-。9．y.de",
+"domain": null
+},
+{
+"input": "user@жΩ١.İ-۱aω№.Ａア·١²بΩé.jp",
+"domain": null
+},
+{
+"input": "user@ω²_b.-09א_№.jp",
+"domain": null
+},
+{
+"input": "user@109.😀ø№™ø.éж．cж_—ø.de",
+"domain": null
+},
+{
+"input": "user@ア--‍..-Ａ—İ_∂.∂アא№cω۱_",
+"domain": null
+},
+{
+"input": "user@·中Ａ.ж.№_Ａ",
+"domain": null
+},
+{
+"input": "user@y.ü-。ü²Ａ-.jp",
+"domain": null
+},
+{
+"input": "user@cア-İ№",
+"domain": "xn--c-ino-9fd6382f"
+},
+{
+"input": "user@بωب‌.ω—۱.アー.de",
+"domain": null
+},
+{
+"input": "user@۱́.²².．ø‍·‌۱—.de",
+"domain": null
+},
+{
+"input": "user@ω中.jp",
+"domain": "xn--bya2029a.jp"
+},
+{
+"input": "user@á۱ø%éﬁ™.‌ー́.com",
+"domain": null
+},
+{
+"input": "user@z-😀éz_№́.9ω%y9א-.com",
+"domain": null
+},
+{
+"input": "user@א",
+"domain": "xn--4db"
+},
+{
+"input": "user@yø™·İ.‌ー.com",
+"domain": null
+},
+{
+"input": "user@_۱-́ø‌ーж.com",
+"domain": null
+},
+{
+"input": "user@_۱№١-².ü‍yø².·1．́ø.jp",
+"domain": null
+},
+{
+"input": "user@-.-éω1-‍∂.com",
+"domain": null
+},
+{
+"input": "user@x‍",
+"domain": null
+},
+{
+"input": "user@😀z—ß_Ω∂.·é-.de",
+"domain": null
+},
+{
+"input": "user@_aﬁ∂.．-א۱ア",
+"domain": null
+},
+{
+"input": "user@中™™.éж.№ü_%.jp",
+"domain": null
+},
+{
+"input": "user@_‌.de",
+"domain": null
+},
+{
+"input": "user@Ａ9™z№١-۱",
+"domain": null
+},
+{
+"input": "user@😀😀ı中yア.Ω-xü∂بー.de",
+"domain": null
+},
+{
+"input": "user@😀-b№y.ﬁ%№é.de",
+"domain": null
+},
+{
+"input": "user@İ́c0-ébß.Ω.x_жx.com",
+"domain": null
+},
+{
+"input": "user@²∂%._.²ωcİ́ب-z.jp",
+"domain": null
+},
+{
+"input": "user@_.№zω.éß‍Ω0·אא.de",
+"domain": null
+},
+{
+"input": "user@c_．z。😀.№é.de",
+"domain": null
+},
+{
+"input": "user@∂ıب—‌😀—9",
+"domain": null
+},
+{
+"input": "user@。😀İı.İ9．ﬁß",
+"domain": null
+},
+{
+"input": "user@0éø.😀·№.。.üω0cy_.Ω∂بa‍",
+"domain": null
+},
+{
+"input": "user@ı.cア中١ж",
+"domain": null
+},
+{
+"input": "user@№-.a_№²١.№∂‌א",
+"domain": null
+},
+{
+"input": "user@1.ß.ß-%b.com",
+"domain": null
+},
+{
+"input": "user@²²№ー۱²١_.́-.de",
+"domain": null
+},
+{
+"input": "user@%%.jp",
+"domain": null
+},
+{
+"input": "user@بz1a-ıı.y‍_üア²é.jp",
+"domain": null
+},
+{
+"input": "user@—ア١😀z.de",
+"domain": null
+},
+{
+"input": "user@1.∂_ß.Ω.№ß—a.de",
+"domain": null
+},
+{
+"input": "user@١ﬁé∂a.0😀.øİ·中c.۱ー.jp",
+"domain": null
+},
+{
+"input": "user@بz%%‌.∂١.b.de",
+"domain": null
+},
+{
+"input": "user@ﬁİא‍‌a.a。。ー·.jp",
+"domain": null
+},
+{
+"input": "user@cωy%.ø_éø0жＡא",
+"domain": null
+},
+{
+"input": "user@ж．😀ﬁ‍_Ω😀.ü0İ.·жc١.c",
+"domain": null
+},
+{
+"input": "user@øー-١中².jp",
+"domain": null
+},
+{
+"input": "user@xİ.ωxİ№y.1ωø‍ı.éb́·Ａ😀.de",
+"domain": null
+},
+{
+"input": "user@™Ω-.∂.com",
+"domain": null
+},
+{
+"input": "user@..Ａ١_.№_😀İ™ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@-№١ア١é.Ａ-_中．",
+"domain": null
+},
+{
+"input": "user@ø۱.jp",
+"domain": "xn--pda271a.jp"
+},
+{
+"input": "user@-ıı%ß²．😀.．.ı",
+"domain": null
+},
+{
+"input": "user@—xー.jp",
+"domain": null
+},
+{
+"input": "user@b😀..Ａ．_.∂ıאب²ж1.de",
+"domain": null
+},
+{
+"input": "user@ab．²z9ı.İ۱∂.²Ω.jp",
+"domain": null
+},
+{
+"input": "user@0a-∂́ー.‍‌ー11ı0ア.de",
+"domain": null
+},
+{
+"input": "user@ø。—züa.jp",
+"domain": null
+},
+{
+"input": "user@éﬁ😀c۱.xß.ー.jp",
+"domain": null
+},
+{
+"input": "user@ıＡ.١.‍İ9．ß™ü.jp",
+"domain": null
+},
+{
+"input": "user@中-ωж。·．-.com",
+"domain": null
+},
+{
+"input": "user@.·ﬁ9😀.bア_ß.Ω-١жüİ0.jp",
+"domain": null
+},
+{
+"input": "user@·.́y۱ー中。-.com",
+"domain": null
+},
+{
+"input": "user@‌∂%ωΩ.Ａ%",
+"domain": null
+},
+{
+"input": "user@№b١жﬁbcß.jp",
+"domain": null
+},
+{
+"input": "user@ب²c™ー.jp",
+"domain": null
+},
+{
+"input": "user@中-ß_z∂-ü.İı.de",
+"domain": null
+},
+{
+"input": "user@9—アb.ж́́ﬁø١.-א№—9—.jp",
+"domain": null
+},
+{
+"input": "user@жω.ﬁxİa²..jp",
+"domain": null
+},
+{
+"input": "user@‍ーß™.0İ..١c.™。b.de",
+"domain": null
+},
+{
+"input": "user@zア😀-。ب∂™.-—19øאＡ.—‌אb١∂y.jp",
+"domain": null
+},
+{
+"input": "user@üﬁ١ı。∂c.%ア.·İc۱.jp",
+"domain": null
+},
+{
+"input": "user@aب。.de",
+"domain": null
+},
+{
+"input": "user@۱Ａא中y--İ.com",
+"domain": null
+},
+{
+"input": "user@ﬁca.ببüyא.·ﬁאz-ı9",
+"domain": null
+},
+{
+"input": "user@‌",
+"domain": null
+},
+{
+"input": "user@‌‌éΩ1‍.jp",
+"domain": null
+},
+{
+"input": "user@91‍.ﬁω_ωア",
+"domain": null
+},
+{
+"input": "user@アア.ω。é·№İ.jp",
+"domain": null
+},
+{
+"input": "user@1‌ßßy。_._0y١x",
+"domain": null
+},
+{
+"input": "user@ﬁ²_y中İ‌ア.jp",
+"domain": null
+},
+{
+"input": "user@ー．™‍ωü.ω™ーﬁ‌́жé.de",
+"domain": null
+},
+{
+"input": "user@١-Ａ.ア.²жyー-.de",
+"domain": null
+},
+{
+"input": "user@—.™c·中_0x.øø.jp",
+"domain": null
+},
+{
+"input": "user@Ω._™ー.de",
+"domain": null
+},
+{
+"input": "user@b_.üé‌.jp",
+"domain": null
+},
+{
+"input": "user@．∂9bzＡ%0.com",
+"domain": null
+},
+{
+"input": "user@ーー‌_.۱%‍.™²．١İ١.jp",
+"domain": null
+},
+{
+"input": "user@é.de",
+"domain": "xn--9ca.de"
+},
+{
+"input": "user@жa-x—-bΩ.‍.۱™אω.com",
+"domain": null
+},
+{
+"input": "user@™بжc.de",
+"domain": null
+},
+{
+"input": "user@-∂²üאx—ω.中́ß.。xﬁ.com",
+"domain": null
+},
+{
+"input": "user@c1_a١_.aıa中中_.de",
+"domain": null
+},
+{
+"input": "user@ß．ı—Ａ²ア.ß-中ü١.·ア",
+"domain": null
+},
+{
+"input": "user@א",
+"domain": "xn--4db"
+},
+{
+"input": "user@。—é.。‍ーé.Ａب_.com",
+"domain": null
+},
+{
+"input": "user@ーİ.xü%.%ﬁ‌0",
+"domain": null
+},
+{
+"input": "user@·.jp",
+"domain": null
+},
+{
+"input": "user@ー_.。.de",
+"domain": null
+},
+{
+"input": "user@א².ア-ß1.ω۱אΩßＡyø.de",
+"domain": null
+},
+{
+"input": "user@b‌．．中™-.com",
+"domain": null
+},
+{
+"input": "user@0.中—۱1.com",
+"domain": null
+},
+{
+"input": "user@ﬁ%אİ.%·中بж%yא.ü%y.com",
+"domain": null
+},
+{
+"input": "user@№9™中x0é™.de",
+"domain": "xn--no9tmx0tm-h4a1968s.de"
+},
+{
+"input": "user@1№Ａ._.jp",
+"domain": null
+},
+{
+"input": "user@ア.ﬁＡé‍Ａ.‌ωxø.com",
+"domain": null
+},
+{
+"input": "user@y∂™cΩΩxー.∂z.9ü²%",
+"domain": null
+},
+{
+"input": "user@∂0.de",
+"domain": null
+},
+{
+"input": "user@x_بaab.jp",
+"domain": null
+},
+{
+"input": "user@™—.a∂%Ａ1．א9.אcøΩ-ax%.de",
+"domain": null
+},
+{
+"input": "user@é..́😀_a中.ب—.de",
+"domain": null
+},
+{
+"input": "user@ﬁ№№۱∂ーアx.jp",
+"domain": null
+},
+{
+"input": "user@‍.。.。—.com",
+"domain": null
+},
+{
+"input": "user@á1．Ａ.com",
+"domain": "xn--1-tfa.a.com"
+},
+{
+"input": "user@²ab.1。b.com",
+"domain": "2ab.1.b.com"
+},
+{
+"input": "user@ü.-.アＡ",
+"domain": null
+},
+{
+"input": "user@b中．..アب.Ａﬁ_.jp",
+"domain": null
+},
+{
+"input": "user@😀．™²۱xé.bø™א%.de",
+"domain": null
+},
+{
+"input": "user@ﬁ™∂ب1é.jp",
+"domain": null
+},
+{
+"input": "user@bж́。∂۱_.__1Ω9™‌b",
+"domain": null
+},
+{
+"input": "user@中cy.‍.∂.א—_．。",
+"domain": null
+},
+{
+"input": "user@²۱-İアＡ.-__‌90.00中y．∂.jp",
+"domain": null
+},
+{
+"input": "user@№üüب-Ω99.jp",
+"domain": null
+},
+{
+"input": "user@١1.ıﬁ。İΩüü",
+"domain": null
+},
+{
+"input": "user@z😀cy·...9.com",
+"domain": null
+},
+{
+"input": "user@yyøyא.-c0",
+"domain": null
+},
+{
+"input": "user@Ａ‌é١ßı1—.de",
+"domain": null
+},
+{
+"input": "user@№·%.·caー‌.ア_ca.com",
+"domain": null
+},
+{
+"input": "user@∂™éアω.。.com",
+"domain": null
+},
+{
+"input": "user@·1ı.—%a™ببー.a。9ω.№.de",
+"domain": null
+},
+{
+"input": "user@١ب۱ı0%.ﬁüー∂ü9™١.de",
+"domain": null
+},
+{
+"input": "user@9жאＡ．-.ب9—0‌-.%‌ba·™-.com",
+"domain": null
+},
+{
+"input": "user@bー-.jp",
+"domain": null
+},
+{
+"input": "user@ıΩ．ß۱-",
+"domain": null
+},
+{
+"input": "user@üωy.‌éアΩø‍∂.ﬁΩ™-",
+"domain": null
+},
+{
+"input": "user@-0y.۱.ø0",
+"domain": null
+},
+{
+"input": "user@😀.jp",
+"domain": null
+},
+{
+"input": "user@۱.ーc.ب².jp",
+"domain": "xn--emb.xn--c-jju.xn--2-0mc.jp"
+},
+{
+"input": "user@xーＡ1。.com",
+"domain": null
+},
+{
+"input": "user@‍ω‍.de",
+"domain": null
+},
+{
+"input": "user@—9۱ア．",
+"domain": null
+},
+{
+"input": "user@9∂00.中·_.١bß",
+"domain": null
+},
+{
+"input": "user@yı·—．١-.com",
+"domain": null
+},
+{
+"input": "user@é—.b%x.cب‌-·y·ü.jp",
+"domain": null
+},
+{
+"input": "user@ωＡcz%.-Ω%אı中.",
+"domain": null
+},
+{
+"input": "user@0。0ü.ーy．.ßß№.com",
+"domain": null
+},
+{
+"input": "user@‌∂١́üø.ж·øc.jp",
+"domain": null
+},
+{
+"input": "user@∂x.．́z²z.١%ı%א😀ب中",
+"domain": null
+},
+{
+"input": "user@_1۱ーa-.com",
+"domain": null
+},
+{
+"input": "user@9_‍😀_Ω-.de",
+"domain": null
+},
+{
+"input": "user@²™.．́.Ω",
+"domain": null
+},
+{
+"input": "user@١ーé№9بア.·ß·._жא",
+"domain": null
+},
+{
+"input": "user@אé0۱ﬁ.jp",
+"domain": null
+},
+{
+"input": "user@İ.中.‍∂Ａא.ω.de",
+"domain": null
+},
+{
+"input": "user@.Ωa。İ۱‍0.😀א😀y9ı·.™．.com",
+"domain": null
+},
+{
+"input": "user@-y-_Ａ。-.de",
+"domain": null
+},
+{
+"input": "user@😀ب😀.com",
+"domain": null
+},
+{
+"input": "user@z‌a😀a.écжb.com",
+"domain": null
+},
+{
+"input": "user@x²Ａ۱ﬁy.de",
+"domain": "xn--x2afiy-5oj.de"
+},
+{
+"input": "user@ωﬁ².c-.‌ø№‍üﬁ١‌.de",
+"domain": null
+},
+{
+"input": "user@۱ßüﬁー...9İж№.com",
+"domain": null
+},
+{
+"input": "user@١Ａ-.Ω．Ωyz",
+"domain": null
+},
+{
+"input": "user@١a..jp",
+"domain": null
+},
+{
+"input": "user@ж-_ı1‍́中.™_—ж_.üא-.de",
+"domain": null
+},
+{
+"input": "user@İ‌9·_.ıc.ωßωﬁ‌😀xy",
+"domain": null
+},
+{
+"input": "user@·aΩ-%éz.ø‍_™Ωー",
+"domain": null
+},
+{
+"input": "user@1ア́--中ω.jp",
+"domain": "xn--1---kdc61hc60pyh1b.jp"
+},
+{
+"input": "user@😀².com",
+"domain": null
+},
+{
+"input": "user@ı😀",
+"domain": null
+},
+{
+"input": "user@ﬁ.‍‍́.—9ب%0.de",
+"domain": null
+},
+{
+"input": "user@·bx0‍жب..∂bＡー。.jp",
+"domain": null
+},
+{
+"input": "user@y0ж1xaアж.№١c١ﬁx.א_1😀.jp",
+"domain": null
+},
+{
+"input": "user@😀.ア™øωx._·.com",
+"domain": null
+},
+{
+"input": "user@ß。‌́№.jp",
+"domain": null
+},
+{
+"input": "user@‍bω.ωאω·²ﬁ.∂0.de",
+"domain": null
+},
+{
+"input": "user@1．アø.́-é.ßéжب。b.com",
+"domain": null
+},
+{
+"input": "user@ﬁ。ıø中ﬁx.üー_.éﬁ™．-́😀y",
+"domain": null
+},
+{
+"input": "user@éж∂∂9ı-.de",
+"domain": null
+},
+{
+"input": "user@Ａx™ß.-א_.jp",
+"domain": null
+},
+{
+"input": "user@‍。.．بжＡ_中.0_.com",
+"domain": null
+},
+{
+"input": "user@-ß™é́%Ａ.jp",
+"domain": null
+},
+{
+"input": "user@∂א.İ_ω‍1·.de",
+"domain": null
+},
+{
+"input": "user@ßبx۱№жب",
+"domain": null
+},
+{
+"input": "user@ø.com",
+"domain": "xn--pda.com"
+},
+{
+"input": "user@中ω.jp",
+"domain": "xn--bya1029a.jp"
+},
+{
+"input": "user@é۱́ب‍z.com",
+"domain": null
+},
+{
+"input": "user@אüאİΩＡcb.de",
+"domain": null
+},
+{
+"input": "user@中Ａبーア.de",
+"domain": null
+},
+{
+"input": "user@‍ж‍ü.com",
+"domain": null
+},
+{
+"input": "user@øＡア.ﬁı™.。.de",
+"domain": null
+},
+{
+"input": "user@∂.jp",
+"domain": null
+},
+{
+"input": "user@0.z-c%Ω",
+"domain": null
+},
+{
+"input": "user@‍א．١é́ω_.de",
+"domain": null
+},
+{
+"input": "user@．²Ａ_.ωøİ́.‍.de",
+"domain": null
+},
+{
+"input": "user@İ_™.∂Ωب。ー²ı._ж‍b.de",
+"domain": null
+},
+{
+"input": "user@·.c‍.Ω.de",
+"domain": null
+},
+{
+"input": "user@bbb-._1́∂١.jp",
+"domain": null
+},
+{
+"input": "user@øøＡ😀.·0z．9.9c‍üb。∂a.de",
+"domain": null
+},
+{
+"input": "user@1y™Ωﬁ١.№.jp",
+"domain": null
+},
+{
+"input": "user@😀ı.9z—ب™.．a.jp",
+"domain": null
+},
+{
+"input": "user@жıı١א.jp",
+"domain": null
+},
+{
+"input": "user@א.́²á-‍😀ー.-‌",
+"domain": null
+},
+{
+"input": "user@アø9c.com",
+"domain": "xn--9c-kka1299b.com"
+},
+{
+"input": "user@．_Ａ。١.yﬁ·ب™ー.—。。ıアжアa.com",
+"domain": null
+},
+{
+"input": "user@c∂Ａー",
+"domain": null
+},
+{
+"input": "user@-z.jp",
+"domain": null
+},
+{
+"input": "user@-0.xø9·",
+"domain": null
+},
+{
+"input": "user@ж%üжΩ‌.com",
+"domain": null
+},
+{
+"input": "user@0üé.com",
+"domain": "xn--0-bga0d.com"
+},
+{
+"input": "user@x_z1Ωz.אΩéx.com",
+"domain": null
+},
+{
+"input": "user@ア．‌b.．a_Ａ_.91za0",
+"domain": null
+},
+{
+"input": "user@·.jp",
+"domain": null
+},
+{
+"input": "user@-9．øü0א_...‌é۱．",
+"domain": null
+},
+{
+"input": "user@é.com",
+"domain": "xn--9ca.com"
+},
+{
+"input": "user@_١.。9xé--c。",
+"domain": null
+},
+{
+"input": "user@-.com",
+"domain": null
+},
+{
+"input": "user@‌‌.™-.😀א1.de",
+"domain": null
+},
+{
+"input": "user@-__بא́.-.de",
+"domain": null
+},
+{
+"input": "user@-.de",
+"domain": null
+},
+{
+"input": "user@__ø.-ж_İ∂😀_b.-.№。.jp",
+"domain": null
+},
+{
+"input": "user@ǿ.jp",
+"domain": "xn--7ka.jp"
+},
+{
+"input": "user@İ.ı-c™ー.∂∂²üωy™9.com",
+"domain": null
+},
+{
+"input": "user@אب-ب.%‍Ωßーc1.Ω-",
+"domain": null
+},
+{
+"input": "user@%%c.-._.بΩ",
+"domain": null
+},
+{
+"input": "user@1😀١bø．.yéＡø😀😀·-.²١.com",
+"domain": null
+},
+{
+"input": "user@ж1-アー0-ü.de",
+"domain": "xn--1-0--3ra560cqs8guua.de"
+},
+{
+"input": "user@．²éc²א_.com",
+"domain": null
+},
+{
+"input": "user@中-z.ω.א́za_-",
+"domain": null
+},
+{
+"input": "user@́z1.。z۱ø",
+"domain": null
+},
+{
+"input": "user@²™%中.é‌·.́c%x№..com",
+"domain": null
+},
+{
+"input": "user@ー0。.—😀№é.١.de",
+"domain": null
+},
+{
+"input": "user@—cb--·™",
+"domain": null
+},
+{
+"input": "user@xΩ.jp",
+"domain": "xn--x-dnb.jp"
+},
+{
+"input": "user@Ａı.™ı10．_ﬁ。.jp",
+"domain": null
+},
+{
+"input": "user@́Ωa.İøc。ーx۱.．İ0.jp",
+"domain": null
+},
+{
+"input": "user@Ω_.øー.ーı1ж.com",
+"domain": null
+},
+{
+"input": "user@·Ａ._ıı-۱İ.ーア-ア.de",
+"domain": null
+},
+{
+"input": "user@．9ﬁİ.de",
+"domain": null
+},
+{
+"input": "user@-。.жßüa.de",
+"domain": null
+},
+{
+"input": "user@-.é∂١́ﬁー。x.😀ー😀.de",
+"domain": null
+},
+{
+"input": "user@é№—·xΩé.́。a19．‍ﬁ.İ_‌.jp",
+"domain": null
+},
+{
+"input": "user@ø.ııß.jp",
+"domain": "xn--pda.xn--zca7na.jp"
+},
+{
+"input": "user@—ب—b-İ.אжーazßyж.com",
+"domain": null
+},
+{
+"input": "user@．İωxéé.com",
+"domain": null
+},
+{
+"input": "user@z。ب.。.de",
+"domain": null
+},
+{
+"input": "user@øz．—ー。ø.😀_9№é.😀．‍²—№.com",
+"domain": null
+},
+{
+"input": "user@-y中0。‌ﬁ.ı1.de",
+"domain": null
+},
+{
+"input": "user@y.Ω😀bzé.b.com",
+"domain": null
+},
+{
+"input": "user@№ー١∂Ａb😀.jp",
+"domain": null
+},
+{
+"input": "user@xωبz。%",
+"domain": null
+},
+{
+"input": "user@ア.de",
+"domain": "xn--cck.de"
+},
+{
+"input": "user@‌_́²",
+"domain": null
+},
+{
+"input": "user@Ａ™۱‍‍۱üİ.—.ıaبＡ‌-.com",
+"domain": null
+},
+{
+"input": "user@İж9́%.∂.a1ω№-.com",
+"domain": null
+},
+{
+"input": "user@Ω_ﬁ_．™.İ۱",
+"domain": null
+},
+{
+"input": "user@0b‍‌.9ب.jp",
+"domain": null
+},
+{
+"input": "user@-。y۱%ı.com",
+"domain": null
+},
+{
+"input": "user@№bßı-._ﬁ.́ーyب.²z0éжبß_.jp",
+"domain": null
+},
+{
+"input": "user@--.bø·жΩa—.ア.de",
+"domain": null
+},
+{
+"input": "user@a.xßж.١—y١۱z",
+"domain": null
+},
+{
+"input": "user@-ß№١.jp",
+"domain": null
+},
+{
+"input": "user@ı.de",
+"domain": "xn--cfa.de"
+},
+{
+"input": "user@—😀9א‍.😀0·ωﬁＡ._א.com",
+"domain": null
+},
+{
+"input": "user@ア",
+"domain": "xn--cck"
+},
+{
+"input": "user@١ж—.Ａ.de",
+"domain": null
+},
+{
+"input": "user@ー١z.com",
+"domain": null
+},
+{
+"input": "user@é́²．．·١ب.jp",
+"domain": null
+},
+{
+"input": "user@．²",
+"domain": null
+},
+{
+"input": "user@yー1.。a·́١—",
+"domain": null
+},
+{
+"input": "user@́。۱—ア‍.™Ａ．c%∂ﬁ_.jp",
+"domain": null
+},
+{
+"input": "user@ßＡ-.éア.ﬁ0ж。·c.com",
+"domain": null
+},
+{
+"input": "user@--ω².·xac.de",
+"domain": null
+},
+{
+"input": "user@ж😀·üبж.İ١ıω·0.jp",
+"domain": null
+},
+{
+"input": "user@ﬁ№zאx.Ａﬁאß.com",
+"domain": null
+},
+{
+"input": "user@Ａ．x。ü‌1.—א١—۱—.aΩøアﬁ_².com",
+"domain": null
+},
+{
+"input": "user@۱—Ａ™.jp",
+"domain": null
+},
+{
+"input": "user@Ώ.jp",
+"domain": "xn--gya.jp"
+},
+{
+"input": "user@b.z_²∂.jp",
+"domain": null
+},
+{
+"input": "user@éア№.ü😀‍中ー.de",
+"domain": null
+},
+{
+"input": "user@Ωéa中‍№.b10üω__.。a١ω",
+"domain": null
+},
+{
+"input": "user@x😀-b™.__∂۱‍ø∂0.ﬁ中ー",
+"domain": null
+},
+{
+"input": "user@ﬁ.jp",
+"domain": "fi.jp"
+},
+{
+"input": "user@😀c.com",
+"domain": null
+},
+{
+"input": "user@😀.İ.中۱ア.jp",
+"domain": null
+},
+{
+"input": "user@Ω.😀中.jp",
+"domain": null
+},
+{
+"input": "user@0.éאж。ж.‍.jp",
+"domain": null
+},
+{
+"input": "user@zü.™ж9．ü0™-.xüy😀².com",
+"domain": null
+},
+{
+"input": "user@Ώ0.жא。.‌中́.²ﬁ‌ж",
+"domain": null
+},
+{
+"input": "user@ya.-.İü1",
+"domain": null
+},
+{
+"input": "user@x™-—アب-İ.۱-_ß_·ı..aü.。",
+"domain": null
+},
+{
+"input": "user@-İ-91.😀ب.．ﬁıß.com",
+"domain": null
+},
+{
+"input": "user@—_жア-.de",
+"domain": null
+},
+{
+"input": "user@́é。cא.ж™0z.jp",
+"domain": null
+},
+{
+"input": "user@Ａア·.yא∂。́ﬁ.com",
+"domain": null
+},
+{
+"input": "user@.b²ı∂zİx.de",
+"domain": null
+},
+{
+"input": "user@x١ø.١.中-é.ﬁyİ۱.de",
+"domain": null
+},
+{
+"input": "user@ーıüé..com",
+"domain": null
+},
+{
+"input": "user@é.İＡ.™",
+"domain": "xn--9ca.xn--ia-rub.tm"
+},
+{
+"input": "user@_Ωﬁ_ω.™ー😀x-.-∂éé_ı.jp",
+"domain": null
+},
+{
+"input": "user@。ﬁ‍ü0א0.com",
+"domain": null
+},
+{
+"input": "user@Ωア‌ü.b‌١x.com",
+"domain": null
+},
+{
+"input": "user@éж",
+"domain": "xn--9ca40o"
+},
+{
+"input": "user@%ß中ı.yωﬁüc.de",
+"domain": null
+},
+{
+"input": "user@١_‍z.z._ж١üy.jp",
+"domain": null
+},
+{
+"input": "user@‍y‌№№ーß",
+"domain": null
+},
+{
+"input": "user@.‌．x0Ω.x́.de",
+"domain": null
+},
+{
+"input": "user@_жΩ%_中.béΩ-1.de",
+"domain": null
+},
+{
+"input": "user@中øא-.∂zzא́中۱ß.‌",
+"domain": null
+},
+{
+"input": "user@9.‌x™א.de",
+"domain": null
+},
+{
+"input": "user@z..ب.de",
+"domain": null
+},
+{
+"input": "user@ı.10中.—·😀c.com",
+"domain": null
+},
+{
+"input": "user@ıı.%.-%ﬁжＡ.de",
+"domain": null
+},
+{
+"input": "user@ı—。．.—1.jp",
+"domain": null
+},
+{
+"input": "user@ω_ø²жü.jp",
+"domain": null
+},
+{
+"input": "user@ü№.%😀a.١．.de",
+"domain": null
+},
+{
+"input": "user@．.de",
+"domain": null
+},
+{
+"input": "user@ω-́ω😀·_.Ａc.jp",
+"domain": null
+},
+{
+"input": "user@0ωy_.ı%.אبc—ωΩİ..jp",
+"domain": null
+},
+{
+"input": "user@._‌Ａ%_.cıΩωa-_..—-жyü‍™",
+"domain": null
+},
+{
+"input": "user@אa😀x™ー∂._中—™9№é.ı².jp",
+"domain": null
+},
+{
+"input": "user@y.jp",
+"domain": "y.jp"
+},
+{
+"input": "user@0ßy_١9ı.-b.jp",
+"domain": null
+},
+{
+"input": "user@Ω™.—²x.۱ω™アİb",
+"domain": null
+},
+{
+"input": "user@א😀z.jp",
+"domain": null
+},
+{
+"input": "user@İж_ア—.№0アz۱.ー.Ω№ω.com",
+"domain": null
+},
+{
+"input": "user@—ω™²™ﬁ.№Ａ",
+"domain": null
+},
+{
+"input": "user@İbİß‍.بßß0۱́ﬁ.de",
+"domain": null
+},
+{
+"input": "user@ーx١ب-c‌.١中-z‍ー‍.²·ω-ıü",
+"domain": null
+},
+{
+"input": "user@∂ø.éx.中ωー1١.de",
+"domain": null
+},
+{
+"input": "user@ß",
+"domain": "xn--zca"
+},
+{
+"input": "user@١.de",
+"domain": null
+},
+{
+"input": "user@a.∂ü中ı‍—·",
+"domain": null
+},
+{
+"input": "user@—1ж.ωﬁ‌ب²a.jp",
+"domain": null
+},
+{
+"input": "user@yzß.com",
+"domain": "xn--yz-hia.com"
+},
+{
+"input": "user@‍1アøж™ıא",
+"domain": null
+},
+{
+"input": "user@-。．cжı.1۱%-.de",
+"domain": null
+},
+{
+"input": "user@aİ№",
+"domain": "xn--aino-rwc"
+},
+{
+"input": "user@א‌.cb中%éΩb.com",
+"domain": null
+},
+{
+"input": "user@א1",
+"domain": "xn--1-zhc"
+},
+{
+"input": "user@übü.de",
+"domain": "xn--b-dhab.de"
+},
+{
+"input": "user@²ﬁüﬁ·ア",
+"domain": null
+},
+{
+"input": "user@ー😀‍אİ1",
+"domain": null
+},
+{
+"input": "user@中0üé0№-.ß。😀١—b-№.com",
+"domain": null
+},
+{
+"input": "user@_écaİzı.0ﬁﬁ№",
+"domain": null
+},
+{
+"input": "user@。.ø.ーø1。_..-ω-",
+"domain": null
+},
+{
+"input": "user@x∂zb.øאİ.jp",
+"domain": null
+},
+{
+"input": "user@—Ω—١.ﬁ́ＡİＡ.com",
+"domain": null
+},
+{
+"input": "user@.ﬁ-‌№.ーﬁ́-۱بc‌.com",
+"domain": null
+},
+{
+"input": "user@ωx№́.‍アω1",
+"domain": null
+},
+{
+"input": "user@cz0.de",
+"domain": "cz0.de"
+},
+{
+"input": "user@ωø．ＡжbＡ.．.de",
+"domain": null
+},
+{
+"input": "user@b😀a—١",
+"domain": null
+},
+{
+"input": "user@_c‌.Ａüß́™.Ａ١é™א。²_",
+"domain": null
+},
+{
+"input": "user@∂。9。².中بж0אжΩü",
+"domain": null
+},
+{
+"input": "user@aİ‌1ー۱.-жycжy．∂.ßא²-",
+"domain": null
+},
+{
+"input": "user@-ß.İ_.1．.jp",
+"domain": null
+},
+{
+"input": "user@.жω9b_",
+"domain": null
+},
+{
+"input": "user@_y‍‌№Ω.．²😀۱.ー·øー.de",
+"domain": null
+},
+{
+"input": "user@ıΩ中9∂‍ı.de",
+"domain": null
+},
+{
+"input": "user@yＡ.中_ø∂zßア.—жー‍y™א",
+"domain": null
+},
+{
+"input": "user@中x́üü-ж9.۱zＡ²١-a中.Ω۱.de",
+"domain": null
+},
+{
+"input": "user@№😀0bc™ア",
+"domain": null
+},
+{
+"input": "user@№‌.ー·.ﬁー😀ー。z.jp",
+"domain": null
+},
+{
+"input": "user@øー—x中_²0.de",
+"domain": null
+},
+{
+"input": "user@-中0‍ب.жéxω.jp",
+"domain": null
+},
+{
+"input": "user@中中_ー∂．%.．١.жアΩ.жﬁ۱א‍.de",
+"domain": null
+},
+{
+"input": "user@-ωa.%ß.-.۱.de",
+"domain": null
+},
+{
+"input": "user@—².jp",
+"domain": null
+},
+{
+"input": "user@ω0.ß١Ａ.com",
+"domain": null
+},
+{
+"input": "user@ücжx-%z.de",
+"domain": null
+},
+{
+"input": "user@—.1.№·א.²א．Ａ9∂9.com",
+"domain": null
+},
+{
+"input": "user@№́אアc.بאア-0a",
+"domain": null
+},
+{
+"input": "user@z۱z‍.z.Ω۱ı",
+"domain": null
+},
+{
+"input": "user@_ﬁ.com",
+"domain": null
+},
+{
+"input": "user@x-ア‍ж%١.²ø.ćéxø.jp",
+"domain": null
+},
+{
+"input": "user@cア——.アbb.jp",
+"domain": null
+},
+{
+"input": "user@中．ıω_.de",
+"domain": null
+},
+{
+"input": "user@—́b‍😀.Ω-yy-‌bİ.1.de",
+"domain": null
+},
+{
+"input": "user@№ßz.中ﬁﬁ",
+"domain": "xn--noz-6ka.xn--fifi-zf5f"
+},
+{
+"input": "user@١بı́.∂.com",
+"domain": null
+},
+{
+"input": "user@。.。%۱ü‌ü‍·.İ.9zﬁøz۱.de",
+"domain": null
+},
+{
+"input": "user@。ω‍№1ü_.jp",
+"domain": null
+},
+{
+"input": "user@z.cΩ.9",
+"domain": "z.xn--c-dnb.9"
+},
+{
+"input": "user@éω.jp",
+"domain": "xn--9ca68l.jp"
+},
+{
+"input": "user@z.́-ıc．ıー。.1№.jp",
+"domain": null
+},
+{
+"input": "user@ü。z.жア．.b%b中中ı—.com",
+"domain": null
+},
+{
+"input": "user@zı😀.y·.۱‍.",
+"domain": null
+},
+{
+"input": "user@™·0™_.‍İcß．ı.😀_‌‌1.de",
+"domain": null
+},
+{
+"input": "user@c_ﬁبa.x.0..jp",
+"domain": null
+},
+{
+"input": "user@ßıΩ.com",
+"domain": "xn--zca8nv7e.com"
+},
+{
+"input": "user@01.ー·0-Ωж.ＡΩω_ア∂Ａz",
+"domain": null
+},
+{
+"input": "user@bא",
+"domain": null
+},
+{
+"input": "user@—אıı.ß中∂--zω.com",
+"domain": null
+},
+{
+"input": "user@アΩبİ—жzø.ü。‍²№9.א.jp",
+"domain": null
+},
+{
+"input": "user@ω😀‍．",
+"domain": null
+},
+{
+"input": "user@́üü..yź.۱øﬁ-",
+"domain": null
+},
+{
+"input": "user@ıüz-۱._.jp",
+"domain": null
+},
+{
+"input": "user@アéß.。-büy‌é.jp",
+"domain": null
+},
+{
+"input": "user@%ccß™-².．بé.de",
+"domain": null
+},
+{
+"input": "user@cü.a№́∂ß",
+"domain": null
+},
+{
+"input": "user@ﬁzＡ-%۱́y.Ａ中.۱z中ー.com",
+"domain": null
+},
+{
+"input": "user@-.éß.__.com",
+"domain": null
+},
+{
+"input": "user@İab-.۱אーz.com",
+"domain": null
+},
+{
+"input": "user@́",
+"domain": null
+},
+{
+"input": "user@0-ßΩb́بa.de",
+"domain": null
+},
+{
+"input": "user@.ア—19́😀😀.ø·́—%%.jp",
+"domain": null
+},
+{
+"input": "user@%-.№y．Ａ.de",
+"domain": null
+},
+{
+"input": "user@øz—ア́x.x۱z.jp",
+"domain": null
+},
+{
+"input": "user@١١א。ß..com",
+"domain": null
+},
+{
+"input": "user@жyz.Ωж.．._.de",
+"domain": null
+},
+{
+"input": "user@ж",
+"domain": "xn--f1a"
+},
+{
+"input": "user@.²zy.ﬁø.Ω．™.com",
+"domain": null
+},
+{
+"input": "user@b0.ıı.xy.de",
+"domain": "b0.xn--cfaa.xy.de"
+},
+{
+"input": "user@．éø😀_øアß.9-yzﬁéc‌.com",
+"domain": null
+},
+{
+"input": "user@z.ø.0ーアıa‌_.de",
+"domain": null
+},
+{
+"input": "user@.—．ü%ﬁ.·жéı.∂cy😀۱øbＡ",
+"domain": null
+},
+{
+"input": "user@ı—ı№بＡy",
+"domain": null
+},
+{
+"input": "user@Ａ中ﬁＡ%İü.۱中y..ü.ßж.de",
+"domain": null
+},
+{
+"input": "user@．ω.z.1。.0ıaxΩ—.de",
+"domain": null
+},
+{
+"input": "user@_%.bーア．%‌—.١1ب.de",
+"domain": null
+},
+{
+"input": "user@‌.øאa.z-0",
+"domain": null
+},
+{
+"input": "user@א",
+"domain": "xn--4db"
+},
+{
+"input": "user@жc.jp",
+"domain": "xn--c-ktb.jp"
+},
+{
+"input": "user@中Ａبzı‍.İ́№。1ı.²。z‌.com",
+"domain": null
+},
+{
+"input": "user@∂z.中ب0ü-١Ωب...۱c．。_∂.com",
+"domain": null
+},
+{
+"input": "user@№_.．Ωж.de",
+"domain": null
+},
+{
+"input": "user@zyアbz😀ﬁ9.b。۱Ωﬁ_.yü²‍999",
+"domain": null
+},
+{
+"input": "user@Ω‍Ａ™—b",
+"domain": null
+},
+{
+"input": "user@́..a™éİωب．א.∂.de",
+"domain": null
+},
+{
+"input": "user@∂‍ﬁ‌.jp",
+"domain": null
+},
+{
+"input": "user@™ßーＡ——a.com",
+"domain": null
+},
+{
+"input": "user@.9c9ßж∂№.‌😀。אü_。-.😀۱．Ω1·—.com",
+"domain": null
+},
+{
+"input": "user@1bب·ж١́0.cİaب%.de",
+"domain": null
+},
+{
+"input": "user@‌ω‌‌—_%.∂.com",
+"domain": null
+},
+{
+"input": "user@אبﬁı。．ü.۱Ａzж.．。ø_ß۱．—",
+"domain": null
+},
+{
+"input": "user@9№İ9%́0.١.ﬁ中·．.jp",
+"domain": null
+},
+{
+"input": "user@∂İー.de",
+"domain": null
+},
+{
+"input": "user@b-²．Ａ",
+"domain": "b-2.a"
+},
+{
+"input": "user@۱.ø中b😀z№.bü‌_.com",
+"domain": null
+},
+{
+"input": "user@ω%．-cжé.‍ーa.com",
+"domain": null
+},
+{
+"input": "user@∂ﬁüΩ™ωb.。ア.jp",
+"domain": null
+},
+{
+"input": "user@ΩcжアıΩ.üy—é-‌Ω.com",
+"domain": null
+},
+{
+"input": "user@ж—ı0ß.ーא۱.jp",
+"domain": null
+},
+{
+"input": "user@Ωーω9—-.ıبß∂üø0Ａ.aß∂üé.com",
+"domain": null
+},
+{
+"input": "user@™ー.ab.a№_∂y.9😀a-ω",
+"domain": null
+},
+{
+"input": "user@Ωﬁa۱%._۱İＡ_·._中aİ.de",
+"domain": null
+},
+{
+"input": "user@😀😀١c-c1™",
+"domain": null
+},
+{
+"input": "user@xب😀‌ıب",
+"domain": null
+},
+{
+"input": "user@1y١ﬁ.א-ب.א.a.0-Ω.com",
+"domain": null
+},
+{
+"input": "user@א.øaé́.jp",
+"domain": "xn--4db.xn--a-bga7b51l.jp"
+},
+{
+"input": "user@İ.∂中א‌№_.．aø-0中№ω.—™_Ａжﬁ0ж",
+"domain": null
+},
+{
+"input": "user@😀Ａ1😀ab·9.ﬁب",
+"domain": null
+},
+{
+"input": "user@ﬁ́",
+"domain": "xn--f-jga"
+},
+{
+"input": "user@²．😀c-ب-İ.—😀øİ-́0.com",
+"domain": null
+},
+{
+"input": "user@Ω‍c‍😀0üﬁ.жb—b.ø%Ａ1‍",
+"domain": null
+},
+{
+"input": "user@źω😀．²א.com",
+"domain": null
+},
+{
+"input": "user@‍yب№жy.́.ü№。.com",
+"domain": null
+},
+{
+"input": "Ａｂｃ@example.com",
+"domain": "example.com",
+"canonical": "ａｂｃ@example.com"
+},
+{
+"input": "Ａｂｃ@gmail.com",
+"domain": "gmail.com",
+"canonical": "ａｂｃ@gmail.com"
+},
+{
+"input": "émile@example.com",
+"domain": "example.com",
+"canonical": "émile@example.com"
+},
+{
+"input": "émile@gmail.com",
+"domain": "gmail.com",
+"canonical": "émile@gmail.com"
+},
+{
+"input": "ÉMILE@example.com",
+"domain": "example.com",
+"canonical": "émile@example.com"
+},
+{
+"input": "ÉMILE@gmail.com",
+"domain": "gmail.com",
+"canonical": "émile@gmail.com"
+},
+{
+"input": "İnci@example.com",
+"domain": "example.com",
+"canonical": "i̇nci@example.com"
+},
+{
+"input": "İnci@gmail.com",
+"domain": "gmail.com",
+"canonical": "i̇nci@gmail.com"
+},
+{
+"input": "ΣΟΦΙΑ@example.com",
+"domain": "example.com",
+"canonical": "σοφια@example.com"
+},
+{
+"input": "ΣΟΦΙΑ@gmail.com",
+"domain": "gmail.com",
+"canonical": "σοφια@gmail.com"
+},
+{
+"input": "straße@example.com",
+"domain": "example.com",
+"canonical": "straße@example.com"
+},
+{
+"input": "straße@gmail.com",
+"domain": "gmail.com",
+"canonical": "straße@gmail.com"
+},
+{
+"input": "x+y+z@example.com",
+"domain": "example.com",
+"canonical": "x@example.com"
+},
+{
+"input": "x+y+z@gmail.com",
+"domain": "gmail.com",
+"canonical": "x@gmail.com"
+},
+{
+"input": "+@example.com",
+"domain": "example.com",
+"canonical": "+@example.com"
+},
+{
+"input": "+@gmail.com",
+"domain": "gmail.com",
+"canonical": "+@gmail.com"
+},
+{
+"input": "..@example.com",
+"domain": "example.com",
+"canonical": "..@example.com"
+},
+{
+"input": "..@gmail.com",
+"domain": "gmail.com",
+"canonical": "..@gmail.com"
+},
+{
+"input": ".a.@example.com",
+"domain": "example.com",
+"canonical": ".a.@example.com"
+},
+{
+"input": ".a.@gmail.com",
+"domain": "gmail.com",
+"canonical": "a@gmail.com"
+},
+{
+"input": "aİ@example.com",
+"domain": "example.com",
+"canonical": "ai̇@example.com"
+},
+{
+"input": "aİ@gmail.com",
+"domain": "gmail.com",
+"canonical": "ai̇@gmail.com"
+}
+]

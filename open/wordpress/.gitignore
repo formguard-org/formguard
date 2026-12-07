@@ -1,0 +1,8 @@
+# build output of build.sh (sources live in open/server-sdk, open/lists, open/widget)
+formguard/lib/sdk/
+formguard/lists/
+formguard/assets/js/formguard*.js
+dist/
+vendor/
+composer.lock
+tests/e2e/node_modules/

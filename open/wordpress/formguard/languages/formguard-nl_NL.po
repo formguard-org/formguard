@@ -1,0 +1,91 @@
+# GENERATED — edit open/spec/messages.json, then run `node open/spec/gen_messages.mjs`.
+# FormGuard visitor messages, nl_NL. Only the visitor messages are translated here;
+# admin screens stay English until a full translation lands.
+msgid ""
+msgstr ""
+"Project-Id-Version: FormGuard\n"
+"Last-Translator: FormGuard <https://formguard.org>\n"
+"Language-Team: FormGuard <https://formguard.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: nl_NL\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: formguard\n"
+
+#. translators: {suggestion} is replaced by the corrected email address, e.g. john@gmail.com. Keep {suggestion} untranslated.
+#: includes/Messages.php (email_typo)
+msgid "Did you mean {suggestion}?"
+msgstr "Bedoelde je {suggestion}?"
+
+#: includes/Messages.php (email_syntax)
+msgid "Please enter an email address like name@example.com."
+msgstr "Vul een e-mailadres in zoals naam@voorbeeld.nl."
+
+#: includes/Messages.php (email_disposable)
+msgid "This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you."
+msgstr "Dit lijkt een tijdelijk e-mailadres. Gebruik een adres dat je houdt, zodat ons antwoord aankomt."
+
+#: includes/Messages.php (email_role)
+msgid "Please use your own email address, not a shared one like info@."
+msgstr "Gebruik je eigen e-mailadres, geen gedeeld adres zoals info@."
+
+#: includes/Messages.php (email_free)
+msgid "This form needs a work email address. Please use the one from your company."
+msgstr "Dit formulier vraagt om een zakelijk e-mailadres. Gebruik dat van je bedrijf."
+
+#: includes/Messages.php (email_gibberish)
+msgid "Please double-check this email address."
+msgstr "Controleer dit e-mailadres nog even."
+
+#: includes/Messages.php (email_domain)
+msgid "This address can’t receive email. Please check the part after the @."
+msgstr "Op dit adres kan geen e-mail aankomen. Controleer het deel na de @."
+
+#: includes/Messages.php (email_blocked)
+msgid "Sorry, this form doesn’t accept addresses from this email provider. Please use another address."
+msgstr "Sorry, dit formulier accepteert geen adressen van deze e-mailprovider. Gebruik een ander adres."
+
+#: includes/Messages.php (phone_invalid)
+msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
+msgstr "Controleer dit telefoonnummer. Uit het buitenland? Begin met je landcode, bijv. +32."
+
+#: includes/Messages.php (phone_country)
+msgid "Sorry, this form doesn’t accept phone numbers from this country."
+msgstr "Sorry, dit formulier accepteert geen telefoonnummers uit dit land."
+
+#: includes/Messages.php (phone_type)
+msgid "Please enter a mobile or landline number."
+msgstr "Vul een mobiel of vast nummer in."
+
+#: includes/Messages.php (url_invalid)
+msgid "Please enter a web address like example.com."
+msgstr "Vul een webadres in zoals voorbeeld.nl."
+
+#: includes/Messages.php (url_unreachable)
+msgid "This website could not be reached. Please check the address."
+msgstr "Deze website is niet bereikbaar. Controleer het adres."
+
+#: includes/Messages.php (url_parked)
+msgid "This website doesn’t seem to be in use. Please check the address."
+msgstr "Deze website lijkt niet in gebruik. Controleer het adres."
+
+#: includes/Messages.php (url_private)
+msgid "Please enter a public web address."
+msgstr "Vul een openbaar webadres in."
+
+#: includes/Messages.php (name_invalid)
+msgid "Please enter your full name."
+msgstr "Vul je volledige naam in."
+
+#: includes/Messages.php (name_url)
+msgid "Please leave links out of the name field."
+msgstr "Laat links weg uit het naamveld."
+
+#: includes/Messages.php (retry)
+msgid "We couldn’t check this field yet. Please wait a moment and submit again."
+msgstr "We konden dit veld nog niet controleren. Wacht even en verstuur het formulier opnieuw."
+
+#: includes/Messages.php (generic)
+msgid "Please check this field."
+msgstr "Controleer dit veld."

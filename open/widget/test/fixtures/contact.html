@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FormGuard fixture</title>
+  <style>form{max-width:28em;font-family:sans-serif} label{display:block;margin-top:1em} input,textarea{width:100%}</style>
+</head>
+<body>
+  <form id="contact" action="/submitted" method="post">
+    <label>Name <input name="your-name" autocomplete="name"></label>
+    <label>Email <input type="email" name="your-email" required></label>
+    <label>Phone <input type="tel" name="your-tel" data-formguard-country="NL"></label>
+    <label>Website <input name="website"></label>
+    <label>Message <textarea name="your-message"></textarea></label>
+    <button type="submit" id="send">Send</button>
+  </form>
+  <script>
+    window.events = [];
+    document.addEventListener('formguard:block', function (e) { window.events.push('block'); });
+    document.addEventListener('formguard:result', function (e) { window.events.push('result:' + e.detail.type + ':' + e.detail.verdict.status); });
+  </script>
+  <script src="/dist/formguard.min.js" data-site-key="fg_pub_e2etest" data-api="/api" async></script>
+</body>
+</html>

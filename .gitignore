@@ -1,0 +1,21 @@
+# dependencies and build output
+node_modules/
+vendor/
+.venv/
+dist/
+open/server-sdk/python/build/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+.phpunit.cache/
+.phpunit.result.cache
+composer.lock
+test-results/
+playwright-report/
+*.log
+# never commit credentials
+secrets.env
+.env
+*.pem
+*.key

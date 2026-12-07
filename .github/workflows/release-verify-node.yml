@@ -1,0 +1,46 @@
+# Publish the Node verifier to npm as `formguard-verify` when a tag verify-node-vX.Y.Z is pushed.
+# Trusted publishing (OIDC) as in release-widget.yml; same one-time NPM_BOOTSTRAP_TOKEN fallback.
+name: Release verifier (npm)
+
+on:
+  push:
+    tags: ['verify-node-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-verify-node
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # OIDC token for npm trusted publishing (and provenance)
+    defaults:
+      run:
+        working-directory: open/server-sdk/node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      - name: npm >= 11.5.1 (trusted publishing)
+        run: npm install -g npm@^11.5.1 && npm --version
+      - name: Tag matches package.json version
+        run: |
+          want="${GITHUB_REF_NAME#verify-node-v}"
+          have="$(node -p "require('./package.json').version")"
+          test "$want" = "$have" || { echo "::error::tag $GITHUB_REF_NAME but package.json has $have"; exit 1; }
+      - run: npm ci
+      - run: npm test
+      - name: Package contents
+        run: npm pack --dry-run
+      - name: Publish
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}

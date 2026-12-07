@@ -1,0 +1,91 @@
+# GENERATED — edit open/spec/messages.json, then run `node open/spec/gen_messages.mjs`.
+# FormGuard visitor messages, de_DE. Only the visitor messages are translated here;
+# admin screens stay English until a full translation lands.
+msgid ""
+msgstr ""
+"Project-Id-Version: FormGuard\n"
+"Last-Translator: FormGuard <https://formguard.org>\n"
+"Language-Team: FormGuard <https://formguard.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: formguard\n"
+
+#. translators: {suggestion} is replaced by the corrected email address, e.g. john@gmail.com. Keep {suggestion} untranslated.
+#: includes/Messages.php (email_typo)
+msgid "Did you mean {suggestion}?"
+msgstr "Meintest du {suggestion}?"
+
+#: includes/Messages.php (email_syntax)
+msgid "Please enter an email address like name@example.com."
+msgstr "Bitte gib eine E-Mail-Adresse wie name@beispiel.de ein."
+
+#: includes/Messages.php (email_disposable)
+msgid "This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you."
+msgstr "Das sieht nach einem Wegwerf-Postfach aus. Bitte verwende eine Adresse, die du behältst, damit unsere Antwort ankommt."
+
+#: includes/Messages.php (email_role)
+msgid "Please use your own email address, not a shared one like info@."
+msgstr "Bitte verwende deine eigene E-Mail-Adresse, keine gemeinsame wie info@."
+
+#: includes/Messages.php (email_free)
+msgid "This form needs a work email address. Please use the one from your company."
+msgstr "Dieses Formular braucht eine geschäftliche E-Mail-Adresse. Bitte verwende die deiner Firma."
+
+#: includes/Messages.php (email_gibberish)
+msgid "Please double-check this email address."
+msgstr "Bitte überprüfe diese E-Mail-Adresse noch einmal."
+
+#: includes/Messages.php (email_domain)
+msgid "This address can’t receive email. Please check the part after the @."
+msgstr "Diese Adresse kann keine E-Mails empfangen. Bitte überprüfe den Teil nach dem @."
+
+#: includes/Messages.php (email_blocked)
+msgid "Sorry, this form doesn’t accept addresses from this email provider. Please use another address."
+msgstr "Dieses Formular akzeptiert leider keine Adressen dieses E-Mail-Anbieters. Bitte verwende eine andere Adresse."
+
+#: includes/Messages.php (phone_invalid)
+msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
+msgstr "Bitte überprüfe diese Telefonnummer. Aus dem Ausland? Beginne mit deiner Ländervorwahl, z. B. +43."
+
+#: includes/Messages.php (phone_country)
+msgid "Sorry, this form doesn’t accept phone numbers from this country."
+msgstr "Dieses Formular akzeptiert leider keine Telefonnummern aus diesem Land."
+
+#: includes/Messages.php (phone_type)
+msgid "Please enter a mobile or landline number."
+msgstr "Bitte gib eine Handy- oder Festnetznummer ein."
+
+#: includes/Messages.php (url_invalid)
+msgid "Please enter a web address like example.com."
+msgstr "Bitte gib eine Webadresse wie beispiel.de ein."
+
+#: includes/Messages.php (url_unreachable)
+msgid "This website could not be reached. Please check the address."
+msgstr "Diese Website ist nicht erreichbar. Bitte überprüfe die Adresse."
+
+#: includes/Messages.php (url_parked)
+msgid "This website doesn’t seem to be in use. Please check the address."
+msgstr "Diese Website scheint nicht genutzt zu werden. Bitte überprüfe die Adresse."
+
+#: includes/Messages.php (url_private)
+msgid "Please enter a public web address."
+msgstr "Bitte gib eine öffentliche Webadresse ein."
+
+#: includes/Messages.php (name_invalid)
+msgid "Please enter your full name."
+msgstr "Bitte gib deinen vollständigen Namen ein."
+
+#: includes/Messages.php (name_url)
+msgid "Please leave links out of the name field."
+msgstr "Bitte lass Links aus dem Namensfeld weg."
+
+#: includes/Messages.php (retry)
+msgid "We couldn’t check this field yet. Please wait a moment and submit again."
+msgstr "Wir konnten dieses Feld noch nicht prüfen. Bitte warte kurz und sende das Formular erneut ab."
+
+#: includes/Messages.php (generic)
+msgid "Please check this field."
+msgstr "Bitte überprüfe dieses Feld."

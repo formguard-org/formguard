@@ -1,0 +1,62 @@
+{
+  "name": "formguard",
+  "version": "0.1.0",
+  "description": "Free form-field checker for email, phone, URL and name fields. The full email address never leaves the browser.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./formguard.min.js": "./dist/formguard.min.js"
+  },
+  "files": [
+    "dist",
+    "!dist/sizes.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "lists": "node ../lists/build.mjs",
+    "build": "node build.mjs && tsc -p tsconfig.types.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && vitest run",
+    "test:e2e": "npm run build && vitest run test/e2e.test.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/formguard-org/formguard.git",
+    "directory": "open/widget"
+  },
+  "homepage": "https://formguard.org",
+  "keywords": [
+    "form-validation",
+    "email-validation",
+    "phone-validation",
+    "url-validation",
+    "disposable-email",
+    "email-typo",
+    "mailcheck",
+    "typo-suggestion",
+    "form",
+    "privacy",
+    "wordpress",
+    "libphonenumber"
+  ],
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "libphonenumber-js": "^1.13.18",
+    "playwright-core": "^1.61.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  },
+  "bugs": {
+    "url": "https://github.com/formguard-org/formguard/issues"
+  }
+}

@@ -1,0 +1,48 @@
+# Contributing to FormGuard
+
+Thank you for helping. Bug reports, list corrections, translations and pull requests are welcome.
+
+## Before you start
+
+- **Security problems**: do not open an issue; follow [SECURITY.md](SECURITY.md).
+- **A domain wrongly listed as disposable**: the disposable list comes from
+  [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains);
+  please also report it there. Free-mail providers, role prefixes and the typo map are ours —
+  open an issue or a pull request against `open/lists/`.
+- **Larger changes** (new checks, new protocol fields, new integrations): open an issue first so
+  we can agree on the approach before you spend time on it.
+
+## Ground rules
+
+- **Privacy rule.** The full email address never leaves the browser; the API receives the
+  domain and a hash (`open/spec/README.md`). Message, password and payment fields are never read.
+  Tests enforce this; a change that weakens it will not be merged.
+- **One source for shared data.** Visitor messages live in `open/spec/messages.json`; run
+  `node open/spec/gen_messages.mjs` after editing it and commit the generated files. Lists live
+  in `open/lists/`; run `node open/lists/build.mjs` after editing them.
+- **Protocol changes** need updated vectors (`open/spec/gen_vectors.py`) and must pass in every
+  SDK.
+- **Bundle size.** The widget core must stay within the size gate (`open/widget/test/size.test.ts`).
+- Keep dependencies at zero at runtime where they are zero today.
+
+## Running the tests
+
+| Package | Commands |
+|---|---|
+| `open/widget` | `npm ci && npm test` (build, unit tests, size gate; the e2e test needs a Chromium for playwright-core) |
+| `open/server-sdk/node` | `npm ci && npm test` |
+| `open/server-sdk/python` | `python scripts/sync_lists.py && pip install -e '.[test]' && pytest` |
+| `open/server-sdk/php` | `composer install && composer test` |
+| `open/wordpress` | `./build.sh && composer install && composer test && composer lint` |
+| `open/spec` | `node gen_messages.mjs --check` |
+
+CI runs all of these on every push and pull request.
+
+## Pull requests
+
+- One topic per pull request; include tests for behaviour changes.
+- Describe what changed and why; link the issue if there is one.
+- By submitting a contribution you agree that it is licensed under the licence of the directory
+  you change (see the table in [README.md](README.md)).
+
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

@@ -1,0 +1,417 @@
+<?php
+/**
+ * Settings → FormGuard. Settings API for the options; admin-post actions (nonce +
+ * manage_options) for connect/disconnect and allow-list maintenance.
+ *
+ * @package FormGuard
+ */
+
+namespace FormGuard\WP\Admin;
+
+use FormGuard\WP\Keys;
+use FormGuard\WP\Messages;
+use FormGuard\WP\Options;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Settings screen.
+ */
+class SettingsPage {
+
+	const SLUG  = 'formguard';
+	const GROUP = 'formguard';
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+		add_action( 'admin_post_formguard_connect', array( __CLASS__, 'connect' ) );
+		add_action( 'admin_post_formguard_disconnect', array( __CLASS__, 'disconnect' ) );
+		add_action( 'admin_post_formguard_clear_hashes', array( __CLASS__, 'clear_hashes' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( FORMGUARD_FILE ), array( __CLASS__, 'action_links' ) );
+	}
+
+	/**
+	 * Menu entry.
+	 */
+	public static function menu() {
+		add_options_page( __( 'FormGuard', 'formguard' ), __( 'FormGuard', 'formguard' ), 'manage_options', self::SLUG, array( __CLASS__, 'render' ) );
+	}
+
+	/**
+	 * "Settings" link on the Plugins screen.
+	 *
+	 * @param array $links Links.
+	 * @return array
+	 */
+	public static function action_links( $links ) {
+		array_unshift( $links, '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Settings', 'formguard' ) . '</a>' );
+		return $links;
+	}
+
+	/**
+	 * Settings page URL.
+	 *
+	 * @param array $args Extra query args.
+	 * @return string
+	 */
+	public static function url( array $args = array() ) {
+		return add_query_arg( array_merge( array( 'page' => self::SLUG ), $args ), admin_url( 'options-general.php' ) );
+	}
+
+	/**
+	 * Register the setting.
+	 */
+	public static function register() {
+		register_setting(
+			self::GROUP,
+			Options::KEY,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( self::class, 'sanitize' ),
+				'default'           => Options::defaults(),
+			)
+		);
+	}
+
+	/**
+	 * Sanitize and react to an explicit mode choice (ends the monitor notice).
+	 *
+	 * @param mixed $input Input.
+	 * @return array
+	 */
+	public static function sanitize( $input ) {
+		$out = Options::sanitize( $input );
+		if ( 'auto' !== $out['mode'] ) {
+			delete_option( Options::NOTICE_PENDING );
+		}
+		return $out;
+	}
+
+	/**
+	 * Render the page (tabs: settings, log).
+	 */
+	public static function render() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch.
+		$tab = isset( $_GET['tab'] ) && 'log' === $_GET['tab'] ? 'log' : 'settings';
+		echo '<div class="wrap"><h1>' . esc_html__( 'FormGuard', 'formguard' ) . '</h1>';
+		echo '<nav class="nav-tab-wrapper">';
+		printf( '<a href="%s" class="nav-tab %s">%s</a>', esc_url( self::url() ), 'settings' === $tab ? 'nav-tab-active' : '', esc_html__( 'Settings', 'formguard' ) );
+		printf( '<a href="%s" class="nav-tab %s">%s</a>', esc_url( self::url( array( 'tab' => 'log' ) ) ), 'log' === $tab ? 'nav-tab-active' : '', esc_html__( 'Log', 'formguard' ) );
+		echo '</nav>';
+		self::flash();
+		if ( 'log' === $tab ) {
+			LogPage::render();
+		} else {
+			self::render_settings();
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * Show the result of an admin-post action.
+	 */
+	private static function flash() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only message code.
+		$code     = isset( $_GET['fg_msg'] ) ? sanitize_key( wp_unslash( $_GET['fg_msg'] ) ) : '';
+		$messages = array(
+			'connected'    => array( 'success', __( 'Connected. API checks are now active for this site.', 'formguard' ) ),
+			'disconnected' => array( 'success', __( 'Disconnected. FormGuard now runs local checks only and sends nothing to the API.', 'formguard' ) ),
+			'cleared'      => array( 'success', __( 'Allowed values cleared.', 'formguard' ) ),
+			'allowed'      => array( 'success', __( 'Added to the allow-list. This value will no longer be blocked.', 'formguard' ) ),
+			'error'        => array( 'error', get_transient( 'formguard_admin_error' ) ),
+		);
+		if ( isset( $messages[ $code ] ) && $messages[ $code ][1] ) {
+			printf( '<div class="notice notice-%1$s"><p>%2$s</p></div>', esc_attr( $messages[ $code ][0] ), esc_html( $messages[ $code ][1] ) );
+		}
+	}
+
+	/**
+	 * The settings form.
+	 */
+	private static function render_settings() {
+		$o    = Options::all();
+		$name = Options::KEY;
+		self::render_connection( $o );
+
+		echo '<form method="post" action="options.php">';
+		settings_fields( self::GROUP );
+
+		echo '<h2>' . esc_html__( 'Mode', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		echo '<tr><th scope="row">' . esc_html__( 'Blocking', 'formguard' ) . '</th><td><fieldset>';
+		$until = wp_date( get_option( 'date_format' ), Options::monitor_until() );
+		$modes = array(
+			/* translators: %s: date */
+			'auto'    => sprintf( __( 'Monitor until %s, then block (default)', 'formguard' ), $until ),
+			'monitor' => __( 'Monitor only: never block, log what would have been blocked', 'formguard' ),
+			'active'  => __( 'Active: show the visitor a message they can fix, and stop the submission until it is fixed', 'formguard' ),
+		);
+		foreach ( $modes as $value => $label ) {
+			printf( '<label><input type="radio" name="%1$s[mode]" value="%2$s" %3$s> %4$s</label><br>', esc_attr( $name ), esc_attr( $value ), checked( $o['mode'], $value, false ), esc_html( $label ) );
+		}
+		echo '<p class="description">' . esc_html(
+			sprintf(
+				/* translators: %s: monitor or active */
+				__( 'Right now FormGuard is: %s.', 'formguard' ),
+				'monitor' === Options::effective_mode() ? __( 'monitoring', 'formguard' ) : __( 'active', 'formguard' )
+			)
+		) . '</p></fieldset></td></tr>';
+
+		echo '<tr><th scope="row">' . esc_html__( 'If the API cannot be reached', 'formguard' ) . '</th><td><fieldset>';
+		printf( '<label><input type="radio" name="%1$s[fail_mode]" value="open" %2$s> %3$s</label><br>', esc_attr( $name ), checked( $o['fail_mode'], 'open', false ), esc_html__( 'Fail open: run the local checks only and accept (recommended)', 'formguard' ) );
+		printf( '<label><input type="radio" name="%1$s[fail_mode]" value="closed" %2$s> %3$s</label>', esc_attr( $name ), checked( $o['fail_mode'], 'closed', false ), esc_html__( 'Fail closed: ask the visitor to submit again until the field has been checked (only with a site key)', 'formguard' ) );
+		echo '</fieldset></td></tr></table>';
+
+		echo '<h2>' . esc_html__( 'Email', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		self::checkbox_row( 'block_disposable', __( 'Block disposable addresses', 'formguard' ), $o );
+		self::checkbox_row( 'block_typos', __( 'Block well-known provider typos (e.g. gmial.com) and suggest the fix', 'formguard' ), $o );
+		self::checkbox_row( 'block_role', __( 'Block role accounts (info@, sales@ …)', 'formguard' ), $o );
+		self::checkbox_row( 'block_free', __( 'Block free providers (require a work address)', 'formguard' ), $o );
+		self::checkbox_row( 'block_risky', __( 'Also block values the API rates "risky"', 'formguard' ), $o );
+		self::textarea_row( 'allow_domains', __( 'Always allow these domains', 'formguard' ), $o, __( 'One domain per line. Subdomains are included.', 'formguard' ) );
+		self::textarea_row( 'block_domains', __( 'Always block these domains', 'formguard' ), $o, __( 'One domain per line. Subdomains are included.', 'formguard' ) );
+		$count = count( Options::allow_hashes() );
+		echo '<tr><th scope="row">' . esc_html__( 'Allowed individual values', 'formguard' ) . '</th><td>';
+		/* translators: %d: number of values */
+		echo esc_html( sprintf( _n( '%d value allowed from the log.', '%d values allowed from the log.', $count, 'formguard' ), $count ) );
+		echo '</td></tr></table>';
+
+		echo '<h2>' . esc_html__( 'Phone', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		printf(
+			'<tr><th scope="row"><label for="fg-countries">%1$s</label></th><td><input type="text" id="fg-countries" class="regular-text" name="%2$s[allowed_countries]" value="%3$s" placeholder="NL, BE, DE"><p class="description">%4$s</p></td></tr>',
+			esc_html__( 'Allowed countries', 'formguard' ),
+			esc_attr( $name ),
+			esc_attr( $o['allowed_countries'] ),
+			esc_html__( 'Two-letter country codes, comma separated. Empty = all countries.', 'formguard' )
+		);
+		self::checkbox_row( 'block_voip', __( 'Block VoIP numbers (needs a site key: line type comes from the API)', 'formguard' ), $o );
+		echo '</table>';
+
+		echo '<h2>' . esc_html__( 'Names', 'formguard' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Name fields are checked in the browser and on this server, never by the API: names are not sent anywhere. On the server this covers the name fields of WPForms, Gravity Forms, Fluent Forms, Forminator, Ninja Forms, Formidable and the comment form. Names in scripts other than Latin are never judged too short or random.', 'formguard' ) . '</p>';
+		echo '<table class="form-table" role="presentation">';
+		self::checkbox_row( 'block_name_url', __( 'Block names that contain a link (e.g. "Cheap pills www.example.com")', 'formguard' ), $o );
+		self::checkbox_row( 'block_name_risky', __( 'Also block names that are a single letter, look like random typing, or contain a swear word (off: these are only logged)', 'formguard' ), $o );
+		echo '</table>';
+
+		echo '<h2>' . esc_html__( 'Forms', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		echo '<tr><th scope="row">' . esc_html__( 'Protect', 'formguard' ) . '</th><td><fieldset>';
+		foreach ( self::integration_labels() as $id => $info ) {
+			printf(
+				'<label><input type="checkbox" name="%1$s[integrations][%2$s]" value="1" %3$s> %4$s</label> <span class="description">%5$s</span><br>',
+				esc_attr( $name ),
+				esc_attr( $id ),
+				checked( ! empty( $o['integrations'][ $id ] ), true, false ),
+				esc_html( $info[0] ),
+				esc_html( $info[1] ? __( '(detected)', 'formguard' ) : __( '(not installed)', 'formguard' ) )
+			);
+		}
+		echo '<p class="description">' . esc_html__( 'Email, phone and URL fields are found by their field type; no per-form setup is needed.', 'formguard' ) . '</p></fieldset></td></tr>';
+		self::textarea_row( 'excluded_forms', __( 'Skip these forms', 'formguard' ), $o, __( 'One per line as integration:form-id, e.g. cf7:123, wpforms:45, gravityforms:2, fluentforms:3, forminator:12, ninjaforms:1, formidable:4, elementor:a1b2c3, comments:* .', 'formguard' ) );
+		self::checkbox_row( 'load_everywhere', __( 'Load the browser script on every page (only needed for forms rendered in unusual ways)', 'formguard' ), $o );
+		echo '</table>';
+
+		echo '<h2>' . esc_html__( 'Browser signals', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		self::checkbox_row( 'signals', __( 'Send basic browser signals with each API check', 'formguard' ), $o );
+		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'Only used when the site is connected to the API. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same.', 'formguard' ) . '</p></td></tr>';
+		echo '</table>';
+
+		echo '<h2>' . esc_html__( 'Log', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		printf(
+			'<tr><th scope="row"><label for="fg-retention">%1$s</label></th><td><input type="number" min="1" max="365" id="fg-retention" class="small-text" name="%2$s[retention_days]" value="%3$d"> %4$s</td></tr>',
+			esc_html__( 'Keep entries for', 'formguard' ),
+			esc_attr( $name ),
+			(int) $o['retention_days'],
+			esc_html__( 'days', 'formguard' )
+		);
+		self::checkbox_row( 'log_valid', __( 'Also log submissions that passed every check', 'formguard' ), $o );
+		echo '</table>';
+
+		echo '<h2>' . esc_html__( 'Messages shown to visitors', 'formguard' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Leave empty to use the default text (translated into the site language).', 'formguard' ) . '</p><table class="form-table" role="presentation">';
+		$defaults = Messages::defaults();
+		$custom   = Messages::custom();
+		foreach ( MessageLabels::key_labels() as $key => $label ) {
+			printf(
+				'<tr><th scope="row"><label for="fg-msg-%1$s">%2$s</label></th><td><input type="text" class="large-text" id="fg-msg-%1$s" name="%3$s[messages][%1$s]" value="%4$s" placeholder="%5$s"></td></tr>',
+				esc_attr( $key ),
+				esc_html( $label ),
+				esc_attr( $name ),
+				esc_attr( $custom[ $key ] ?? '' ),
+				esc_attr( $defaults[ $key ] ?? '' )
+			);
+		}
+		echo '</table>';
+		submit_button();
+		echo '</form>';
+
+		if ( $count ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			wp_nonce_field( 'formguard_clear_hashes' );
+			echo '<input type="hidden" name="action" value="formguard_clear_hashes">';
+			submit_button( __( 'Clear allowed individual values', 'formguard' ), 'secondary', 'submit', false );
+			echo '</form>';
+		}
+	}
+
+	/**
+	 * Connection box.
+	 *
+	 * @param array $o Settings.
+	 */
+	private static function render_connection( array $o ) {
+		echo '<h2>' . esc_html__( 'API checks', 'formguard' ) . '</h2>';
+		if ( '' !== $o['site_key'] ) {
+			echo '<p>' . esc_html__( 'Connected. Site key:', 'formguard' ) . ' <code>' . esc_html( $o['site_key'] ) . '</code></p>';
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			wp_nonce_field( 'formguard_disconnect' );
+			echo '<input type="hidden" name="action" value="formguard_disconnect">';
+			submit_button( __( 'Disconnect', 'formguard' ), 'secondary', 'submit', false );
+			echo '</form>';
+			return;
+		}
+		echo '<p>' . esc_html__( 'FormGuard is working now with local checks in the browser and on this server: email syntax, typos, disposable, role and free-mail lists, phone and URL format. Nothing is sent anywhere.', 'formguard' ) . '</p>';
+		echo '<p>' . esc_html__( 'Connect to the free FormGuard API to also check whether email domains can receive mail, whether phone numbers are valid for their country and their line type, and whether websites exist. No account, no payment.', 'formguard' ) . '</p>';
+		echo '<p><strong>' . esc_html__( 'What is sent when connected:', 'formguard' ) . '</strong> ';
+		echo esc_html(
+			sprintf(
+				/* translators: %s: this site's domain */
+				__( 'when you click Connect, this site\'s domain (%s). Afterwards, from your visitors\' browsers: the domain of the email address and a one-way hash of the address (never the address itself), phone numbers and web addresses typed into your forms, the visitor\'s IP address and, unless you turn them off below, basic browser signals. Message text, passwords and payment fields are never sent; names are checked on this site only.', 'formguard' ),
+				(string) wp_parse_url( home_url(), PHP_URL_HOST )
+			)
+		) . ' ';
+		printf(
+			'<a href="%1$s" target="_blank" rel="noopener">%2$s</a> · <a href="%3$s" target="_blank" rel="noopener">%4$s</a></p>',
+			esc_url( 'https://formguard.org/privacy' ),
+			esc_html__( 'Privacy policy', 'formguard' ),
+			esc_url( 'https://formguard.org/terms' ),
+			esc_html__( 'Terms', 'formguard' )
+		);
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'formguard_connect' );
+		echo '<input type="hidden" name="action" value="formguard_connect">';
+		submit_button( __( 'Connect (free)', 'formguard' ), 'primary', 'submit', false );
+		echo '</form>';
+	}
+
+	/**
+	 * Checkbox row.
+	 *
+	 * @param string $key   Setting.
+	 * @param string $label Label.
+	 * @param array  $o     Settings.
+	 */
+	private static function checkbox_row( $key, $label, array $o ) {
+		printf(
+			'<tr><th scope="row"></th><td><label><input type="checkbox" name="%1$s[%2$s]" value="1" %3$s> %4$s</label></td></tr>',
+			esc_attr( Options::KEY ),
+			esc_attr( $key ),
+			checked( ! empty( $o[ $key ] ), true, false ),
+			esc_html( $label )
+		);
+	}
+
+	/**
+	 * Textarea row.
+	 *
+	 * @param string $key   Setting.
+	 * @param string $label Label.
+	 * @param array  $o     Settings.
+	 * @param string $help  Help text.
+	 */
+	private static function textarea_row( $key, $label, array $o, $help ) {
+		printf(
+			'<tr><th scope="row"><label for="fg-%1$s">%2$s</label></th><td><textarea id="fg-%1$s" class="large-text code" rows="4" name="%3$s[%1$s]">%4$s</textarea><p class="description">%5$s</p></td></tr>',
+			esc_attr( $key ),
+			esc_html( $label ),
+			esc_attr( Options::KEY ),
+			esc_textarea( (string) $o[ $key ] ),
+			esc_html( $help )
+		);
+	}
+
+	/**
+	 * Integration labels and whether the form plugin is present.
+	 *
+	 * @return array id => array( label, detected )
+	 */
+	public static function integration_labels() {
+		return array(
+			'cf7'          => array( __( 'Contact Form 7', 'formguard' ), \FormGuard\WP\Integrations\ContactForm7::available() ),
+			'wpforms'      => array( __( 'WPForms', 'formguard' ), \FormGuard\WP\Integrations\WPForms::available() ),
+			'elementor'    => array( __( 'Elementor Pro forms', 'formguard' ), \FormGuard\WP\Integrations\Elementor::available() ),
+			'gravityforms' => array( __( 'Gravity Forms', 'formguard' ), \FormGuard\WP\Integrations\GravityForms::available() ),
+			'fluentforms'  => array( __( 'Fluent Forms', 'formguard' ), \FormGuard\WP\Integrations\FluentForms::available() ),
+			'forminator'   => array( __( 'Forminator', 'formguard' ), \FormGuard\WP\Integrations\Forminator::available() ),
+			'ninjaforms'   => array( __( 'Ninja Forms', 'formguard' ), \FormGuard\WP\Integrations\NinjaForms::available() ),
+			'formidable'   => array( __( 'Formidable Forms', 'formguard' ), \FormGuard\WP\Integrations\Formidable::available() ),
+			'woocommerce'  => array( __( 'WooCommerce checkout and registration', 'formguard' ), \FormGuard\WP\Integrations\WooCommerce::available() ),
+			'comments'     => array( __( 'WordPress comments', 'formguard' ), true ),
+			'registration' => array( __( 'WordPress registration', 'formguard' ), true ),
+		);
+	}
+
+	/**
+	 * Verify an admin-post request.
+	 *
+	 * @param string $action Nonce action.
+	 */
+	public static function guard( $action ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'formguard' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( $action );
+	}
+
+	/**
+	 * Redirect back with a message code.
+	 *
+	 * @param string $code Message code.
+	 * @param array  $args Extra args.
+	 */
+	public static function back( $code, array $args = array() ) {
+		wp_safe_redirect( self::url( array_merge( $args, array( 'fg_msg' => $code ) ) ) );
+		exit;
+	}
+
+	/**
+	 * Connect: the only place a site key is requested (explicit admin consent).
+	 */
+	public static function connect() {
+		self::guard( 'formguard_connect' );
+		$key = Keys::register_site();
+		if ( is_wp_error( $key ) ) {
+			set_transient( 'formguard_admin_error', $key->get_error_message(), 5 * MINUTE_IN_SECONDS );
+			self::back( 'error' );
+		}
+		Options::update( array( 'site_key' => $key ) );
+		delete_transient( Keys::REFRESH_LOCK );
+		Keys::fetch();
+		self::back( 'connected' );
+	}
+
+	/**
+	 * Disconnect: forget the site key and cached keys.
+	 */
+	public static function disconnect() {
+		self::guard( 'formguard_disconnect' );
+		Options::update( array( 'site_key' => '' ) );
+		delete_transient( Keys::TRANSIENT );
+		self::back( 'disconnected' );
+	}
+
+	/**
+	 * Clear allow-listed value hashes.
+	 */
+	public static function clear_hashes() {
+		self::guard( 'formguard_clear_hashes' );
+		delete_option( Options::ALLOW_HASHES );
+		self::back( 'cleared' );
+	}
+}

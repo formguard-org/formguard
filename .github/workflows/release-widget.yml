@@ -1,0 +1,54 @@
+# Publish the widget to npm as `formguard` when a tag widget-vX.Y.Z is pushed.
+# npm trusted publishing (OIDC): no long-lived npm token is stored anywhere. The owner adds this
+# repository + workflow file as a trusted publisher in the package's npm settings
+# (tools/release/README.md in the private repo, step "npm").
+#
+# Bootstrap: npm configures trusted publishers per existing package, so the very first publish
+# can use a short-lived granular token in the repository secret NPM_BOOTSTRAP_TOKEN. npm tries
+# OIDC first and falls back to that token. Delete the secret after the first release.
+name: Release widget (npm)
+
+on:
+  push:
+    tags: ['widget-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-widget
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # OIDC token for npm trusted publishing (and provenance)
+    defaults:
+      run:
+        working-directory: open/widget
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      - name: npm >= 11.5.1 (trusted publishing)
+        run: npm install -g npm@^11.5.1 && npm --version
+      - name: Tag matches package.json version
+        run: |
+          want="${GITHUB_REF_NAME#widget-v}"
+          have="$(node -p "require('./package.json').version")"
+          test "$want" = "$have" || { echo "::error::tag $GITHUB_REF_NAME but package.json has $have"; exit 1; }
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Build, tests, size gate
+        run: npm test
+      - name: Package contents
+        run: npm pack --dry-run
+      - name: Publish
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}

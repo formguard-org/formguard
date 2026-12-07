@@ -1,0 +1,59 @@
+# Publish the Python verifier to PyPI as `formguard-verify` when a tag verify-py-vX.Y.Z is pushed.
+# PyPI trusted publishing (OIDC): the owner registers a *pending publisher* on PyPI for project
+# formguard-verify, this repository, workflow release-verify-py.yml, environment pypi. No API
+# token exists anywhere. Build and publish are separate jobs so only the upload holds id-token.
+name: Release verifier (PyPI)
+
+on:
+  push:
+    tags: ['verify-py-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-verify-py
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: open/server-sdk/python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Tag matches pyproject version
+        run: |
+          want="${GITHUB_REF_NAME#verify-py-v}"
+          have="$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+          test "$want" = "$have" || { echo "::error::tag $GITHUB_REF_NAME but pyproject.toml has $have"; exit 1; }
+      - run: python scripts/sync_lists.py
+      - run: pip install -e '.[test]' build twine
+      - run: pytest -q
+      - run: python -m build
+      - name: Metadata check; the wheel must contain the lists
+        run: |
+          twine check --strict dist/*
+          python -m zipfile -l dist/*.whl | grep -q 'formguard_verify/lists/disposable_domains.txt'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: open/server-sdk/python/dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write # OIDC token for PyPI trusted publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

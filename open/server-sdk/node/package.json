@@ -1,0 +1,64 @@
+{
+  "name": "formguard-verify",
+  "version": "0.1.0",
+  "description": "FormGuard server-side verifier: offline verdict-token verification (Ed25519), email canonicalisation/hash and local field checks (protocol v1). Zero runtime dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "formguard-verify": "./dist/esm/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/",
+    "vectors": "node dist/esm/cli.js vectors",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "~5.6.0"
+  },
+  "homepage": "https://formguard.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/formguard-org/formguard.git",
+    "directory": "open/server-sdk/node"
+  },
+  "keywords": [
+    "formguard",
+    "form-validation",
+    "email-validation",
+    "disposable-email",
+    "ed25519",
+    "token-verification",
+    "express",
+    "nextjs"
+  ],
+  "bugs": {
+    "url": "https://github.com/formguard-org/formguard/issues"
+  }
+}

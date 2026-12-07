@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- wordpress.org banner source (marketing/submissions/wordpress-org.md "Banner brief").
+     Rendered by render-assets.cjs at 772x250 and 1544x500. The right side is the REAL
+     browser script (formguard.min.js from the plugin) checking a real input: the hint and
+     the suggestion button are produced by the widget, styled only through its CSS
+     variables (--fg-*) with the brand colours (marketing/brand.md §4). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FormGuard banner</title>
+<style>
+  @font-face { font-family: Inter; src: url("Inter.woff2") format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; }
+  body { font-family: Inter, system-ui, sans-serif; }
+  #banner { width: 772px; height: 250px; background: #F5F7F6; position: relative; overflow: hidden; display: flex; }
+  .left { width: 55%; box-sizing: border-box; padding: 0 0 0 44px; display: flex; flex-direction: column; justify-content: center; }
+  .lockup { display: flex; align-items: center; gap: 14px; }
+  .wordmark { font-weight: 700; font-size: 44px; letter-spacing: -0.01em; color: #14202E; line-height: 1; }
+  .tagline { margin-top: 18px; font-weight: 600; font-size: 28px; line-height: 1.2; color: #14202E; }
+  .right { width: 45%; box-sizing: border-box; padding: 0 44px 0 6px; display: flex; align-items: center; }
+  .card { width: 100%; background: #FFFFFF; border: 1px solid #C2CCC9; border-radius: 8px; padding: 18px 18px 16px; box-sizing: border-box; }
+  label { display: block; font-weight: 600; font-size: 16px; color: #14202E; margin-bottom: 6px; }
+  input { width: 100%; box-sizing: border-box; font: 400 17px Inter, system-ui, sans-serif; color: #14202E; padding: 9px 11px; border: 1px solid #7A8A86; border-radius: 6px; background: #fff; outline: none; }
+  /* The widget's own message element, themed through its documented variables. */
+  form { --fg-hint: #8A4B00; --fg-link: #8A4B00; --fg-font-size: 16px; --fg-gap: 10px; }
+  .fg-msg:not(:empty) { background: #FFF6E0; border-radius: 6px; padding: 7px 10px; }
+</style>
+<script>window.formguard = { siteKey: '', api: '', lang: 'en', signals: false, rules: { email: { blockTypo: false } } };</script>
+<script src="/wp-content/plugins/formguard/assets/js/formguard.min.js" defer></script>
+</head>
+<body>
+<div id="banner">
+  <div class="left">
+    <div class="lockup">
+      <svg width="54" height="36" viewBox="0 0 24 16" aria-hidden="true">
+        <rect x="1" y="1" width="22" height="14" rx="4" fill="none" stroke="#14202E" stroke-width="2"/>
+        <path d="M14.5 12.5 L17.5 15.5 L23 9.5" fill="none" stroke="#F5F7F6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14.5 12.5 L17.5 15.5 L23 9.5" fill="none" stroke="#0B6B57" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="wordmark">FormGuard</span>
+    </div>
+    <div class="tagline">Catch the typo,<br>keep the customer.</div>
+  </div>
+  <div class="right">
+    <form class="card" onsubmit="return false" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="off">
+    </form>
+  </div>
+</div>
+</body>
+</html>

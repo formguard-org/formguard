@@ -1,0 +1,180 @@
+# Tests for every package on each push and pull request.
+# Lives in open/.github/ in the private monorepo; tools/release/export-public.sh moves it to
+# .github/ at the root of the public repository, where GitHub runs it.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spec:
+    name: Spec, messages and lists
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Generated message files are up to date
+        run: node open/spec/gen_messages.mjs --check
+      - name: Lists are valid and the widget's generated copies are current
+        run: node open/lists/build.mjs --check
+      - name: Test vectors match the reference implementation
+        run: |
+          pip install idna
+          python open/spec/gen_vectors.py
+          git diff --exit-code -- open/spec/vectors.json
+
+  widget:
+    name: Widget (tests, e2e, size gate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: open/widget
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: open/widget/package-lock.json
+      - run: npm ci
+      - name: Chromium for the e2e test (playwright-core)
+        run: npx playwright-core install --with-deps chromium
+      - run: npm run typecheck
+      - name: Build, unit + e2e tests, bundle-size gate (test/size.test.ts)
+        run: npm test
+      - name: Bundle sizes
+        run: |
+          {
+            echo '### Widget bundle sizes'
+            echo '| file | raw | gzip |'
+            echo '|---|---:|---:|'
+            node -e 'const s=require("./dist/sizes.json");for(const[k,v]of Object.entries(s))console.log("| "+k+" | "+v.raw+" | "+v.gzip+" |")'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Package contents
+        run: npm pack --dry-run
+
+  node-sdk:
+    name: Node SDK (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22, 24]
+    defaults:
+      run:
+        working-directory: open/server-sdk/node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: open/server-sdk/node/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm pack --dry-run
+
+  python-sdk:
+    name: Python SDK (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.10', '3.11', '3.12', '3.13']
+    defaults:
+      run:
+        working-directory: open/server-sdk/python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python scripts/sync_lists.py
+      - run: pip install -e '.[test]'
+      - run: pytest -q
+      - name: Wheel and sdist build, metadata check
+        if: matrix.python == '3.12'
+        run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+
+  php-sdk:
+    name: PHP SDK (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
+    defaults:
+      run:
+        working-directory: open/server-sdk/php
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, sodium, json
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress
+      - run: composer test
+
+  wordpress:
+    name: WordPress plugin (unit tests + phpcs)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: open/wordpress
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, sodium, json
+          tools: composer:v2
+          coverage: none
+      - name: Build the widget so the plugin ships the real script
+        working-directory: open/widget
+        run: npm ci && npm run build
+      - name: Assemble the plugin (SDK, lists, script) and zip it
+        run: ./build.sh --zip
+      - run: composer install --no-interaction --no-progress
+      - name: Unit tests
+        run: composer test
+      - name: PHP_CodeSniffer (WordPress standard + PHP 7.4 compatibility)
+        run: composer lint
+
+  gtm-template:
+    name: GTM template (offline checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Sections, gallery rules, permissions, sandbox lint, ___TESTS___ scenarios
+        run: node open/gtm-template/tests/check.mjs
+      - name: metadata.yaml and LICENSE
+        run: |
+          python3 -c "import yaml; m=yaml.safe_load(open('open/gtm-template/metadata.yaml')); assert m['homepage'] and m['documentation'] and m['versions'], m"
+          head -3 open/gtm-template/LICENSE | grep -q 'Apache License'

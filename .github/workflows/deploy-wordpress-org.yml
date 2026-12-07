@@ -1,0 +1,95 @@
+# Deploy the WordPress plugin to the wordpress.org SVN repository when a tag wp-vX.Y.Z is pushed.
+#
+# DISABLED until the owner has (1) an approved plugin slug on wordpress.org, (2) added the
+# repository secrets WPORG_SVN_USERNAME and WPORG_SVN_PASSWORD (the SVN password from
+# https://profiles.wordpress.org/me/profile/edit/group/3/?screen=svn-password, not the account
+# password), and (3) set the repository variable WPORG_DEPLOY_ENABLED to "true".
+# Until then every run is skipped. workflow_dispatch with dry_run (default) builds and shows
+# the SVN changes without committing.
+name: Deploy plugin (wordpress.org SVN)
+
+on:
+  push:
+    tags: ['wp-v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Show the SVN changes only, do not commit'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-wordpress-org
+  cancel-in-progress: false
+
+env:
+  SLUG: formguard
+  SVN_URL: https://plugins.svn.wordpress.org/formguard
+
+jobs:
+  deploy:
+    if: vars.WPORG_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: wordpress-org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, sodium, json
+          tools: composer:v2
+          coverage: none
+      - name: Secrets present
+        env:
+          SVN_USERNAME: ${{ secrets.WPORG_SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+        run: |
+          test -n "$SVN_USERNAME" && test -n "$SVN_PASSWORD" || { echo "::error::WPORG_SVN_USERNAME / WPORG_SVN_PASSWORD not set"; exit 1; }
+      - name: Build the widget and assemble the plugin
+        run: |
+          (cd open/widget && npm ci && npm run build)
+          open/wordpress/build.sh
+      - name: Unit tests and phpcs
+        working-directory: open/wordpress
+        run: composer install --no-interaction --no-progress && composer test && composer lint
+      - name: Version checks (tag = plugin header = readme Stable tag)
+        id: version
+        run: |
+          header="$(sed -n 's/^ \* Version: *//p' open/wordpress/formguard/formguard.php | head -1)"
+          stable="$(sed -n 's/^Stable tag: *//p' open/wordpress/formguard/readme.txt | head -1)"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then want="${GITHUB_REF_NAME#wp-v}"; else want="$header"; fi
+          echo "tag=$want header=$header stable=$stable"
+          test "$want" = "$header" && test "$header" = "$stable" || { echo "::error::version mismatch"; exit 1; }
+          echo "version=$header" >> "$GITHUB_OUTPUT"
+      - name: Install Subversion
+        run: sudo apt-get update -q && sudo apt-get install -y -q subversion
+      - name: Sync trunk, tag and assets
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          svn checkout --depth immediates "$SVN_URL" svn
+          (cd svn && svn update --set-depth infinity trunk assets && svn update --set-depth immediates tags)
+          if [ -e "svn/tags/$VERSION" ]; then echo "::error::tags/$VERSION already exists on wordpress.org"; exit 1; fi
+          rsync -rc --delete --exclude='.gitignore' open/wordpress/formguard/ svn/trunk/
+          if [ -d open/wordpress/.wordpress-org ]; then rsync -rc --delete open/wordpress/.wordpress-org/ svn/assets/; fi
+          cd svn
+          svn add --force trunk assets > /dev/null
+          svn status | awk '/^!/ {print $2}' | xargs -r svn delete
+          svn copy trunk "tags/$VERSION"
+          svn status
+      - name: Commit to wordpress.org
+        if: github.event_name == 'push' || inputs.dry_run == false
+        working-directory: svn
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SVN_USERNAME: ${{ secrets.WPORG_SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+        run: |
+          svn commit -m "Release $VERSION" --non-interactive --no-auth-cache \
+            --username "$SVN_USERNAME" --password "$SVN_PASSWORD"
