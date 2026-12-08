@@ -5,10 +5,10 @@
  * request carries no visitor data.
  *
  * The keys are cached in a transient for 48 hours and refreshed in the background by
- * wp-cron (the daily event, and a one-off event when the cache is a day old or a token names
- * a key this site does not have yet). A form submission never waits on a key download while
- * a cached key set exists; only the very first download, before anything is cached, may
- * happen inline. Without keys a submission is accepted (fail open).
+ * wp-cron (the daily event, and a one-off event when the cache is empty, a day old, or a
+ * token names a key this site does not have yet). A form submission never waits on a key
+ * download: keys are only downloaded on the switch-on click and in the background. Without
+ * keys a submission is accepted (fail open).
  *
  * @package FormGuard
  */
@@ -40,9 +40,9 @@ class Keys {
 	const STALE_AFTER = DAY_IN_SECONDS;
 
 	/**
-	 * Current key set. Serves the cache; a stale cache, or $refresh (a token named an unknown
-	 * key), schedules a background refresh instead of downloading now. Only when nothing is
-	 * cached at all are the keys downloaded inline, at most once per 10 minutes.
+	 * Current key set. Serves the cache; an empty or stale cache, or $refresh (a token named an
+	 * unknown key), schedules a background refresh instead of downloading now: a form submission
+	 * never waits on the network.
 	 *
 	 * @param bool $refresh A token named a key that is not in the cache.
 	 * @return KeySet
@@ -58,12 +58,18 @@ class Keys {
 			}
 			return new KeySet( $cached['keys'] );
 		}
-		if ( get_transient( self::REFRESH_LOCK ) ) {
-			return new KeySet();
-		}
-		set_transient( self::REFRESH_LOCK, 1, 10 * MINUTE_IN_SECONDS );
-		$fresh = self::fetch();
-		return null === $fresh ? new KeySet() : $fresh;
+		self::schedule_refresh();
+		return new KeySet();
+	}
+
+	/**
+	 * When the cached keys were downloaded (unix time), 0 when nothing is cached.
+	 *
+	 * @return int
+	 */
+	public static function downloaded_at() {
+		$c = self::cached();
+		return $c ? (int) $c['at'] : 0;
 	}
 
 	/**
@@ -112,8 +118,8 @@ class Keys {
 	}
 
 	/**
-	 * Download keys.json and cache it for 48 h. Called on the switch-on click, by wp-cron,
-	 * and inline only when nothing is cached yet.
+	 * Download keys.json and cache it for 48 h. Called on the switch-on click and by wp-cron;
+	 * never while a form submission waits.
 	 *
 	 * @return KeySet|null null on failure (the cache is left as it was)
 	 */

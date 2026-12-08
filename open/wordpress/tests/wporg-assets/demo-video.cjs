@@ -1,4 +1,4 @@
-// 30-second demo video (product ask P-06), recorded with Playwright on the scratch WordPress:
+// 30-second demo video for the wordpress.org listing, recorded with Playwright on the scratch WordPress:
 // a visitor types john@gmial.com in a Contact Form 7 form, FormGuard suggests john@gmail.com,
 // one click fixes it, the form is sent; then the admin opens the FormGuard log.
 // Usage: BASE=http://127.0.0.1:PORT OUT=/dir NODE_PATH=open/widget/node_modules node demo-video.cjs

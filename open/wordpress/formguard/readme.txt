@@ -1,8 +1,8 @@
-=== FormGuard – Email, Phone & URL Field Validation ===
+=== FormGuard ===
 Contributors: formguard
 Tags: email validation, disposable email, phone validation, contact form 7, form validation
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.2.0
 License: GPLv2 or later
@@ -12,7 +12,9 @@ Catches mistyped and disposable emails, bad phone numbers and URLs in your forms
 
 == Description ==
 
-FormGuard checks the email, phone and URL fields of your forms through the free FormGuard API when the visitor leaves a field. When something is wrong, the visitor sees a short message under the field, in the form's own style, and can fix it right away: "Did you mean john@gmail.com?" When the form is submitted, your server verifies the API's signed result and shows any problem as the form plugin's own field error. A submission without that signed result (for example with JavaScript turned off) is accepted.
+FormGuard checks the email, phone and URL fields of your forms through the free FormGuard API when the visitor leaves a field. When something is wrong, the visitor sees a short message under the field, in the form's own style, and can fix it right away: "Did you mean john@gmail.com?" When the form is submitted, your server verifies the API's signed result and shows any problem as the form plugin's own field error. A submission without that signed result (for example with JavaScript turned off) is accepted, unless you switch on the optional strict setting.
+
+FormGuard is a quality aid for real visitors, not bot or spam protection: a script that posts to your form directly is not stopped by default. The optional strict setting refuses submissions that arrive without a valid FormGuard result, but even then FormGuard is not a bot blocker, because a script can ask the API just like a browser does.
 
 **Free for every site, including shops and businesses.** No trial, no credits, no paid tier needed to keep it working.
 
@@ -22,7 +24,7 @@ FormGuard checks the email, phone and URL fields of your forms through the free 
 
 **Email addresses never leave the visitor's browser.** The API receives only the email domain and a one-way hash of the address. Message text is never read or sent. Your server sends no visitor data to the API at all.
 
-**You see every decision, on your own site.** Each check that found something is logged in your WordPress database with the reason in plain language, also when the visitor's browser stopped the form before it was sent (the browser script reports that to your own site, never to the API; your server verifies the signed result before logging it). A false positive is fixed with one click ("Allow this address" or "Allow all of example.com"), and the allow-list applies in the browser as well as on your server. Full email addresses are not stored in the log.
+**You see every decision, on your own site.** Each check that found something is logged, and so is a submission that arrived with a broken, forged or mismatched FormGuard result (submissions without any result are counted on the settings screen, not logged one by one) in your WordPress database with the reason in plain language, also when the visitor's browser stopped the form before it was sent (the browser script reports that to your own site, never to the API; your server verifies the signed result before logging it). A false positive is fixed with one click ("Allow this address" or "Allow all of example.com"), and the allow-list applies in the browser as well as on your server. Full email addresses are not stored in the log.
 
 **Safe start.** For the first 7 days FormGuard only monitors: it logs what it would have blocked and lets everything through, so you can see it working before it acts.
 
@@ -30,7 +32,7 @@ FormGuard checks the email, phone and URL fields of your forms through the free 
 
 = What is checked =
 
-Every check is answered by the free FormGuard API; the plugin has no checks of its own. If the API cannot be reached, or a form arrives without the browser's signed result (for example with JavaScript turned off), it is accepted: nothing is shown and nothing is blocked.
+Every check is answered by the free FormGuard API; the plugin has no checks of its own. If the API cannot be reached, or a form arrives without the browser's signed result (for example with JavaScript turned off), it is accepted: nothing is shown and nothing is blocked. Only the optional strict setting (off by default) changes this: it refuses such submissions with a "please submit again" message. Its price is that visitors without JavaScript, pages cached before FormGuard was switched on, and every visitor during an API outage can then not send your forms.
 
 * Email: provider typos with a suggested fix (well-known misspellings, then closeness to common domains), disposable providers, malformed domains, whether the domain exists, whether it accepts mail (no mail server, or one that declares it takes no mail), parked domains, and free providers (blocked only if you accept business addresses only). The part before the @ is not inspected: it never leaves the browser.
 * Phone: valid for its country, allowed countries, line type (mobile, landline, VoIP, premium rate).
@@ -56,7 +58,7 @@ Your server enforces the API's result with the form plugin's own field error:
 * WordPress comments (author email and website)
 * WordPress registration
 
-Fields are found by their type, and for plain text fields by their name or label, so there is nothing to set up per form. A field that is not recognised can be mapped by CSS selector (Settings → FormGuard → "Field mapping (browser)"), and single forms can be skipped. Visitor messages come in English, Dutch, German, French, Spanish, Italian, Portuguese, Polish, Swedish, Danish, Norwegian, Finnish and Czech: automatically in the site language, else the visitor's browser language, or one language you choose.
+Fields are found by their type, and for plain text fields by their name or label, so there is nothing to set up per form. A field that is not recognised can be mapped by CSS selector (Settings → FormGuard → "Field mapping (browser)"), and single forms can be skipped. Visitor messages come in English, Dutch, German, French, Spanish, Italian, Portuguese, Polish, Swedish, Danish, Norwegian, Finnish and Czech: automatically in the site language, else the visitor's browser language, or one language you choose (then also for the errors your server shows).
 
 = Rules you control =
 
@@ -96,9 +98,11 @@ The browser script, including its language files, is part of this plugin and ser
 
 == Installation ==
 
-1. Install and activate FormGuard from Plugins → Add New.
+1. In your WordPress admin go to Plugins → Add New Plugin. Search for "FormGuard" and click Install Now, then Activate. If the search does not find it yet, download https://formguard.org/download/formguard.zip, click Upload Plugin on the same screen, choose the zip, then Install Now and Activate.
 2. The welcome screen lists what is sent to the FormGuard API. Click "Switch on free protection" (or "Not now"; the button is also on Settings → FormGuard). No account or key is needed.
 3. That is all: your supported forms are checked from now on, in monitor mode for the first 7 days. Optional: choose the mode and adjust the rules on Settings → FormGuard.
+
+FormGuard needs a site on a public domain name: the API refuses checks from localhost, an IP address or names such as .test and .local, and the settings screen warns you about it.
 
 == Frequently Asked Questions ==
 
@@ -112,7 +116,11 @@ FormGuard never drops a submission silently: the visitor is told what to fix. Ev
 
 = What happens if the FormGuard API is down? =
 
-Your forms keep working. Without an answer from the API nothing is shown and nothing is blocked, exactly as if FormGuard were not installed.
+Your forms keep working. Without an answer from the API nothing is shown and nothing is blocked, exactly as if FormGuard were not installed. (With the optional strict setting switched on, submissions are refused until the API answers again.)
+
+= Does it stop bots and spam? =
+
+No. FormGuard helps real visitors fix mistyped addresses and numbers; it does not judge whether a submission is spam. By default a submission without a valid FormGuard result is accepted, so a script that posts to your form directly gets through; such submissions are counted on Settings → FormGuard, and forged or broken results are logged. The optional strict setting refuses them, but a script can still ask the API like a browser, so use a spam plugin for spam.
 
 = I switched from monitor mode to active mode, but some pages do not stop anything in the browser yet. Why? =
 
@@ -124,7 +132,7 @@ No. Only the domain and a one-way hash are sent to the API, by the visitor's bro
 
 = Does it slow my site down? =
 
-The script is loaded only on pages that show a supported form. Your server sends no visitor data anywhere: the browser's signed result is verified locally. The public keys are downloaded once a day in the background; that request carries no visitor data, and a form submission does not wait for it.
+The script is loaded only on pages that show a supported form. Your server sends no visitor data anywhere: the browser's signed result is verified locally. The public keys are downloaded when you switch FormGuard on and then once a day in the background; that request carries no visitor data, and a form submission never waits for it.
 
 = How do I skip a form? =
 
@@ -153,6 +161,11 @@ Add `?formguard-debug` to the page address to see which fields FormGuard detects
 * Typo suggestions for every email domain, with a "use my address anyway" option; forwarding and privacy relay addresses are never treated as disposable.
 * Field recognition in 47 languages; quantity, age and postcode fields are no longer taken for phone numbers.
 * Messages stay readable in one-line newsletter forms and dark designs, keep their screen-reader link in Contact Form 7, and submits are also stopped on sites that delay scripts.
+* Optional strict setting, off by default: refuse submissions that arrive without a valid FormGuard result. By default such submissions are still accepted; broken, forged or mismatched results are now logged, and submissions without any result are counted on the settings screen.
+* The settings screen warns when the site is not on a public host name (localhost, an IP address, .test, .local), where the API checks nothing, says when it cannot download the verification keys instead of "Switched on", and shows when the keys were downloaded and when a result was last verified.
+* A form submission never waits on the key download.
+* "Messages shown in" now also sets the language of the errors your server shows.
+* The business-email message can be edited on the settings screen; passing free-provider addresses are no longer logged.
 * After updating: if your pages are cached by a page cache (a caching plugin, your host's cache or a CDN), purge it. Cached pages keep the old inline settings until the cache is purged.
 
 = 0.1.0 =

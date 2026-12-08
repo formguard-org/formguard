@@ -33,7 +33,7 @@ describe('bundle size', () => {
     const labels = readFileSync(new URL('../dist/formguard.labels.min.js', import.meta.url), 'utf8');
     expect(labels).toMatch(/\\u7535\\u8bdd/i); // 电话 (Chinese: telephone), escaped
     expect(core).not.toMatch(/\\u7535\\u8bdd/i);
-    // the label table's CC BY-SA 4.0 attribution (Wiktionary) travels with it, IIFE and ESM (review M4)
+    // the label table's CC BY-SA 4.0 attribution (Wiktionary) travels with it, IIFE and ESM
     expect(labels).toContain('CC BY-SA 4.0');
     expect(labels).toContain('wiktionary.org');
     const esm = readdirSync(new URL('../dist/esm/chunks/', import.meta.url)).find((f) => f.startsWith('labels-'));

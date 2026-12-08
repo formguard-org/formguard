@@ -12,7 +12,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
  */
 function formguard_uninstall_site() {
 	global $wpdb;
-	foreach ( array( 'formguard_settings', 'formguard_allow_hashes', 'formguard_activated_at', 'formguard_monitor_notice', 'formguard_active_notice', 'formguard_enabled', 'formguard_connected_at', 'formguard_welcome_redirect', 'formguard_connect_snooze', 'formguard_db_version', 'formguard_allow_clicks', 'formguard_rate', 'formguard_seen', 'formguard_log_inserts' ) as $option ) {
+	foreach ( array( 'formguard_settings', 'formguard_allow_hashes', 'formguard_activated_at', 'formguard_monitor_notice', 'formguard_active_notice', 'formguard_enabled', 'formguard_connected_at', 'formguard_welcome_redirect', 'formguard_connect_snooze', 'formguard_db_version', 'formguard_allow_clicks', 'formguard_rate', 'formguard_seen', 'formguard_log_inserts', 'formguard_last_verified', 'formguard_unchecked' ) as $option ) {
 		delete_option( $option );
 	}
 	foreach ( array( 'formguard_keys', 'formguard_keys_lock', 'formguard_admin_error' ) as $transient ) {

@@ -114,7 +114,7 @@ class Frontend {
 		}
 		$countries = Options::allowed_countries();
 		if ( $countries ) {
-			// The list only (review H1): never a defaultCountry, which would lock every number
+			// The list only: never a defaultCountry, which would lock every number
 			// to the first country. The API tries each allowed country; the server enforces the
 			// list too, from the token's phone country `c` (Engine::site_rules()).
 			$rules['phone']['allowedCountries'] = $countries;

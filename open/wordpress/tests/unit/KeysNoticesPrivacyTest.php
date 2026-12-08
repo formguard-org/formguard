@@ -1,6 +1,6 @@
 <?php
 // phpcs:ignoreFile
-// Trust review #1: background key refresh (a submission never waits on a key download once
+// Background key refresh (a submission never waits on a key download once
 // keys are cached), switch-on flash text, the one "now active" notice, chunkBase, the
 // privacy text and lookups by every identifier the log stores, and multisite uninstall.
 
@@ -17,7 +17,7 @@ use FormGuard\WP\Log;
 use FormGuard\WP\Options;
 use FormGuard\WP\Privacy;
 
-final class TrustReviewTest extends TestCase {
+final class KeysNoticesPrivacyTest extends TestCase {
 
 	const KEYS_URL = 'https://api.formguard.org/v1/keys.json';
 
@@ -44,8 +44,12 @@ final class TrustReviewTest extends TestCase {
 
 	// ---------------------------------------------------------------- D14 keys
 
-	public function testFirstFetchIsInlineAndCachedFor48Hours() {
+	public function testFirstFetchIsInTheBackgroundAndCachedFor48Hours() {
 		$this->serveKeys();
+		$this->assertTrue( Keys::keyset()->isEmpty(), 'never downloaded while a submission waits' );
+		$this->assertNotFalse( wp_next_scheduled( Keys::REFRESH_HOOK ) );
+		$this->assertArrayNotHasKey( Keys::TRANSIENT, \WPStub::$transients );
+		Keys::refresh();
 		$this->assertSame( self::$public, Keys::keyset()->get( 'k1' ) );
 		$c = \WPStub::$transients[ Keys::TRANSIENT ];
 		$this->assertEqualsWithDelta( time(), $c['at'], 5 );
@@ -151,7 +155,7 @@ final class TrustReviewTest extends TestCase {
 		$this->assertArrayNotHasKey( 'block_gibberish', $out );
 		$labels = \FormGuard\WP\Admin\MessageLabels::key_labels();
 		$this->assertArrayNotHasKey( 'email_role', $labels );
-		$this->assertArrayNotHasKey( 'email_free', $labels );
+		$this->assertArrayHasKey( 'email_free', $labels, 'shown with the business-email setting' );
 		$this->assertArrayHasKey( 'email_gibberish', $labels, 'the typo-without-suggestion message stays editable' );
 	}
 

@@ -48,7 +48,7 @@ rmSync(dist, { recursive: true, force: true });
 
 // IIFE core + chunks (one file each, no splitting).
 await build({ ...common, entryPoints: [join(root, 'src/iife.ts')], format: 'iife', outfile: join(dist, 'formguard.min.js'), banner: { js: banner }, plugins: [loaderPlugin('loader-iife.ts')] });
-// The label chunk's banner also names its data licence (review M4).
+// The label chunk's banner also names its data licence (CC BY-SA 4.0 requires the attribution).
 const labelsBanner = `/*! FormGuard ${pkg.version} | MIT; label table CC BY-SA 4.0, words from en.wiktionary.org | https://formguard.org */`;
 for (const name of ['debug', 'hints', 'labels', 'sha256', 'site']) {
   await build({ ...common, entryPoints: [join(root, `src/lazy/${name}.entry.ts`)], format: 'iife', outfile: join(dist, `formguard.${name}.min.js`), banner: { js: name === 'labels' ? labelsBanner : banner } });

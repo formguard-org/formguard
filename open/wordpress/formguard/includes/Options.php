@@ -23,6 +23,8 @@ class Options {
 	const CONNECTED_AT   = 'formguard_connected_at';
 	const WELCOME        = 'formguard_welcome_redirect';
 	const CONNECT_SNOOZE = 'formguard_connect_snooze';
+	const LAST_VERIFIED  = 'formguard_last_verified';
+	const UNCHECKED      = 'formguard_unchecked';
 	const MONITOR_DAYS   = 7;
 	const DEFAULT_API    = 'https://api.formguard.org';
 
@@ -57,8 +59,8 @@ class Options {
 
 	/**
 	 * Phone regions the API knows (ISO 3166-1 alpha-2 codes of libphonenumber 9.0.45's
-	 * SUPPORTED_REGIONS, the API's region.REGIONS): the allowed-countries list keeps only these
-	 * (review M1). `UK` is read as `GB`.
+	 * SUPPORTED_REGIONS, the API's region.REGIONS): the allowed-countries list keeps only these.
+	 * `UK` is read as `GB`.
 	 *
 	 * @var string
 	 */
@@ -119,7 +121,7 @@ class Options {
 			'mode'              => 'auto', // auto = monitor for MONITOR_DAYS after activation, then active.
 			'signals'           => 1,
 			'allowed_countries' => '',
-			// Optional email settings (off by default; owner decision 2026-12-08). New names: the
+			// Optional email settings (off by default). New names: the
 			// v1 block_free / block_disposable (self::OBSOLETE) are dropped, never reinterpreted.
 			'business_email'    => 0, // only business addresses: a free provider (gmail.com) blocks.
 			'accept_disposable' => 0, // accept disposable (temporary inbox) addresses.
@@ -127,6 +129,9 @@ class Options {
 			'load_everywhere'   => 0,
 			'retention_days'    => 30,
 			'log_valid'         => 0,
+			// Optional, off by default: refuse a submission whose protected fields carry no valid
+			// FormGuard result (no token, a forged or broken one, or one for another value).
+			'strict'            => 0,
 			'messages'          => array_fill_keys( self::MESSAGE_KEYS, '' ),
 			'excluded_forms'    => '',
 			'allow_domains'     => '', // Only lets submissions through; there is no block-list.
@@ -223,6 +228,47 @@ class Options {
 		 * @param string $host Domain.
 		 */
 		return (string) apply_filters( 'formguard_site_domain', $host );
+	}
+
+	/**
+	 * Site-domain suffixes that are never a public site (spec §4.1): the API refuses checks
+	 * from such pages (403 origin_not_allowed), so nothing on them is ever checked.
+	 *
+	 * @var string[]
+	 */
+	const NON_PUBLIC_SUFFIXES = array( 'localhost', 'local', 'internal', 'lan', 'home.arpa', 'localdomain', 'test', 'example', 'invalid', 'onion', 'arpa' );
+
+	/**
+	 * Is a site domain public (spec §4.1)? Not public: an IP address, a single label
+	 * (localhost, intranet), or a name that is or ends in one of NON_PUBLIC_SUFFIXES.
+	 *
+	 * @param string|null $domain Site domain (default: this site's).
+	 * @return bool
+	 */
+	public static function site_is_public( $domain = null ) {
+		$d = strtolower( trim( null === $domain ? self::site_domain() : (string) $domain, " \t\n\r\0\x0B." ) );
+		$d = trim( $d, '[]' );
+		if ( '' === $d || false !== filter_var( $d, FILTER_VALIDATE_IP ) || false === strpos( $d, '.' ) ) {
+			return false;
+		}
+		foreach ( self::NON_PUBLIC_SUFFIXES as $suffix ) {
+			if ( $d === $suffix || substr( $d, -strlen( $suffix ) - 1 ) === '.' . $suffix ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Remember when this site last verified a valid FormGuard token (status line on the
+	 * settings screen). Written at most every 5 minutes.
+	 *
+	 * @param int $now Unix time.
+	 */
+	public static function note_verified( $now ) {
+		if ( (int) get_option( self::LAST_VERIFIED, 0 ) < $now - 5 * MINUTE_IN_SECONDS ) {
+			update_option( self::LAST_VERIFIED, (int) $now, false );
+		}
 	}
 
 	/**
@@ -385,7 +431,7 @@ class Options {
 
 	/**
 	 * Allowed phone countries as ISO alpha-2 codes, in the admin's order (it breaks ties when
-	 * the API tries them; the list never makes its first entry a default: review H1). Read
+	 * the API tries them; the list never makes its first entry a default). Read
 	 * through country_codes(), so a value stored by an earlier version is normalised too.
 	 * Empty: no restriction.
 	 *
@@ -396,7 +442,7 @@ class Options {
 	}
 
 	/**
-	 * Normalise a typed country list (review M1): ISO 3166-1 alpha-2 codes only, case-insensitive,
+	 * Normalise a typed country list: ISO 3166-1 alpha-2 codes only, case-insensitive,
 	 * `UK` read as `GB`; alpha-3 codes, names and unknown codes are dropped, duplicates too. The
 	 * same rule as the API (region.allowed_regions) and the browser script (config.ts codes()).
 	 *
@@ -523,7 +569,7 @@ class Options {
 
 		$out['mode'] = in_array( $in['mode'] ?? '', array( 'auto', 'monitor', 'active' ), true ) ? $in['mode'] : $old['mode'];
 
-		foreach ( array_merge( array_keys( self::RULES ), array( 'signals', 'load_everywhere', 'log_valid', 'business_email', 'accept_disposable' ) ) as $flag ) {
+		foreach ( array_merge( array_keys( self::RULES ), array( 'signals', 'load_everywhere', 'log_valid', 'business_email', 'accept_disposable', 'strict' ) ) as $flag ) {
 			$out[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
 		}
 

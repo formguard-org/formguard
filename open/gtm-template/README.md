@@ -12,23 +12,14 @@ in one click.
   https://formguard.org/docs/google-tag-manager/
 - What data is processed: https://formguard.org/data
 
-> **Status:** not yet in the Community Template Gallery. Until it is, import `template.tpl` by
-> hand (below); it works the same.
-
 ## Install
 
-From the gallery (once listed):
-
-1. In Google Tag Manager open your container → **Templates** → **Tag Templates** →
-   **Search Gallery**, search for **FormGuard** and click **Add to workspace**.
+1. Download `template.tpl` from this repository. In Google Tag Manager open your container →
+   **Templates** → **Tag Templates** → **New** → ⋮ menu → **Import**, pick the file, **Save**.
 2. **Tags** → **New** → **Tag Configuration** → **FormGuard – form field checks**.
 3. Nothing has to be filled in: the defaults work. Change the settings below if you want.
 4. **Triggering**: *All Pages*, or only the pages that have forms.
 5. **Save**, check it in **Preview**, then **Submit** to publish the container.
-
-By hand (before the gallery listing): download `template.tpl` from this repository, then
-**Templates** → **Tag Templates** → **New** → ⋮ menu → **Import**, pick the file, **Save**, and
-continue with step 2.
 
 ## Settings
 
@@ -39,7 +30,7 @@ continue with step 2.
 | Send browser signals | on | Time zone, screen size and language hints; no cookies, no canvas/audio fingerprinting |
 | Field mapping | empty (automatic detection) | Rows of *CSS selector* + *type* (Email, Phone, URL, Off), e.g. `input[name=e]` → Email, `.no-check` → Off. Overrides automatic detection for the matching fields |
 | Forms | empty (all forms with checkable fields) | Rows of *CSS selector* + *On/Off*, e.g. `#login` → Off to skip a form |
-| Block suspected email typos | on | A provider typo such as `gmial.com` blocks until the visitor accepts the suggestion or edits the address. Off: the suggestion is shown as a hint |
+| Block suspected email typos | on | A typo such as `gmial.com` or `yourcompany.con` blocks until the visitor accepts the suggestion, edits the address or chooses "Use my address anyway". Off: the suggestion is shown as a hint |
 | Block parked email domains | off | |
 | Allowed phone countries | all | Two-letter codes, e.g. `US, CA`. Sent to the API with the number, so a server that verifies the token sees `country_not_allowed` |
 | Block premium-rate numbers | on | |

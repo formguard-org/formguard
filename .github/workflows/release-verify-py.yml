@@ -1,5 +1,5 @@
 # Publish the Python verifier to PyPI as `formguard-verify` when a tag verify-py-vX.Y.Z is pushed.
-# PyPI trusted publishing (OIDC): the owner registers a *pending publisher* on PyPI for project
+# PyPI trusted publishing (OIDC): a maintainer registers a *pending publisher* on PyPI for project
 # formguard-verify, this repository, workflow release-verify-py.yml, environment pypi. No API
 # token exists anywhere. Build and publish are separate jobs so only the upload holds id-token.
 name: Release verifier (PyPI)

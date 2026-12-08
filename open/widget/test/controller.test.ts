@@ -549,7 +549,7 @@ describe('blocking and messages', () => {
     expect(await submit(form, 300)).toBe(false);
     fg.destroy();
 
-    // The call fails: unknown, fail open in the browser (no message, no block; review M2).
+    // The call fails: unknown, fail open in the browser (no message, no block).
     failAllow = true;
     allowed = true;
     form = setup();
@@ -560,7 +560,7 @@ describe('blocking and messages', () => {
     expect(asks).toHaveLength(3);
   });
 
-  it('allow.url without a clear answer (429, 401, bad body, timeout) never blocks and is asked again next time (M2)', async () => {
+  it('allow.url without a clear answer (429, 401, bad body, timeout) never blocks and is asked again next time', async () => {
     const asks: string[] = [];
     let reply: () => Promise<Response> = async () => new Response(null, { status: 429 });
     const api = answer('invalid', ['no_mx']);
@@ -792,7 +792,7 @@ describe('v2: keyless, fields outside a form, debug view', () => {
   });
 });
 
-describe('review 3: free text not sent (M4), API limits kept per field (L4)', () => {
+describe('free text not sent, API limits kept per field', () => {
   it('a field typed only by its label/name sends its value only when shaped like the type', async () => {
     mockFetch(okResponder);
     const form = setup(`
@@ -820,7 +820,7 @@ describe('review 3: free text not sent (M4), API limits kept per field (L4)', ()
     expect(last.find((f) => f.name === 'field_2')?.value).toBe('studio.example');
   });
 
-  it('type=tel skips only the quantity / age shape; junk in a real phone field is sent (review M3)', async () => {
+  it('type=tel skips only the quantity / age shape; junk in a real phone field is sent', async () => {
     mockFetch(okResponder);
     const form = setup('<input type="tel" name="extra" id="t2">');
     fg = init({ api: 'https://api.test', timeout: 300 });
@@ -838,7 +838,7 @@ describe('review 3: free text not sent (M4), API limits kept per field (L4)', ()
     }
   });
 
-  it('a blocked field hidden since no longer holds the submit (review L5)', async () => {
+  it('a blocked field hidden since no longer holds the submit', async () => {
     mockFetch(answer('invalid', ['syntax']));
     const form = setup();
     fg = init({ api: 'https://api.test', timeout: 500, lang: 'en' });
@@ -893,7 +893,7 @@ describe('review 3: free text not sent (M4), API limits kept per field (L4)', ()
     document.head.innerHTML = '';
   });
 
-  it('privacy (review M1): a country field holding an address or free text is never sent; the version says hints are sent', async () => {
+  it('privacy: a country field holding an address or free text is never sent; the version says hints are sent', async () => {
     mockFetch(okResponder);
     const form = setup('<input autocomplete="country" id="cac" value="jan.jansen@example.com"><input name="country" id="cfree" value="Jan Jansen woont hier">');
     (document.getElementById('tel') as HTMLElement).removeAttribute('data-formguard-country');
@@ -1015,7 +1015,7 @@ describe('0.3.0: use my address anyway, site settings, stale-empty hold', () => 
     expect(await submit(form, 200)).toBe(true);
   });
 
-  it('country_code: the phone goes with the allowed list only, never an explicit country (review H1)', async () => {
+  it('country_code: the phone goes with the allowed list only, never an explicit country', async () => {
     mockFetch(okResponder);
     const form = setup();
     (document.getElementById('tel') as HTMLElement).removeAttribute('data-formguard-country');
@@ -1048,5 +1048,51 @@ describe('0.3.0: use my address anyway, site settings, stale-empty hold', () => 
     (document.getElementById('email') as HTMLInputElement).value = ''; // no event, as some form plugins do
     expect(await submit(form, 200)).toBe(false);
     expect(form.querySelector('.fg-msg')?.textContent).toBeTruthy();
+  });
+});
+
+describe('keyboard focus on the suggestion button, refused origin in the debug view', () => {
+  it('tabbing from a field to its "Did you mean" button keeps focus on the button; no second API call', async () => {
+    mockFetch(answer('risky', ['typo_suspected'], 'outlook.com'));
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 500 });
+    set('email', 'jane@outlok.com');
+    await fg.check(form);
+    await settle(400);
+    const n = calls.length;
+    const btn = form.querySelector('.fg-msg button') as HTMLButtonElement;
+    expect(btn.textContent).toBe('jane@outlook.com');
+    // Tab: the field loses focus (focusout) and the button gets it.
+    const email = document.getElementById('email') as HTMLInputElement;
+    email.focus();
+    btn.focus();
+    email.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: btn }));
+    await settle(400);
+    expect(btn.isConnected).toBe(true);
+    expect(form.querySelector('.fg-msg button')).toBe(btn);
+    expect(document.activeElement).toBe(btn);
+    expect(calls.length).toBe(n);
+    // A changed message still replaces the old one.
+    set('email', 'john@outlok.com');
+    await fg.check(form);
+    await settle();
+    expect((form.querySelector('.fg-msg button') as HTMLButtonElement).textContent).toBe('john@outlook.com');
+    expect(btn.isConnected).toBe(false);
+  });
+
+  it('debug view: a refused origin (403 origin_not_allowed) is shown; visitors see nothing', async () => {
+    mockFetch(async () => new Response(JSON.stringify({ error: 'origin_not_allowed' }), { status: 403 }));
+    document.body.innerHTML = `<form id="f"><input type="email" name="e" id="e"><button type="submit">Go</button></form>`;
+    const form = document.getElementById('f') as HTMLFormElement;
+    fg = init({ api: 'https://api.test', timeout: 500, debug: true });
+    await vi.waitFor(() => expect(document.getElementById('formguard-debug')).not.toBe(null), { timeout: 2000 });
+    set('e', 'x@mailinator.com');
+    await fg.check(form);
+    await settle(100);
+    const text = document.getElementById('formguard-debug')!.textContent || '';
+    expect(text).toContain('403 origin_not_allowed');
+    expect(text).toContain('public host name');
+    expect(form.querySelector('.fg-msg')?.textContent || '').toBe('');
+    expect(await submit(form)).toBe(true);
   });
 });

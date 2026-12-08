@@ -61,7 +61,7 @@ describe('blocking table (spec §5)', () => {
     expect(verdict('email', 'risky', ['free_provider'], { rules: { blockRisky: true } }).blocking).toBe(false);
   });
 
-  it('optional site rules (owner decision 2026-12-08): business addresses only, accept disposable', () => {
+  it('optional site rules: business addresses only, accept disposable', () => {
     // defaults: disposable blocks, a free provider does not
     expect(verdict('email', 'invalid', ['disposable']).blocking).toBe(true);
     expect(verdict('email', 'valid', ['free_provider']).blocking).toBe(false);
@@ -120,7 +120,7 @@ describe('simple settings: script URL query and data- attributes', () => {
   it('country_code, business_email, disposable_email from the script URL', () => {
     const r = mergeConfig(configFromUrl('https://formguard.org/v1/formguard.min.js?country_code=nl,BE&business_email=1&disposable_email=1')).rules;
     expect(r.phone.allowedCountries).toEqual(['NL', 'BE']);
-    // review H1: the list never locks to its first entry (no default country)
+    // the list never locks to its first entry (no default country)
     expect(r.phone.defaultCountry).toBe('');
     expect(r.email.blockFree).toBe(true);
     expect(r.email.blockDisposable).toBe(false);
@@ -146,7 +146,7 @@ describe('simple settings: script URL query and data- attributes', () => {
     expect(r.email.blockFree).toBe(false);
     expect(r.phone).toMatchObject({ allowedCountries: ['BE'], defaultCountry: '' });
   });
-  it('codes are normalised: ISO2 only, UK -> GB, unknown codes and groupings dropped (review M1)', () => {
+  it('codes are normalised: ISO2 only, UK -> GB, unknown codes and groupings dropped', () => {
     expect(codes('nl, uk;GB  be,NLD,Belgium,XX,EU,UN,ZZ,QO,XK,1')).toEqual(['NL', 'GB', 'BE', 'XK']);
     expect(codes(['de', ' at ', 'uk', 7, null])).toEqual(['DE', 'AT', 'GB']);
     const r = mergeConfig({ rules: { phone: { allowedCountries: ['uk', 'xx'], defaultCountry: 'uk' } } }).rules.phone;
@@ -154,7 +154,7 @@ describe('simple settings: script URL query and data- attributes', () => {
     // nothing valid left: no restriction
     expect(mergeConfig({ rules: { phone: { allowedCountries: ['XX', 'EU'] } } }).rules.phone.allowedCountries).toEqual([]);
   });
-  it('a country_code that parses to nothing does not override other config (review L6)', () => {
+  it('a country_code that parses to nothing does not override other config', () => {
     const js = { rules: { phone: { allowedCountries: ['FR'] } } };
     for (const q of ['country_code=', 'country_code=xx', 'country_code=NLD,Belgium', 'country_code=0']) {
       expect(mergeConfig(js, configFromUrl('x.js?' + q)).rules.phone.allowedCountries, q).toEqual(['FR']);

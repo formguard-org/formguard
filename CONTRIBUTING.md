@@ -32,16 +32,21 @@ Thank you for helping. Bug reports, list corrections, translations and pull requ
 
 | Package | Commands |
 |---|---|
-| `open/widget` | `npm ci && npm test` (build, unit tests, size gate; the e2e test needs a Chromium for playwright-core) |
+| `open/widget` | `npm ci && npx playwright-core install chromium && npm test` (build, unit tests, size gate, e2e test; playwright-core brings no browser of its own, so the second command fetches Chromium once) |
 | `open/server-sdk/node` | `npm ci && npm test` |
 | `open/server-sdk/python` | `pip install -e '.[test]' && pytest` |
 | `open/server-sdk/php` | `composer install && composer test` |
-| `open/wordpress` | `./build.sh && composer install && composer test && composer lint` |
-| `open/spec` | `node gen_messages.mjs --check`; `python gen_vectors.py` (no diff); `python ../server-sdk/testdata/gen_v2.py --check` |
+| `open/wordpress` | **Build the widget first** (`cd ../widget && npm ci && npm run build`): the plugin ships `open/widget/dist/formguard*.min.js`, and without it the build has only a placeholder script. Then `./build.sh && composer install && composer test && composer lint`; `./build.sh --zip` makes `dist/formguard-<version>.zip` |
+| `open/spec` | `pip install idna cryptography` (the reference implementation's only dependencies), then `node gen_messages.mjs --check`; `python gen_vectors.py` (no diff in `vectors.json`); `python ../server-sdk/testdata/gen_v2.py --check` |
 | `open/lists` | `node build.mjs` |
 | `open/gtm-template` | `node tests/check.mjs` |
 
-CI runs all of these on every push and pull request.
+CI runs all of these on every push and pull request (`.github/workflows/ci.yml`).
+
+The PHP verifier is also published as the single-package repository
+[formguard-org/server-sdk-php](https://github.com/formguard-org/server-sdk-php) (for Composer) and
+the tag template as [formguard-org/gtm-template](https://github.com/formguard-org/gtm-template)
+(for the Tag Manager gallery). Both are generated from this repository: send pull requests here.
 
 ## Pull requests
 

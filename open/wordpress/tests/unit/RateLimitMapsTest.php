@@ -1,7 +1,7 @@
 <?php
 // phpcs:ignoreFile
-// Review 4: R4 rate-limit maps per route + shared overflow (an IPv6 /56 must not refuse every
-// visitor), R5 site-wide report cap + object-cache re-initialisation, R6 log cap by counter.
+// Rate-limit maps per route + shared overflow (an IPv6 /56 must not refuse every visitor),
+// the site-wide report cap + object-cache re-initialisation, and the log cap by counter.
 
 namespace FormGuard\WP\Tests;
 
@@ -11,7 +11,7 @@ use FormGuard\WP\Log;
 use FormGuard\WP\RateLimit;
 use FormGuard\WP\Report;
 
-final class Review4Test extends TestCase {
+final class RateLimitMapsTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();

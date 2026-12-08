@@ -124,7 +124,7 @@ class Welcome {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
 		wp_nonce_field( 'formguard_connect' );
 		echo '<input type="hidden" name="action" value="formguard_connect">';
-		submit_button( __( 'Switch on free protection', 'formguard' ), 'primary', 'submit', false );
+		submit_button( __( 'Switch on free protection', 'formguard' ), 'primary', 'formguard-switch-on', false );
 		echo '</form>';
 	}
 }

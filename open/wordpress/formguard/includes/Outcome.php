@@ -18,6 +18,8 @@ class Outcome {
 	const BLOCKED     = 'blocked';
 	const WOULD_BLOCK = 'would_block';
 	const ALLOWED     = 'allowed';
+	/** Accepted, but the submitted FormGuard token was broken, forged, expired or for another value. */
+	const INVALID_TOKEN = 'invalid_token';
 
 	/**
 	 * The field.
@@ -41,7 +43,8 @@ class Outcome {
 	public $status = 'valid';
 
 	/**
-	 * Where the verdict came from: api|local.
+	 * Where the verdict came from: api (a verified token), token (an unusable token), none (no
+	 * token), local.
 	 *
 	 * @var string
 	 */

@@ -33,10 +33,11 @@ class LogPage {
 	 */
 	private static function action_labels() {
 		return array(
-			'blocked'     => __( 'Blocked (visitor asked to fix)', 'formguard' ),
-			'would_block' => __( 'Would block (monitor mode)', 'formguard' ),
-			'allowed'     => __( 'Allowed by your allow-list', 'formguard' ),
-			'passed'      => __( 'Passed', 'formguard' ),
+			'blocked'       => __( 'Blocked (visitor asked to fix)', 'formguard' ),
+			'would_block'   => __( 'Would block (monitor mode)', 'formguard' ),
+			'allowed'       => __( 'Allowed by your allow-list', 'formguard' ),
+			'invalid_token' => __( 'Accepted with an invalid token', 'formguard' ),
+			'passed'        => __( 'Passed', 'formguard' ),
 		);
 	}
 
@@ -47,6 +48,9 @@ class LogPage {
 	 * @return string
 	 */
 	private static function result_detail( array $row ) {
+		if ( 'token' === $row['source'] ) {
+			return __( 'Not checked: the FormGuard result sent with the form was not valid', 'formguard' );
+		}
 		if ( 'none' === $row['source'] ) {
 			return __( 'Not checked: no answer from the API', 'formguard' );
 		}
@@ -202,7 +206,7 @@ class LogPage {
 	}
 
 	/**
-	 * Local summary: blocks vs "Allow" clicks in the last 30 days (product ask P-12). Counted
+	 * Local summary: blocks vs "Allow" clicks in the last 30 days. Counted
 	 * from this site's own log table and a per-day click counter; nothing is sent anywhere.
 	 */
 	private static function render_summary() {

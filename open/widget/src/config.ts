@@ -70,7 +70,7 @@ const known = (c: string) => {
   }
 };
 /**
- * `NL, be, UK` (or a list) -> ['NL', 'BE', 'GB'] (review M1): ISO 3166-1 alpha-2 only, `UK` read
+ * `NL, be, UK` (or a list) -> ['NL', 'BE', 'GB']: ISO 3166-1 alpha-2 only, `UK` read
  * as `GB`; alpha-3, names, groupings (EU, UN) and unknown codes are dropped. Empty = no limit.
  */
 export const codes = (v: unknown): string[] => [...new Set((Array.isArray(v) ? v : String(v).split(/[\s,;]+/))
@@ -82,8 +82,8 @@ export const codes = (v: unknown): string[] => [...new Set((Array.isArray(v) ? v
  * &business_email=1&disposable_email=1`) or the same names as data- attributes on the tag
  * (`data-country-code`, `data-business-email`, `data-disposable-email`). The URL wins over every
  * other source. `country_code`: phone numbers from these countries only (sent as the field's
- * `allowed_countries`, never as its `country`: the API tries every one of them, review H1); a
- * value with no valid code changes nothing (review L6). `business_email=1`: free-provider
+ * `allowed_countries`, never as its `country`: the API tries every one of them, so the list never locks to its first entry); a
+ * value with no valid code changes nothing (other settings stay as they are). `business_email=1`: free-provider
  * addresses block. `disposable_email=1`: disposable addresses are accepted.
  */
 export function simpleSettings(get: (name: string) => string | null): PartialConfig {

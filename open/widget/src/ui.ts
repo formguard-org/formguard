@@ -96,7 +96,7 @@ function msgFor(el: HTMLInputElement): HTMLElement {
 /**
  * The form's live region (one per form; fields outside a form share one in <body>). Created
  * empty, before anything is announced: a region created already filled is often not read
- * (competitor-ideas A3). Visually hidden.
+ * (seen with several screen readers). Visually hidden.
  */
 export function live(form: HTMLFormElement | null): HTMLElement {
   const host = form || document.body;
@@ -149,16 +149,23 @@ const button = (label: string, fn: () => void): HTMLButtonElement => {
 };
 
 export function show(el: HTMLInputElement, s: Shown): void {
-  const m = msgFor(el);
+  const m = msgFor(el) as HTMLElement & { k?: string };
   const before = m.textContent;
-  m.textContent = '';
-  m.setAttribute('data-fg-level', s.level);
-  const [pre, post] = s.text.split('{suggestion}');
-  m.append(pre);
-  if (s.suggestion && post !== undefined) m.append(button(s.suggestion.label, s.suggestion.onAccept), post);
-  const said = m.textContent || '';
-  if (s.keep) m.append(button(s.keep.label, s.keep.onKeep));
-  m.toggleAttribute('data-fg-bg', unreadable(m));
+  // The same message again (a re-render on blur): leave it as it is. Rebuilding it would destroy
+  // a "Did you mean" button the visitor just tabbed to, and keyboard focus with it.
+  const k = [s.level, s.text, s.suggestion && s.suggestion.label, s.keep && s.keep.label] + '';
+  let said = '';
+  if (!before || m.k !== k) {
+    m.k = k;
+    m.textContent = '';
+    m.setAttribute('data-fg-level', s.level);
+    const [pre, post] = s.text.split('{suggestion}');
+    m.append(pre);
+    if (s.suggestion && post !== undefined) m.append(button(s.suggestion.label, s.suggestion.onAccept), post);
+    said = m.textContent || '';
+    if (s.keep) m.append(button(s.keep.label, s.keep.onKeep));
+    m.toggleAttribute('data-fg-bg', unreadable(m));
+  }
   describe(el, m.id, true);
   el.classList.add('fg-field');
   if (s.level === 'error') el.setAttribute('aria-invalid', 'true');

@@ -7,18 +7,20 @@ if d.blocked: return render(request, "form.html", {"errors": d.errors}, status=4
 ```
 
 Optional server-side verification of the signed result (`formguard_token`) the FormGuard browser
-script adds to your form. Every verdict comes from the FormGuard API, carried in the token and
+script adds to your form. Every result comes from the FormGuard API, carried in the token and
 verified locally here. The SDK checks nothing on its own: an email address without a
 usable `@domain` (no `@`, nothing before or after it, or a domain that is not a valid host name)
 blocks with reason `syntax` only when the form carries a valid token (the browser script ran and
-could not have sent it); without one it is treated like any field without a verdict (fail open
+could not have sent it); without one it is treated like any field without a result (fail open
 by default). The public keys are downloaded once a day; that
 request carries no visitor data. MIT licence, Python ≥ 3.10,
 typed, dependencies `cryptography` (Ed25519) and `idna` (the reference IDNA implementation).
 
+<!-- install:python -->
+```sh
+pip install "git+https://github.com/formguard-org/formguard#subdirectory=open/server-sdk/python"
 ```
-pip install formguard-verify
-```
+<!-- /install -->
 
 The import package is `formguard_verify` (the PyPI project `formguard` is unrelated). Same
 behaviour as the [PHP SDK](../php/README.md) and the [Node SDK](../node/README.md).
@@ -32,16 +34,17 @@ behaviour as the [PHP SDK](../php/README.md) and the [Node SDK](../node/README.m
    A-label, one leading `www.` stripped when a dot remains).
 2. For each protected field, checks that the submitted value is the one the API checked (hash
    binding; for an email also the domain the API checked, the token's `d`) and applies the
-   spec's blocking table (`open/spec/README.md` §5) to the API's status: `invalid` always blocks,
+   spec's blocking table (`open/spec/README.md` §5) to the API's status: `invalid` blocks,
    `risky` only for reasons whose rule is on, `valid` and `unknown` never. An email address that
    cannot be hashed (no `@`, invalid domain) blocks with `syntax` when the token is valid; with no
-   valid token it follows the fail mode below, like any field without a verdict.
-3. A field without a usable verdict (no token, expired, value changed): `fail_mode="open"`
+   valid token it follows the fail mode below, like any field without a result.
+3. A field without a usable result (no token, expired, value changed): `fail_mode="open"`
    (default) lets it pass; `"closed"` blocks it with a "please submit again" message.
 
 ```python
 d = verify_form(request.form, "example.com",
                 fields={"email": "email", "phone": "phone", "website": "url"},  # recommended
+                accept_language=request.headers.get("Accept-Language"),  # visitor's language
                 fail_mode="closed", rules={"block_parked": True})
 d.accepted, d.blocked
 d.errors          # {"email": "This looks like a temporary inbox. ..."}
@@ -54,8 +57,9 @@ d.token           # TokenInfo(present, valid, reason)
 Without `fields`, the fields named in the authentic token are verified; list your fields so a
 bot cannot leave one out of the token. Messages come from `open/spec/messages.json` (the same
 words as the browser script) in `lang` or the first `accept_language` tag; override texts by key
-with `messages`. Rules (spec §5; they apply to `risky` verdicts only — `invalid` always
-blocks, `free_provider` never): `block_typo` (on), `block_premium_rate` (on), `block_parked`,
+with `messages`. Rules (spec §5; they apply to `risky` results only — `invalid` blocks, a temporary
+inbox included; `free_provider` is information only; the browser script's "business addresses
+only" and "accept temporary inboxes" settings are not part of the SDK): `block_typo` (on), `block_premium_rate` (on), `block_parked`,
 `block_voip`, `block_unreachable`, `block_risky` (off; any risky reason not in the table). The
 same rules as the browser script; its camelCase names (`blockTypo`) and the older `block_typos`
 are also accepted. Keys: `keys=` a `KeyStore` (e.g. `KeyStore(cache=...)` shared between
@@ -100,13 +104,13 @@ Token reasons: `malformed`, `unknown_kid`, `bad_signature`, `bad_version`, `not_
 `expired`, `site_mismatch`; field reasons: `field_missing`, `type_mismatch`, `hash_mismatch`,
 `domain_mismatch`, `unhashable`, `status_rejected`.
 
-**Phone country (`c`, spec §6, since 2026-12-08).** A bound phone field's verdict exposes the
+**Phone country (`c`, spec §6, since 2026-12-08).** A bound phone field's result exposes the
 token's `c` as `r.field("tel").country`: the number's country (ISO 3166-1 alpha-2) whenever the API read a
 valid number, else `None` (also in tokens from an earlier API). A site that accepts phone
 numbers from some countries only can check it itself: a `r.field("tel").country` not on its list is not allowed,
-and a `valid` / `risky` phone verdict without one should be treated as not allowed too (spec §6;
-the WordPress plugin does exactly this). The one-call helpers do not apply a country list yet:
-their policy takes the API's status and reasons only, so a list option is a planned follow-up.
+and a `valid` / `risky` phone result without one should be treated as not allowed too (spec §6;
+the WordPress plugin does exactly this). The one-call helpers do not apply a country list:
+their policy takes the API's status and reasons only, so check `country` yourself as above.
 
 CLI: `python -m formguard_verify vectors` and
 `python -m formguard_verify token --keys keys.json --site example.com --token T [--field n:t:v]`.

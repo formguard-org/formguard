@@ -1,6 +1,6 @@
 # Deploy the WordPress plugin to the wordpress.org SVN repository when a tag wp-vX.Y.Z is pushed.
 #
-# DISABLED until the owner has (1) an approved plugin slug on wordpress.org, (2) added the
+# DISABLED until a maintainer has (1) an approved plugin slug on wordpress.org, (2) added the
 # repository secrets WPORG_SVN_USERNAME and WPORG_SVN_PASSWORD (the SVN password from
 # https://profiles.wordpress.org/me/profile/edit/group/3/?screen=svn-password, not the account
 # password), and (3) set the repository variable WPORG_DEPLOY_ENABLED to "true".

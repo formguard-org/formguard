@@ -9,8 +9,10 @@
  * rules (Rules) to the API's verdict, the mode (monitor/active) and logs the result. Only a
  * verdict from the API can block: there is no block-list. A submission without a valid verdict
  * for a field (API unreachable, script blocked, JavaScript off, a changed value, a verdict for
- * another field type) is accepted: fail open. The site's allow-list only ever lets a value
- * through. Integrations only translate their form plugin's data into Field objects and an
+ * another field type) is accepted: fail open, unless the site switched on the optional strict
+ * setting, which refuses such a submission with the "please submit again" message. Either way
+ * a broken, forged or mismatched token is logged, and a submission without any token is counted
+ * (Log::count_unchecked), not logged. The site's allow-list only ever lets a value through. Integrations only translate their form plugin's data into Field objects and an
  * Outcome back into that plugin's native field error.
  *
  * @package FormGuard
@@ -69,6 +71,13 @@ class Engine {
 	private $clock;
 
 	/**
+	 * Receives (bool refused) for a submission without a token.
+	 *
+	 * @var callable
+	 */
+	private $counter;
+
+	/**
 	 * Per-request memo so a field validated twice is logged once.
 	 *
 	 * @var Outcome[]
@@ -76,16 +85,35 @@ class Engine {
 	private $memo = array();
 
 	/**
+	 * Forms whose missing token was already counted in this request (integration|form id):
+	 * some integrations validate one field at a time.
+	 *
+	 * @var bool[]
+	 */
+	private $counted = array();
+
+	/**
+	 * Token-level verifier reasons that mean the token is not usable for this site. The other
+	 * token-level reasons (sodium_missing; unknown_kid while this site has no keys at all) mean
+	 * this server cannot verify anything: never held against the visitor.
+	 *
+	 * @var string[]
+	 */
+	const INVALID_REASONS = array( 'malformed', 'unknown_kid', 'bad_signature', 'bad_version', 'site_mismatch', 'site_key_mismatch' );
+
+	/**
 	 * Constructor; every dependency is injectable for tests.
 	 *
 	 * @param callable|null $keys   KeySet provider.
 	 * @param callable|null $logger Logger.
-	 * @param callable|null $clock  Clock.
+	 * @param callable|null $clock   Clock.
+	 * @param callable|null $counter Receives (bool refused) once per submission without a token.
 	 */
-	public function __construct( $keys = null, $logger = null, $clock = null ) {
-		$this->keys   = $keys ? $keys : array( Keys::class, 'keyset' );
-		$this->logger = $logger ? $logger : array( Log::class, 'record' );
-		$this->clock  = $clock ? $clock : 'time';
+	public function __construct( $keys = null, $logger = null, $clock = null, $counter = null ) {
+		$this->keys    = $keys ? $keys : array( Keys::class, 'keyset' );
+		$this->logger  = $logger ? $logger : array( Log::class, 'record' );
+		$this->clock   = $clock ? $clock : 'time';
+		$this->counter = $counter ? $counter : array( Log::class, 'count_unchecked' );
 	}
 
 	/**
@@ -126,9 +154,17 @@ class Engine {
 	 * @return string
 	 */
 	public static function token_from_request() {
+		return self::clean_token( self::raw_token_from_request() );
+	}
+
+	/**
+	 * The submitted token as posted (sanitised text, not yet checked), '' when absent.
+	 *
+	 * @return string
+	 */
+	public static function raw_token_from_request() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the form plugin verifies its own nonce; the token is itself signed.
-		$raw = isset( $_POST['formguard_token'] ) ? sanitize_text_field( wp_unslash( $_POST['formguard_token'] ) ) : '';
-		return self::clean_token( $raw );
+		return isset( $_POST['formguard_token'] ) ? sanitize_text_field( wp_unslash( $_POST['formguard_token'] ) ) : '';
 	}
 
 	/**
@@ -152,12 +188,14 @@ class Engine {
 	 * @param string      $integration Integration id.
 	 * @param string      $form_id     Form id.
 	 * @param Field[]     $fields      Fields (email|phone|url; other types are ignored).
-	 * @param string|null $token       Token, or null to read it from the request.
+	 * @param string|null $token       Token as submitted (raw), or null to read it from the request.
 	 * @return Outcome[] keyed by Field::$key
 	 */
 	public function check( $integration, $form_id, array $fields, $token = null ) {
 		$out    = array();
-		$token  = null === $token ? self::token_from_request() : (string) $token;
+		$raw    = null === $token ? self::raw_token_from_request() : ( is_string( $token ) ? $token : '' );
+		$token  = self::clean_token( $raw );
+		$posted = '' !== trim( $raw );
 		$verify = null;
 		$todo   = array();
 		foreach ( $fields as $f ) {
@@ -175,15 +213,73 @@ class Engine {
 		if ( $todo && '' !== $token && Options::connected() ) {
 			$verify = $this->verify( $token, Options::site_domain(), array_values( $todo ) );
 		}
+		$state   = $this->token_state( $posted, $token, $verify );
+		$missing = false;
+		$refused = false;
 		foreach ( $todo as $memo_key => $f ) {
-			$o = $this->check_field( $f, $verify );
-			if ( Outcome::PASSED !== $o->action || $o->reasons || Options::get( 'log_valid' ) ) {
+			$o = $this->check_field( $f, $verify, $state );
+			if ( in_array( 'token_missing', $o->reasons, true ) ) {
+				// No token at all: counted per submission, not logged (a bot flood would fill the log).
+				$missing = true;
+				$refused = $refused || Outcome::PASSED !== $o->action;
+			} elseif ( Outcome::PASSED !== $o->action || array_diff( $o->reasons, self::INFORMATIONAL ) || Options::get( 'log_valid' ) ) {
 				call_user_func( $this->logger, $o, $integration, (string) $form_id );
 			}
 			$this->memo[ $memo_key ] = $o;
 			$out[ $f->key ]          = $o;
 		}
+		$form = $integration . '|' . $form_id;
+		if ( $missing && ! isset( $this->counted[ $form ] ) ) {
+			$this->counted[ $form ] = true;
+			call_user_func( $this->counter, $refused );
+		}
+		if ( 'valid' === $state ) {
+			Options::note_verified( (int) call_user_func( $this->clock ) );
+		}
 		return $out;
+	}
+
+	/**
+	 * Reasons that alone are no reason to log a passing value: a free provider is information
+	 * (it blocks only with the business-email setting, and is then logged as a block).
+	 *
+	 * @var string[]
+	 */
+	const INFORMATIONAL = array( 'free_provider' );
+
+	/**
+	 * What the submitted token is worth: 'none' (no token posted), 'invalid' (malformed, forged,
+	 * bad signature, another site, unknown key), 'expired', 'valid', or 'unverifiable' (this
+	 * server cannot verify: no keys downloaded yet, or no sodium).
+	 *
+	 * @param bool              $posted A token was posted.
+	 * @param string            $token  Clean token ('' when malformed).
+	 * @param VerifyResult|null $verify Verifier result.
+	 * @return string
+	 */
+	private function token_state( $posted, $token, $verify ) {
+		if ( ! $posted ) {
+			return 'none';
+		}
+		if ( '' === $token ) {
+			return 'invalid';
+		}
+		if ( ! $verify ) {
+			return 'unverifiable';
+		}
+		if ( $verify->tokenValid() ) {
+			return 'valid';
+		}
+		if ( 'unknown_kid' === $verify->reason ) {
+			$keys = call_user_func( $this->keys, false );
+			if ( ! $keys instanceof KeySet || $keys->isEmpty() ) {
+				return 'unverifiable';
+			}
+		}
+		if ( in_array( $verify->reason, array( 'expired', 'not_yet_valid' ), true ) ) {
+			return 'expired';
+		}
+		return in_array( $verify->reason, self::INVALID_REASONS, true ) ? 'invalid' : 'unverifiable';
 	}
 
 	/**
@@ -320,19 +416,19 @@ class Engine {
 	}
 
 	/**
-	 * The optional site settings (spec §5, owner decision 2026-12-08, all off by default) over
+	 * The optional site settings (spec §5, all off by default) over
 	 * the SDK Policy's answer, from the reasons in the verdict token, so a visitor who skips the
 	 * browser script meets the same rules:
 	 *  - business_email: an answered address from a free provider (`free_provider`) blocks;
 	 *  - accept_disposable: `disposable` no longer blocks (other reasons of an invalid answer do);
-	 *  - allowed phone countries (review M2): the browser script sends the list with the number,
+	 *  - allowed phone countries: the browser script sends the list with the number,
 	 *    so the API's `country_not_allowed` is normally in the token already. The server does
 	 *    not rely on that request (a visitor can send a check without the list): it checks the
 	 *    token's own phone country `c` against Options::allowed_countries(). A country not on the
 	 *    list blocks with `country_not_allowed`. A token entry WITHOUT `c` for a phone field, on a
 	 *    site with a list, blocks when the token says the number is valid (`valid` or
 	 *    `risky`): the API signs `c` for every number it read as valid, so a valid verdict
-	 *    without one comes from an API before 2026-12-08 and cannot show the number is allowed
+	 *    without one comes from an older API version and cannot show the number is allowed
 	 *    (fail closed). The same for `country_unknown` without `c`: the API could not tell the
 	 *    country, so nothing shows the number is on the list (an API that received the list
 	 *    never answers it: it tries every listed country). Otherwise, without `c` and not valid
@@ -351,7 +447,7 @@ class Engine {
 	public static function site_rules( $type, array $reasons, $status, array $blocking, $country = null ) {
 		if ( 'phone' === $type ) {
 			$list = Options::allowed_countries();
-			// No `c`: a valid/risky number (an API before 2026-12-08) or one whose country the
+			// No `c`: a valid/risky number (an older API version) or one whose country the
 			// API could not tell (`country_unknown`) is not shown to be on the list, so it blocks.
 			if ( $list && ! in_array( 'country_not_allowed', $blocking, true )
 				&& ( null !== $country ? ! in_array( $country, $list, true )
@@ -394,9 +490,10 @@ class Engine {
 	 *
 	 * @param Field             $f      Field.
 	 * @param VerifyResult|null $verify Token result, null when no token.
+	 * @param string            $state  Engine::token_state().
 	 * @return Outcome
 	 */
-	private function check_field( Field $f, $verify ) {
+	private function check_field( Field $f, $verify, $state ) {
 		$o     = new Outcome( $f );
 		$value = Email::trim( $f->value );
 		if ( null === $value || '' === $value ) {
@@ -429,18 +526,67 @@ class Engine {
 			$blocking   = array( 'syntax' );
 		} else {
 			// No usable verdict (API unreachable, script blocked, JavaScript off, a changed
-			// value, a verdict for another field type): fail open. Nothing is checked here.
-			$o->source = 'none';
-			$o->status = 'unknown';
-			return $o;
+			// value, a verdict for another field type): fail open, unless strict is on.
+			return $this->unverified( $o, $fv, $state );
 		}
 
 		$o->blocking = Messages::order( $blocking, false );
 		if ( ! $blocking ) {
 			return $o;
 		}
-		$o->action  = 'monitor' === Options::effective_mode( (int) call_user_func( $this->clock ) ) ? Outcome::WOULD_BLOCK : Outcome::BLOCKED;
-		$o->message = Messages::visitor( $f->type, $o->blocking[0], null );
+		$o->action  = $this->block_action();
+		$o->message = Language::visitor( $f->type, $o->blocking[0] );
+		return $o;
+	}
+
+	/**
+	 * Blocked, or would be blocked in monitor mode.
+	 *
+	 * @return string
+	 */
+	private function block_action() {
+		return 'monitor' === Options::effective_mode( (int) call_user_func( $this->clock ) ) ? Outcome::WOULD_BLOCK : Outcome::BLOCKED;
+	}
+
+	/**
+	 * A field without a usable verdict. Accepted by default (fail open); an invalid or
+	 * mismatched token is marked for the log. With the strict setting a missing, invalid,
+	 * expired or mismatched token is refused with the "please submit again" message. Never
+	 * refused: a field the valid token does not name or names with another type (the browser
+	 * script leaves some fields alone, and a field mapping can give a field another type than
+	 * its form plugin does), and anything this server cannot verify (no keys downloaded yet).
+	 *
+	 * @param Outcome           $o     Outcome (source/status set here).
+	 * @param FieldVerdict|null $fv    The token's verdict for the field, if the token is valid.
+	 * @param string            $state Engine::token_state().
+	 * @return Outcome
+	 */
+	private function unverified( Outcome $o, $fv, $state ) {
+		$o->source = 'none';
+		$o->status = 'unknown';
+		$why       = null;
+		if ( 'none' === $state ) {
+			$why = 'token_missing';
+		} elseif ( 'invalid' === $state ) {
+			$why = 'token_invalid';
+		} elseif ( 'expired' === $state ) {
+			$why = 'token_expired';
+		} elseif ( 'valid' === $state && $fv && in_array( $fv->binding, array( FieldVerdict::HASH_MISMATCH, FieldVerdict::DOMAIN_MISMATCH ), true ) ) {
+			$why = 'token_mismatch';
+		}
+		if ( null === $why ) {
+			return $o;
+		}
+		$o->reasons = array( $why );
+		if ( 'token_missing' !== $why ) {
+			$o->source = 'token';
+			$o->action = Outcome::INVALID_TOKEN;
+		}
+		if ( Options::get( 'strict' ) ) {
+			$o->blocking = array( 'unverified' );
+			$o->action   = $this->block_action();
+			$o->message  = Language::visitor( $o->field->type, 'unverified' );
+		}
 		return $o;
 	}
 

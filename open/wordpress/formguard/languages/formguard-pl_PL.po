@@ -353,3 +353,48 @@ msgstr "Dwuliterowe kody krajów, oddzielone przecinkami, np. NL, BE (UK oznacza
 #: includes/Admin/LogPage.php
 msgid "Stopped in the browser"
 msgstr "Zatrzymane w przeglądarce"
+
+#: includes/Admin/SettingsPage.php
+msgid "FormGuard helps real visitors fix mistyped or unusable email addresses, phone numbers and web addresses. It is a quality aid, not bot or spam protection."
+msgstr "FormGuard pomaga prawdziwym odwiedzającym poprawić błędnie wpisane lub bezużyteczne adresy e-mail, numery telefonów i adresy WWW. To pomoc w jakości danych, a nie ochrona przed botami czy spamem."
+
+#: includes/Admin/SettingsPage.php
+msgid "This does not hold if you switch on the strict setting below."
+msgstr "Nie dotyczy to sytuacji, gdy włączysz poniżej ustawienie ścisłe."
+
+#: includes/Admin/SettingsPage.php
+msgid "Submissions without a check"
+msgstr "Zgłoszenia bez sprawdzenia"
+
+#: includes/Admin/SettingsPage.php
+msgid "Reject submissions that were not checked by FormGuard"
+msgstr "Odrzucaj zgłoszenia niesprawdzone przez FormGuard"
+
+#: includes/Admin/SettingsPage.php
+msgid "Off by default. When on, a form is refused, with a message asking the visitor to submit again, if an email, phone or web address field arrives without a valid FormGuard result: none at all, a forged or broken one, or one made for another value or another site."
+msgstr "Domyślnie wyłączone. Po włączeniu formularz zostaje odrzucony z prośbą o ponowne wysłanie, jeśli pole e-mail, telefonu lub adresu WWW dotrze bez ważnego wyniku FormGuard: bez żadnego wyniku, z wynikiem sfałszowanym lub uszkodzonym albo z wynikiem dla innej wartości lub innej witryny."
+
+#: includes/Admin/SettingsPage.php
+msgid "The price: visitors with JavaScript turned off, pages from a cache made before FormGuard was switched on, privacy or optimisation tools that block the script, and every visitor while the FormGuard API cannot be reached can then not send your forms. Forms or fields you told the browser script to skip are refused too; add such forms to \"Skip these forms\" below as well. Even with this on, FormGuard is not a bot blocker: a script can ask the API just like a browser."
+msgstr "Cena: odwiedzający z wyłączonym JavaScriptem, strony z pamięci podręcznej utworzonej przed włączeniem FormGuard, narzędzia prywatności lub optymalizacji blokujące skrypt oraz wszyscy odwiedzający, gdy API FormGuard jest niedostępne, nie będą mogli wysłać formularzy. Formularze lub pola, które skrypt przeglądarki ma pomijać, też zostaną odrzucone; dodaj takie formularze również poniżej w \"Skip these forms\". Nawet wtedy FormGuard nie blokuje botów: skrypt może pytać API tak samo jak przeglądarka."
+
+#: includes/Admin/SettingsPage.php
+msgid "FormGuard is switched on, but the verification keys could not be downloaded from the FormGuard API. Until they are, your server cannot verify any result and accepts every submission without a check. FormGuard tries again in the background; reload this page later to see the status."
+msgstr "FormGuard jest włączony, ale nie udało się pobrać kluczy weryfikacyjnych z API FormGuard. Dopóki się to nie uda, serwer nie może zweryfikować żadnego wyniku i przyjmuje każde zgłoszenie bez sprawdzenia. FormGuard ponawia próbę w tle; odśwież tę stronę później, aby zobaczyć stan."
+
+#. translators: %s: this site's domain, e.g. localhost
+#: includes/Admin/SettingsPage.php
+msgid "This site's address (%s) is not a public host name: it is localhost, an IP address, or a name such as .test, .local or .localhost. The FormGuard API refuses checks from such pages, so nothing is checked here. Use a site with a public domain name (a staging site or a tunnel works)."
+msgstr "Adres tej witryny (%s) nie jest publiczną nazwą hosta: to localhost, adres IP lub nazwa typu .test, .local albo .localhost. API FormGuard odrzuca sprawdzenia z takich stron, więc nic tu nie jest sprawdzane. Użyj witryny z publiczną nazwą domeny (sprawdzi się witryna testowa lub tunel)."
+
+#: includes/Admin/SettingsPage.php
+msgid "(not active)"
+msgstr "(nieaktywny)"
+
+#: includes/Admin/SettingsPage.php
+msgid "Used for the messages in the browser and for the errors your server shows when a form is sent. Your own texts below are shown as you wrote them."
+msgstr "Dotyczy komunikatów w przeglądarce i błędów, które serwer pokazuje po wysłaniu formularza. Twoje własne teksty poniżej są pokazywane tak, jak je napisano."
+
+#: includes/Admin/MessageLabels.php
+msgid "Email: free provider, when only business addresses are accepted"
+msgstr "E-mail: darmowy dostawca, gdy przyjmowane są tylko adresy firmowe"

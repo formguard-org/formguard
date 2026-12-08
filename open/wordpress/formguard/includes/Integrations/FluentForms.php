@@ -12,7 +12,6 @@
 
 namespace FormGuard\WP\Integrations;
 
-use FormGuard\WP\Engine;
 use FormGuard\WP\Field;
 use FormGuard\WP\Frontend;
 use FormGuard\WP\Options;
@@ -143,7 +142,7 @@ class FluentForms extends Integration {
 		}
 		$data  = $this->data();
 		$value = isset( $data[ $name ] ) && is_string( $data[ $name ] ) ? $data[ $name ] : ( $formData[ $name ] ?? '' ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase
-		$token = Engine::clean_token( $data['formguard_token'] ?? '' );
+		$token = isset( $data['formguard_token'] ) && is_string( $data['formguard_token'] ) ? $data['formguard_token'] : ''; // Checked by Engine::check().
 		$out   = $this->check( self::form_id( $form ), array( new Field( $name, $type, is_scalar( $value ) ? (string) $value : '' ) ), $token );
 		if ( isset( $out[ $name ] ) && $out[ $name ]->blocks() ) {
 			return esc_html( $out[ $name ]->message );

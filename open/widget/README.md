@@ -67,7 +67,12 @@ setting off. The script address wins over every other source.
 added for the messages; with a strict `style-src` give the script tag a `nonce` (the widget
 copies it to its `<style>`).
 
-npm / bundlers:
+Bundlers: build the package from this directory and install the packed file in your project:
+
+```sh
+npm install && npm run build && npm pack      # in open/widget/ → formguard-<version>.tgz
+npm install /path/to/open/widget/formguard-*.tgz   # in your project
+```
 
 ```js
 import { init } from 'formguard';
@@ -174,7 +179,7 @@ selectors are ignored (the debug view lists them).
 `lang: 'auto'` (default) uses `<html lang>`, then the visitor's browser languages
 (`navigator.languages`), then English. Built in: English (in the core) and Dutch, German,
 French, Spanish, Italian, Portuguese, Polish, Swedish, Danish, Norwegian Bokmål (`nb`; `no`/`nn`
-map to it), Finnish and Czech, each a ~0.7–0.8 KB gzip chunk loaded at start-up when needed (a
+map to it), Finnish and Czech, each a chunk of under 1 KB gzip loaded at start-up when needed (a
 message shown before the chunk arrives is repainted). No chunk is loaded when `messages` already
 supplies every text, as the WordPress plugin does. The Italian, Portuguese, Polish, Swedish,
 Danish, Norwegian, Finnish and Czech texts have not had a native-speaker review yet; one is
@@ -191,7 +196,7 @@ plugin and the server SDKs, so a visitor reads the same words wherever the check
 ### Debug view
 
 `?formguard-debug` in the page URL, `data-debug` on the script tag or `debug: true` loads a
-small extra chunk (`formguard.debug.min.js`, ~1.8 KB gzip; never loaded otherwise) that:
+small extra chunk (`formguard.debug.min.js`, about 2 KB gzip; never loaded otherwise) that:
 
 - outlines every visible input: solid green with `type · reason` for checked fields (e.g.
   `email · type=email`, `phone · label/name`, `email · mapping`), dashed grey with
@@ -402,19 +407,25 @@ contexts, so on plain-HTTP pages a 1 KB FIPS 180-4 implementation (`src/sha256.t
 
 ## Sizes (measured, esbuild minified, gzip -9)
 
+<!-- sizes:begin - generated from dist/sizes.json when the public repository is exported; do not edit by hand -->
+
 | File | Raw | Gzip | Loaded when |
 |---|---|---|---|
-| `formguard.min.js` (core, IIFE) | 38,904 B | **15,258 B** | always (gate: ≤ 15,360 B) |
-| `esm/index.js` (core, ESM) | 37,806 B | 14,944 B | always |
-| `formguard.labels.min.js` | 15,809 B | 5,306 B | a text field with no hint on a non-English page (47-language label table) |
-| `formguard.sha256.min.js` | 1,234 B | 822 B | the page has no Web Crypto (plain `http:`) |
-| `formguard.site.min.js` | 900 B | 564 B | the site's allow-list URL or `report` is used |
-| `formguard.debug.min.js` | 3,456 B | 1,822 B | `?formguard-debug` / `data-debug` only |
-| `formguard.lang-<code>.min.js` | 1,215–1,572 B | 678–777 B | the page is in that language (12 chunks: nl de fr es it pt pl sv da nb fi cs) |
+| `formguard.min.js` (core, IIFE) | 38,478 B | **15,158 B** | always (gate: ≤ 15,360 B) |
+| `esm/index.js` (core, ESM) | 37,428 B | 14,853 B | always (bundlers) |
+| `formguard.labels.min.js` | 16,191 B | 5,507 B | a text field with no hint on a non-English page (47-language label table) |
+| `formguard.hints.min.js` | 1,931 B | 1,178 B | with the first request that carries a phone field (the site's own phone markup) |
+| `formguard.sha256.min.js` | 1,234 B | 816 B | the page has no Web Crypto (plain `http:`) |
+| `formguard.site.min.js` | 900 B | 539 B | the site's allow-list URL or `report` is used |
+| `formguard.debug.min.js` | 4,007 B | 2,081 B | `?formguard-debug` / `data-debug` only |
+| `formguard.lang-<code>.min.js` | 1,215–1,572 B | 630–755 B | the page is in that language (12 chunks: cs da de es fi fr it nb nl pl pt sv) |
 
-A page with an email and a phone field loads the core only (about 15.3 KB gzip), plus one language
-chunk of under 1 KB when the page is not in English. All files are ASCII-only (non-ASCII
-characters are `\u` escapes), so a page served in another charset cannot garble them. Most of the core is the spec §2 email canonicalisation (IDNA subset + SHA-256 fallback),
+A page with an email and a phone field loads the core only (about 14.8 KB gzip), plus one language
+chunk of under 1 KB when the page is not in English.
+<!-- sizes:end -->
+
+All files are ASCII-only (non-ASCII characters are `\u` escapes), so a page served in another
+charset cannot garble them. Most of the core is the spec §2 email canonicalisation (IDNA subset + SHA-256 fallback),
 which keeps the full address in the browser.
 
 ## Development
@@ -425,9 +436,10 @@ npm run build        # dist/ + dist/types
 npm test             # build + unit tests + size gate + Chromium e2e (test/fixtures/v2.html = the one-line install)
 ```
 
-The e2e test uses `playwright-core` with an already installed Chromium
-(`~/.cache/ms-playwright`); it never downloads browsers and starts no server (pages and the
-mock API are served through `page.route`).
+The e2e test uses `playwright-core`, which does not bring a browser of its own: install Chromium
+once with `npx playwright-core install chromium` (it goes to `~/.cache/ms-playwright`; CI does
+the same with `--with-deps`). The test itself downloads nothing and starts no server (pages and
+the mock API are served through `page.route`).
 
 ## Licence
 

@@ -1,6 +1,6 @@
 <?php
 // phpcs:ignoreFile
-// P-05: the browser-signals setting, P-12: the local blocks vs "Allow" summary.
+// The browser-signals setting and the local blocks vs "Allow" summary.
 
 namespace FormGuard\WP\Tests;
 
@@ -16,7 +16,7 @@ final class LogTest extends TestCase {
 		unset( $GLOBALS['wpdb'] );
 	}
 
-	// ------------------------------------------------------------------ P-05 browser signals, field mapping and language in the script config
+	// ------------------------------------------------------------------ browser signals, field mapping and language in the script config
 
 	public function testSignalsSettingReachesTheScriptAndNoNameRules() {
 		$c = Frontend::config();
@@ -31,7 +31,7 @@ final class LogTest extends TestCase {
 		$this->assertSame( 1, Options::sanitize( array( 'signals' => '1' ) )['signals'] );
 	}
 
-	// ------------------------------------------------------------------ P-12 local summary
+	// ------------------------------------------------------------------ local summary
 
 	public function testAllowClickCounterKeepsOnlyRecentDays() {
 		Log::count_allow_click( self::NOW - 40 * DAY_IN_SECONDS );

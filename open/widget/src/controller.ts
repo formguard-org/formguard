@@ -2,7 +2,7 @@
 // the API's verdicts as messages and keeps the verdict token in sync with the field values.
 // There are no local checks (open/spec/README.md §7): without an API answer a field has no
 // verdict, shows nothing and never blocks (fail open).
-import { postCheck, pageUrl, signals, MAX_FIELDS, VERSION, type ApiField, type ApiResult, type ApiResponse } from './api';
+import { postCheck, apiRefused, pageUrl, signals, MAX_FIELDS, VERSION, type ApiField, type ApiResult, type ApiResponse } from './api';
 import { classify, cut, explain, formCountry, formSkipReason, isVisible, pageHints, phoneCountry, setLabels, setMappings, shapedLike, wantsLabels } from './detect';
 import { messageKey, needsChunk, pickLang, resolveMessages } from './i18n';
 import type { ChunkLoader, ChunkName, Chunks, LangMod } from './loader';
@@ -193,7 +193,7 @@ export class Controller {
     if (this.cfg.debug || /[?&]formguard-debug(?:[=&]|$)/.test(location.search)) {
       this.chunk('debug')
         .then((m) => {
-          this.dbg = () => m.render({ explain, formSkipReason, cfg: this.cfg, lang: pickLang(this.cfg.lang) });
+          this.dbg = () => m.render({ explain, formSkipReason, cfg: this.cfg, lang: pickLang(this.cfg.lang), refused: apiRefused });
           this.dbg();
         })
         .catch(() => undefined);
@@ -264,8 +264,12 @@ export class Controller {
   private onLeave(t: EventTarget | null): void {
     const f = this.fieldOf(t);
     if (!f || !isVisible(f.el)) return;
+    // Leaving a field whose value was already checked (tabbing on to its "Did you mean" button)
+    // asks the API again only when the form has no current token (no duplicate request).
+    const was = this.fields.get(f.el);
+    const g = f.el.form || document;
     this.checkField(f.el, f.type).then(() => {
-      if (this.apiOn) this.scheduleApi(f.el.form || document);
+      if (this.apiOn && (this.fields.get(f.el) !== was || !this.tokenCurrent(g))) this.scheduleApi(g);
     });
   }
 
@@ -316,7 +320,7 @@ export class Controller {
     // A text field recognised only by its label, name or placeholder ("Phone model", "Web
     // designer") may hold free text: its value is sent only when it is shaped like the type.
     // A type=tel / autocomplete=tel field skips only the quantity / age shape (digits only,
-    // fewer than 6: a stepper's "1", an age "61"; survey problem 1, review M3): anything else,
+    // fewer than 6: a stepper's "1", an age "61"; real-world survey problem 1): anything else,
     // junk such as "asdf" or "n/a" too, is sent and gets the API's answer. data-formguard / a
     // mapping always sends.
     const why = explain(el)[1];
@@ -599,6 +603,7 @@ export class Controller {
     const fs = this.formState(form);
     if (!res) {
       fs.failedSig = sig; // fail open: local verdicts only, no token
+      if (this.dbg) this.dbg(); // the debug view shows why (apiRefused)
     } else {
       for (const r of res.results) {
         const f = sent.find((x) => x.name === r.name);
@@ -709,7 +714,7 @@ export class Controller {
       const st = el instanceof HTMLInputElement ? this.fields.get(el) : undefined;
       if (st && st.value && st.verdict && st.verdict.blocking && !pyTrim((el as HTMLInputElement).value) && shown(el as HTMLInputElement)) {
         // A field hidden since (a collapsed section, a step of a multi-step form) no longer
-        // holds the submit: its blocking state is dropped (review L5). A field removed from the
+        // holds the submit: its blocking state is dropped, so it cannot trap the visitor. A field removed from the
         // form is not in form.elements at all.
         if (isVisible(el as HTMLInputElement)) out.push({ field: el as HTMLInputElement, form, type: st.type, verdict: st.verdict });
         else {

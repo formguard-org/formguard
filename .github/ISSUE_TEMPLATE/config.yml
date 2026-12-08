@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/formguard-org/formguard/security/advisories/new
+    about: Please report vulnerabilities privately (see SECURITY.md), not in a public issue.
+  - name: Documentation and questions
+    url: https://formguard.org/docs/
+    about: Guides for the script, the WordPress plugin, the server SDKs and the API.

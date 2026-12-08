@@ -2,7 +2,8 @@
 # Assemble the FormGuard WordPress plugin from the rest of the open/ tree:
 #   open/server-sdk/php/src/            -> formguard/lib/sdk/
 #   open/widget/dist/formguard*.min.js  -> formguard/assets/js/   (placeholder if not built yet)
-# and optionally zip it:  ./build.sh --zip   -> dist/formguard-<version>.zip
+# and optionally zip it:  ./build.sh --zip   -> dist/formguard-<version>.zip (+ .sha256)
+# A plain build may fall back to a placeholder script (with a warning); --zip never ships one.
 # The copied files are build output (see .gitignore); edit the sources, then rebuild.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -62,9 +63,18 @@ fi
 
 # 4. Optional zip (excludes nothing else: the plugin directory is exactly what ships)
 if [ "${1:-}" = "--zip" ]; then
+  if grep -q PLACEHOLDER "$PLUGIN/assets/js/formguard.min.js" 2>/dev/null || [ ! -f "$PLUGIN/assets/js/formguard.min.js" ]; then
+    echo "error: refusing to zip: assets/js/formguard.min.js is missing or the placeholder; build the widget first (cd open/widget && npm ci && npm run build)" >&2
+    exit 1
+  fi
+  if [ ! -f "$PLUGIN/license.txt" ]; then
+    echo "error: refusing to zip: formguard/license.txt (GPL text) is missing" >&2
+    exit 1
+  fi
   VERSION="$(sed -n 's/^ \* Version: *//p' "$PLUGIN/formguard.php" | head -1)"
   mkdir -p "$HERE/dist"
   (cd "$HERE" && rm -f "dist/formguard-$VERSION.zip" && zip -qr "dist/formguard-$VERSION.zip" formguard -x '*.DS_Store')
-  echo "built dist/formguard-$VERSION.zip"
+  (cd "$HERE/dist" && sha256sum "formguard-$VERSION.zip" > "formguard-$VERSION.zip.sha256")
+  echo "built dist/formguard-$VERSION.zip ($(cut -d' ' -f1 "$HERE/dist/formguard-$VERSION.zip.sha256"))"
 fi
 echo "plugin assembled in $PLUGIN"

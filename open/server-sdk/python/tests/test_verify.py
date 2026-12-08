@@ -158,7 +158,7 @@ def test_domain_mismatch_is_unverified(key, base):
 
 
 def test_type_mismatch_is_unverified(key, base):
-    """Codex 2026-12-07: an email verdict must not cover a phone field of the same name (spec §6)."""
+    """An email verdict must not cover a phone field of the same name (spec §6)."""
     t = tok(key, [entry("firstlast@gmail.com")])
     phone = {"name": "email", "type": "phone", "value": "firstlast@gmail.com"}
     d = verify(t, [phone], SITE, **base)

@@ -258,10 +258,24 @@ final class ConnectTest extends TestCase {
 	public function testConnectWithTheApiUnreachableStillSwitchesOn() {
 		$this->disconnected();
 		$to = $this->redirect( array( SettingsPage::class, 'connect' ) );
-		$this->assertStringContainsString( 'fg_msg=connected', (string) $to );
+		$this->assertStringContainsString( 'fg_msg=keys_failed', (string) $to, 'an error, not "Switched on"' );
 		Options::flush();
 		$this->assertTrue( Options::connected(), 'nothing to register: the keys are fetched again later' );
 		$this->assertArrayNotHasKey( 'formguard_keys', \WPStub::$transients );
+		$this->assertNotFalse( wp_next_scheduled( \FormGuard\WP\Keys::REFRESH_HOOK ), 'retried in the background' );
+		$_GET['fg_msg'] = 'keys_failed';
+		ob_start();
+		foreach ( array( 'flash', 'render_connection' ) as $private ) {
+			$m = new \ReflectionMethod( SettingsPage::class, $private );
+			$m->setAccessible( true );
+			$m->invoke( null );
+		}
+		$html = (string) ob_get_clean();
+		unset( $_GET['fg_msg'] );
+		$this->assertStringContainsString( 'notice-error', $html );
+		$this->assertStringContainsString( 'verification keys could not be downloaded', $html );
+		$this->assertStringNotContainsString( 'Switched on. FormGuard now', $html );
+		$this->assertStringContainsString( 'Verification keys not downloaded yet', $html, 'status line' );
 	}
 
 	public function testConnectRequiresManageOptions() {

@@ -353,3 +353,48 @@ msgstr "Kaksikirjaimiset maakoodit pilkuilla erotettuina, esim. NL, BE (UK tarko
 #: includes/Admin/LogPage.php
 msgid "Stopped in the browser"
 msgstr "Pysäytetty selaimessa"
+
+#: includes/Admin/SettingsPage.php
+msgid "FormGuard helps real visitors fix mistyped or unusable email addresses, phone numbers and web addresses. It is a quality aid, not bot or spam protection."
+msgstr "FormGuard auttaa todellisia kävijöitä korjaamaan väärin kirjoitetut tai käyttökelvottomat sähköpostiosoitteet, puhelinnumerot ja verkko-osoitteet. Se on laadun apuväline, ei suoja botteja tai roskapostia vastaan."
+
+#: includes/Admin/SettingsPage.php
+msgid "This does not hold if you switch on the strict setting below."
+msgstr "Tämä ei päde, jos otat alla olevan tiukan asetuksen käyttöön."
+
+#: includes/Admin/SettingsPage.php
+msgid "Submissions without a check"
+msgstr "Lähetykset ilman tarkistusta"
+
+#: includes/Admin/SettingsPage.php
+msgid "Reject submissions that were not checked by FormGuard"
+msgstr "Hylkää lähetykset, joita FormGuard ei ole tarkistanut"
+
+#: includes/Admin/SettingsPage.php
+msgid "Off by default. When on, a form is refused, with a message asking the visitor to submit again, if an email, phone or web address field arrives without a valid FormGuard result: none at all, a forged or broken one, or one made for another value or another site."
+msgstr "Oletuksena pois päältä. Kun asetus on käytössä, lomake hylätään ja kävijää pyydetään lähettämään se uudelleen, jos sähköposti-, puhelin- tai verkko-osoitekenttä saapuu ilman kelvollista FormGuard-tulosta: kokonaan ilman, väärennetyn tai vioittuneen tuloksen kanssa tai tuloksen kanssa, joka koskee toista arvoa tai toista sivustoa."
+
+#: includes/Admin/SettingsPage.php
+msgid "The price: visitors with JavaScript turned off, pages from a cache made before FormGuard was switched on, privacy or optimisation tools that block the script, and every visitor while the FormGuard API cannot be reached can then not send your forms. Forms or fields you told the browser script to skip are refused too; add such forms to \"Skip these forms\" below as well. Even with this on, FormGuard is not a bot blocker: a script can ask the API just like a browser."
+msgstr "Hinta: kävijät, joilla JavaScript on pois päältä, välimuistista tulevat sivut, jotka on tallennettu ennen FormGuardin käyttöönottoa, skriptin estävät yksityisyys- tai optimointityökalut sekä kaikki kävijät silloin, kun FormGuard-API ei vastaa, eivät voi lähettää lomakkeitasi. Myös lomakkeet tai kentät, jotka selainskriptin on määrä ohittaa, hylätään; lisää siksi tällaiset lomakkeet myös alla kohtaan \"Skip these forms\". Silloinkaan FormGuard ei estä botteja: skripti voi kysyä API:lta samoin kuin selain."
+
+#: includes/Admin/SettingsPage.php
+msgid "FormGuard is switched on, but the verification keys could not be downloaded from the FormGuard API. Until they are, your server cannot verify any result and accepts every submission without a check. FormGuard tries again in the background; reload this page later to see the status."
+msgstr "FormGuard on käytössä, mutta tarkistusavaimia ei voitu ladata FormGuard-API:sta. Kunnes ne on ladattu, palvelimesi ei voi tarkistaa yhtään tulosta ja hyväksyy jokaisen lähetyksen ilman tarkistusta. FormGuard yrittää uudelleen taustalla; lataa tämä sivu myöhemmin uudelleen nähdäksesi tilan."
+
+#. translators: %s: this site's domain, e.g. localhost
+#: includes/Admin/SettingsPage.php
+msgid "This site's address (%s) is not a public host name: it is localhost, an IP address, or a name such as .test, .local or .localhost. The FormGuard API refuses checks from such pages, so nothing is checked here. Use a site with a public domain name (a staging site or a tunnel works)."
+msgstr "Tämän sivuston osoite (%s) ei ole julkinen isäntänimi: se on localhost, IP-osoite tai nimi kuten .test, .local tai .localhost. FormGuard-API hylkää tarkistukset tällaisilta sivuilta, joten täällä ei tarkisteta mitään. Käytä sivustoa, jolla on julkinen verkkotunnus (testisivusto tai tunneli käy)."
+
+#: includes/Admin/SettingsPage.php
+msgid "(not active)"
+msgstr "(ei käytössä)"
+
+#: includes/Admin/SettingsPage.php
+msgid "Used for the messages in the browser and for the errors your server shows when a form is sent. Your own texts below are shown as you wrote them."
+msgstr "Koskee selaimessa näkyviä viestejä ja virheitä, jotka palvelimesi näyttää lomaketta lähetettäessä. Alla olevat omat tekstisi näytetään sellaisina kuin kirjoitit ne."
+
+#: includes/Admin/MessageLabels.php
+msgid "Email: free provider, when only business addresses are accepted"
+msgstr "Sähköposti: ilmainen palveluntarjoaja, kun vain yritysosoitteet hyväksytään"

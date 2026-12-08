@@ -192,7 +192,9 @@ final class EngineTest extends TestCase {
 		$tok = $this->token( array( array( 'f', 'email', 'jane@example.com', 'valid' ) ) );
 		$o   = $this->one( 'email', 'x@mailinator.com', $tok );
 		$this->assertFalse( $o->blocks(), 'the token does not vouch for another value' );
-		$this->assertSame( 'none', $o->source );
+		$this->assertSame( 'token', $o->source );
+		$this->assertSame( Outcome::INVALID_TOKEN, $o->action, 'accepted, but logged as a token for another value' );
+		$this->assertSame( array( 'token_mismatch' ), $o->reasons );
 		$tok = $this->token( array( array( 'f', 'email', 'jane@example.com', 'invalid', array( 'no_mx' ) ) ), array( 'exp' => self::NOW - 120 ) );
 		$this->assertFalse( $this->one( 'email', 'jane@example.com', $tok )->blocks() );
 		$tok = $this->token( array( array( 'f', 'email', 'jane@example.com', 'invalid', array( 'no_mx' ) ) ), self::site_claim( 'other.example' ) );
@@ -295,7 +297,7 @@ final class EngineTest extends TestCase {
 		$this->assertCount( 1, $this->logged );
 	}
 
-	/** Optional site settings (owner decision 2026-12-08), enforced from the token's reasons. */
+	/** Optional site settings (all off by default), enforced from the token's reasons. */
 	public function testBusinessEmailAndAcceptDisposable() {
 		// defaults: a free provider passes, a disposable address blocks
 		$this->assertFalse( $this->api( 'email', 'jane@gmail.com', 'valid', array( 'free_provider' ) )->blocks() );
@@ -318,7 +320,7 @@ final class EngineTest extends TestCase {
 		$this->assertSame( array( 'NL', 'BE' ), Options::allowed_countries() );
 	}
 
-	/** Review M2: the server checks the token's phone country `c` against the site's list. */
+	/** The server checks the token's phone country `c` against the site's list. */
 	public function testAllowedCountriesFromTheTokenCountry() {
 		$tel = '0470 12 34 56';
 		$phone = function ( $status, array $reasons, $c = null ) use ( $tel ) {
@@ -368,7 +370,7 @@ final class EngineTest extends TestCase {
 	}
 
 	/**
-	 * Plugin 0.1.0 -> 0.2.0 with "NL, BE" stored by 0.1.0: no Belgian regression (review H1). The
+	 * Plugin 0.1.0 -> 0.2.0 with "NL, BE" stored by 0.1.0: no Belgian regression. The
 	 * browser gets the list only (no defaultCountry locking numbers to NL), and the server lets a
 	 * Belgian number through on the API's verdict (`c` = BE).
 	 */
@@ -394,7 +396,7 @@ final class EngineTest extends TestCase {
 	}
 
 	public function testCountryCodesAreNormalised() {
-		// review M1: ISO2 only, UK -> GB, alpha-3 / names / unknown codes dropped, order kept
+		// ISO2 only, UK -> GB, alpha-3 / names / unknown codes dropped, order kept
 		$this->assertSame( array( 'NL', 'GB', 'BE' ), Options::country_codes( 'nl, uk; GB be NLD Belgium XX EU ZZ 1' ) );
 		$this->assertSame( array(), Options::country_codes( 'XX, EU, NLD' ), 'nothing valid left: no restriction' );
 		$this->assertSame( 'GB, DE', Options::sanitize( array( 'allowed_countries' => 'uk de deu' ) )['allowed_countries'] );

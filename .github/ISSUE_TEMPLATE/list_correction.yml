@@ -1,0 +1,36 @@
+name: List correction
+description: A domain wrongly listed (or missing) as disposable, free mail, a role prefix or a typo.
+labels: [lists]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `open/lists/disposable_domains.txt` comes from
+        [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains);
+        please report disposable-domain corrections there as well.
+  - type: input
+    id: domain
+    attributes:
+      label: Domain or entry
+    validations:
+      required: true
+  - type: dropdown
+    id: list
+    attributes:
+      label: List
+      options:
+        - disposable_domains.txt
+        - not_disposable.txt (relays that are never disposable)
+        - free_providers.txt
+        - role_prefixes.txt
+        - domain_typos.json / typo_endings.json
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it wrong?
+      description: A link or other evidence helps (for example the provider's own sign-up page).
+    validations:
+      required: true

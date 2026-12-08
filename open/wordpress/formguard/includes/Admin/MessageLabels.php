@@ -18,9 +18,9 @@ class MessageLabels {
 
 	/**
 	 * Admin-facing labels for message keys (settings screen): every Messages::KEYS entry a
-	 * visitor can actually see. email_free has no row: a free provider is never blocked. Custom
-	 * texts an earlier version stored for it (or for the removed email_role) are never shown
-	 * and are cleared on the next save.
+	 * visitor can actually see. email_free is shown only with the optional "Only accept business
+	 * email addresses" setting. A custom text an earlier version stored for the removed
+	 * email_role is never shown and is cleared on the next save.
 	 *
 	 * @return array
 	 */
@@ -32,6 +32,7 @@ class MessageLabels {
 			'email_keep'       => __( 'Email: link to keep the typed address after a typo suggestion', 'formguard' ),
 			'email_syntax'     => __( 'Email: not a valid address', 'formguard' ),
 			'email_disposable' => __( 'Email: disposable address', 'formguard' ),
+			'email_free'       => __( 'Email: free provider, when only business addresses are accepted', 'formguard' ),
 			// The message for a probable typo when no suggestion can be shown (key name kept
 			// for stored custom texts).
 			'email_gibberish'  => __( 'Email: probable typo, no suggestion available', 'formguard' ),
@@ -60,7 +61,11 @@ class MessageLabels {
 			'typo_suspected'      => __( 'The domain looks like a misspelling of a common provider; the visitor was offered the correction.', 'formguard' ),
 			'typo_confirmed'      => __( 'The visitor was offered a correction for a probable typo and chose to keep the address. For information only; never blocked.', 'formguard' ),
 			'disposable'          => __( 'Disposable (throw-away) email provider. These inboxes expire, so replies never arrive.', 'formguard' ),
-			'free_provider'       => __( 'Free email provider (e.g. Gmail). For information only; never blocked.', 'formguard' ),
+			'free_provider'       => __( 'Free email provider (e.g. Gmail). Blocked only when you accept business addresses only.', 'formguard' ),
+			'token_missing'       => __( 'The submission carried no FormGuard result (JavaScript off, the script blocked, or a direct post).', 'formguard' ),
+			'token_invalid'       => __( 'The submission carried a FormGuard result that is forged, broken or made for another site. Accepted unless the strict setting is on.', 'formguard' ),
+			'token_expired'       => __( 'The submission carried an expired FormGuard result (the page was open for a long time). Accepted unless the strict setting is on.', 'formguard' ),
+			'token_mismatch'      => __( 'The submission carried a FormGuard result for another value than the one sent. Accepted unless the strict setting is on.', 'formguard' ),
 			'domain_not_found'    => __( 'The domain does not exist in DNS.', 'formguard' ),
 			'no_mx'               => __( 'The domain has no mail server, so it cannot receive email.', 'formguard' ),
 			'null_mx'             => __( 'The domain explicitly declares that it accepts no email (null MX).', 'formguard' ),

@@ -1,7 +1,7 @@
 <?php
 // phpcs:ignoreFile
-// Trust review #2 (E1 block reports, E2 allow-list in the browser config) and the code review
-// of ed11375 (H1 referrer policy, M1 no-intl IDN addresses, M3 masks, L9 slashes/escaping).
+// Block reports from the browser, the allow-list in the browser config, the script's referrer
+// policy, IDN addresses on hosts without ext-intl, log masks, and slashes/escaping.
 
 namespace FormGuard\WP\Tests;
 
@@ -17,7 +17,7 @@ use FormGuard\WP\Options;
 use FormGuard\WP\Outcome;
 use FormGuard\WP\Report;
 
-final class TrustReview2Test extends TestCase {
+final class BrowserReportsTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();

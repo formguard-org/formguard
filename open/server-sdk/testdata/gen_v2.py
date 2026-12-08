@@ -169,7 +169,7 @@ TOKENS = [
          fields=[dict(FIELDS[0], value="no-at-sign.example.com"), FIELDS[1]], accepted=False,
          reason="unhashable", token_valid=True, bindings={"your-email": "unhashable", "tel": "bound"}),
     # Type binding (spec §6): `t` must be exactly the type the site declares for the field,
-    # checked before the hash. The 2026-12-07 Codex repro: a signed email verdict for "contact"
+    # checked before the hash. Known attack: a signed email verdict for "contact"
     # was accepted for a phone field of the same name holding the same text.
     case("email verdict submitted as a phone field (same name, same text)", sign(payload(f=[CONTACT_EMAIL])),
          fields=[{"name": "contact", "type": "phone", "value": "user@example.com"}], accepted=False,

@@ -2,7 +2,7 @@
   "name": "formguard",
   "version": "0.3.0",
   "description": "Free form-field checker for email, phone and URL fields, checked by the FormGuard API. The full email address never leaves the browser.",
-  "license": "MIT",
+  "license": "MIT AND CC-BY-SA-4.0",
   "type": "module",
   "main": "./dist/esm/index.js",
   "module": "./dist/esm/index.js",

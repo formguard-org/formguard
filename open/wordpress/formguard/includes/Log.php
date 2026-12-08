@@ -284,6 +284,77 @@ class Log {
 	}
 
 	/**
+	 * Count one submission that arrived on a protected form without any FormGuard token
+	 * (JavaScript off, script blocked, API unreachable, a page cached before switch-on, or a
+	 * direct POST). Such submissions are not logged one by one; only a number per day is kept
+	 * for the settings screen, with how many of them strict mode refused.
+	 *
+	 * @param bool     $refused Refused (strict setting on).
+	 * @param int|null $now     Unix time (tests).
+	 */
+	public static function count_unchecked( $refused = false, $now = null ) {
+		$now    = null === $now ? time() : (int) $now;
+		$cutoff = gmdate( 'Y-m-d', $now - ( self::STATS_DAYS + 1 ) * DAY_IN_SECONDS );
+		$days   = array();
+		foreach ( self::unchecked_days() as $day => $c ) {
+			if ( $day > $cutoff ) {
+				$days[ $day ] = $c;
+			}
+		}
+		$day          = gmdate( 'Y-m-d', $now );
+		$c            = $days[ $day ] ?? array(
+			'n' => 0,
+			'r' => 0,
+		);
+		$c['n']      += 1;
+		$c['r']      += $refused ? 1 : 0;
+		$days[ $day ] = $c;
+		update_option( Options::UNCHECKED, $days, false );
+	}
+
+	/**
+	 * Stored counts of submissions without a token, per day (Y-m-d => array{n: int, r: int}).
+	 *
+	 * @return array
+	 */
+	public static function unchecked_days() {
+		$out = array();
+		$raw = get_option( Options::UNCHECKED, array() );
+		foreach ( is_array( $raw ) ? $raw : array() as $day => $c ) {
+			if ( is_string( $day ) && is_array( $c ) ) {
+				$out[ $day ] = array(
+					'n' => (int) ( $c['n'] ?? 0 ),
+					'r' => (int) ( $c['r'] ?? 0 ),
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Submissions without a token over the last STATS_DAYS days, and how many were refused.
+	 *
+	 * @param int|null $now Unix time (tests).
+	 * @return array{n: int, r: int, days: int}
+	 */
+	public static function unchecked_stats( $now = null ) {
+		$now   = null === $now ? time() : (int) $now;
+		$first = gmdate( 'Y-m-d', $now - ( self::STATS_DAYS - 1 ) * DAY_IN_SECONDS );
+		$out   = array(
+			'n'    => 0,
+			'r'    => 0,
+			'days' => self::STATS_DAYS,
+		);
+		foreach ( self::unchecked_days() as $day => $c ) {
+			if ( $day >= $first ) {
+				$out['n'] += $c['n'];
+				$out['r'] += $c['r'];
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Stored "Allow" clicks per day (Y-m-d => count).
 	 *
 	 * @return int[]

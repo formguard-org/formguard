@@ -14,7 +14,6 @@
 
 namespace FormGuard\WP\Integrations;
 
-use FormGuard\WP\Engine;
 use FormGuard\WP\Field;
 use FormGuard\WP\Frontend;
 use FormGuard\WP\Options;
@@ -138,7 +137,8 @@ class NinjaForms extends Integration {
 			$name   = '' !== $def['name'] ? $def['name'] : 'nf-field-' . $fid . '-' . $def['type'];
 			$list[] = new Field( $name, $type, (string) $sub['value'], (string) $fid );
 		}
-		$token = Engine::clean_token( $form_data['extra']['formguard_token'] ?? '' );
+		$token = $form_data['extra']['formguard_token'] ?? ''; // Checked by Engine::check().
+		$token = is_string( $token ) ? $token : '';
 		foreach ( $this->check( $form_id, $list, $token ) as $fid => $outcome ) {
 			if ( $outcome->blocks() ) {
 				$form_data['errors']['fields'][ $fid ] = esc_html( $outcome->message );

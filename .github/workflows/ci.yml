@@ -1,6 +1,4 @@
 # Tests for every package on each push and pull request.
-# Lives in open/.github/ in the private monorepo; tools/release/export-public.sh moves it to
-# .github/ at the root of the public repository, where GitHub runs it.
 name: CI
 
 on:

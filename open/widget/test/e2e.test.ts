@@ -473,7 +473,7 @@ describe('e2e (Chromium): real-world survey cases (docs/research/real-world-form
     await page.close();
   });
 
-  it('country_code=NL,BE in the script URL: the phone goes with allowed_countries only, no explicit country (review H1)', async () => {
+  it('country_code=NL,BE in the script URL: the phone goes with allowed_countries only, no explicit country', async () => {
     const html = contact()
       .replace(' data-formguard-country="NL"', '')
       .replace('/dist/formguard.min.js"', '/dist/formguard.min.js?country_code=nl,BE,xx"');

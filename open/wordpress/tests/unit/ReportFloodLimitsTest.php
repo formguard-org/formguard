@@ -1,7 +1,7 @@
 <?php
 // phpcs:ignoreFile
-// Fable final review of 7ad819c: M3 report/log flood limits, L1 /allowed keyed on the IPv6 /64,
-// L5 report body cap, L6 allow URL always in the config.
+// Report and log flood limits, the /allowed limit keyed on the IPv6 /64, the report body cap,
+// and the allow URL always in the config.
 
 namespace FormGuard\WP\Tests;
 
@@ -12,7 +12,7 @@ use FormGuard\WP\Log;
 use FormGuard\WP\RateLimit;
 use FormGuard\WP\Report;
 
-final class Review3Test extends TestCase {
+final class ReportFloodLimitsTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();

@@ -26,7 +26,7 @@ describe('field classification', () => {
     ['<input data-t name="telefoonnummer">', 'phone'],
     ['<input data-t name="mobile">', 'phone'],
     ['<input data-t name="hotel">', null],
-    // whole words only (trust review N3): a stem inside another word is not a hint
+    // whole words only (so short stems do not match inside other words): a stem inside another word is not a hint
     ['<input data-t name="position">', null],
     ['<label for="f">Position</label><input data-t id="f" name="field_9">', null],
     ['<input data-t name="job-position">', null],
@@ -116,7 +116,7 @@ describe('field classification', () => {
     ['<input data-t type="tel" name="phone" maxlength="4">', null],
     ['<input data-t type="tel" name="x" maxlength="15">', 'phone'],
     ['<input data-t type="tel" name="phone_date_hint">', 'phone'], // a phone word wins over a not-phone word
-    // review L4: whole words, case-insensitive, no wildcards — a narrower list
+    // whole words, case-insensitive, no wildcards — a narrower list
     ['<label for="f">Quantité</label><input data-t type="tel" id="f" name="x1">', null],
     ['<label for="f">Âge</label><input data-t type="tel" id="f" name="x1">', null],
     ['<label for="f">Geburtsdatum</label><input data-t type="tel" id="f" name="x1">', null],
@@ -151,7 +151,7 @@ describe('reasons and the shape check (survey problem 1)', () => {
   });
 });
 
-describe('type=tel and the label table (review L4)', () => {
+describe('type=tel and the label table', () => {
   it('a tel field whose label is a phone word only in the label table is a phone field once the table is loaded', async () => {
     const { explain, setLabels, wantsLabels } = await import('../src/detect');
     const { match } = await import('../src/lazy/labels');
@@ -170,7 +170,7 @@ describe('type=tel and the label table (review L4)', () => {
   });
 });
 
-describe('phone shape: digits of any script (review M3)', () => {
+describe('phone shape: digits of any script', () => {
   it('Arabic-Indic, Persian and full-width digits count as digits', () => {
     for (const v of ['\u0660\u0666\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668', '\u06f0\u06f6\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8', '\uff10\uff16 \uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18', '+\u0663\u0661 \u0666 \u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668']) {
       expect(shapedLike('phone', v), v).toBe(true);
@@ -223,7 +223,7 @@ describe('phone default country', () => {
   });
 });
 
-describe('country field in the same form (review M1: only a select or an autocomplete=country input)', () => {
+describe('country field in the same form (only a select or an autocomplete=country input)', () => {
   beforeEach(() => {
     // happy-dom has no layout: everything without display:none counts as visible
     (HTMLElement.prototype as unknown as { checkVisibility: () => boolean }).checkVisibility = function (this: HTMLElement) {
@@ -274,7 +274,7 @@ describe('country field in the same form (review M1: only a select or an autocom
   });
 });
 
-describe('cut (review L6)', () => {
+describe('cut', () => {
   it('cuts by code point, never half a surrogate pair', () => {
     const v = cut('𠀀'.repeat(40), 35);
     expect(Array.from(v)).toHaveLength(35);
@@ -355,15 +355,15 @@ describe('page hints', () => {
   });
 });
 
-describe('free text in a field typed only by its label/name (review M4)', () => {
+describe('free text in a field typed only by its label/name', () => {
   it('phone: only digits, spaces and + ( ) - . / with 6–20 digits', () => {
-    // full-width digits are digits since review M3 (\\p{Nd}); the API normalises them
+    // full-width digits are digits since 0.3.0 (\\p{Nd}); the API normalises them
     for (const ok of ['+31 20 123 4567', '(201) 555-0123', '020/1234567', '06.12.34.56.78', '123456', '０６１２３４５６７８']) expect(shapedLike('phone', ok), ok).toBe(true);
     for (const bad of ['iPhone 15', 'Sales Manager', 'Samsung Galaxy S24', '12345', '1'.repeat(21), '+31 20 123 4567 ext 5', '０６１２３']) {
       expect(shapedLike('phone', bad), bad).toBe(false);
     }
   });
-  it('URL: a plausible host, no whitespace, at most 2048 characters, no @ (review 4 R6)', () => {
+  it('URL: a plausible host, no whitespace, at most 2048 characters, no @', () => {
     const ok = ['example.org', 'https://www.example.org/about', 'shop.example/x?y=1', 'Example.com', 'WWW.EXAMPLE.COM', 'http://example.org:8080/a#b',
       'my-shop.co.uk', 'bücher.de', 'https://xn--bcher-kva.de/', 'пример.рф', 'example.org?x=1'];
     for (const v of ok) expect(shapedLike('url', v), v).toBe(true);

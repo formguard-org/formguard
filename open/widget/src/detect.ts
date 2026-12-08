@@ -14,7 +14,7 @@ const NEVER_TYPES = new Set([
 // random id suffix (Shopify `…__contatti_check_7MJ7cc--contactemail`) is no `cc`.
 const PAYMENT_RE = /(?:^|[^a-z0-9])(?:cc(?:[^a-z]|$)|card|credit|debit|cvv|cvc|csc|cvn|iban|bic(?:[^a-z]|$)|swift|expir|exp-?date|security-?code|account-?(?:no|num)|routing|sort-?code|pin(?:[^a-z]|$)|ssn|bsn|tax-?id|vat-?id|passport|pass(?:word|wd)|pwd|otp|one-?time)/i;
 
-// Every alternative is a whole word of the descriptor (open/spec trust review N3): a stem may
+// Every alternative is a whole word of the descriptor (so short stems do not match inside other words): a stem may
 // follow a known prefix (`useremail`, `homephone`) and take a known suffix (`telefoonnummer`,
 // `emailaddress`), but never sits inside another word (`position` is no `sitio`, `excellent` no
 // `cell`, `automobile` no `mobile`, `iphone` no `phone`). Accented letters count as letters.
@@ -27,7 +27,7 @@ const PHONE_RE = word('phone|tel|t[eé]l[eé]f(?:o|oo)n[eo]?|t[eé]l[eé]phone|m
 // type="tel" is also used for things that are not phone numbers: quantity steppers, an age gate's
 // day / month / year boxes, a postcode or a one-time code. Such a field is no phone field unless
 // its descriptor also names a phone, in the core's stems or the label table (real-world survey
-// 2026-12, problem 1). Whole words only, case-insensitive, no wildcards (review L4).
+// 2026-12, problem 1). Whole words only, case-insensitive, no wildcards (a narrow list that never hides a real phone field).
 const NOT_PHONE = new RegExp('(?:^|[^' + L + '])(?:qty|quantity|quantit[aàé]|quantidade|aantal|anzahl|menge|cantidad|antall?|amount|bedrag|betrag|importe?|montant|dd|mm|yy|yyyy|jj|jjjj|aaaa|day|month|year|dag|maand|jaar|tag|monat|jahr|jour|mois|ann[eé]e|d[ií]a|mes|a[nñ]o|giorno|mese|anno|[aâ]ge|et[aà]|idade|edad|alter|leeftijd|date|datum|fecha|birth(?:day|date)?|dob|geburt(?:sdatum|stag)?|naissance|nacimiento|nascita|zip|post(?:code|al|nummer|inumero)|plz|cap|cp|code|pin|otp|fax)(?![' + L + '])', 'i');
 const NOT_TEL = 'type=tel, not phone';
 const URL_RE = word('web-?sites?|home-?page|url|site-?web|webseite|webpagina|sitio-?web|web', '(?:address|adres|adresse)?');
@@ -246,7 +246,7 @@ export function phoneCountry(el: HTMLInputElement): string | null {
 // A country <select>: autocomplete country / country-name, or a name/id such as billing_country,
 // shipping-country, country, land, pays, pais, paese, staat, country_code.
 const COUNTRY_RE = /(?:^|[^a-z])(?:country|land|pays|pa[ií]s|paese|nazione|staat)(?:-?code)?(?![a-z])/i;
-/** What a country looks like (review M1): letters, spaces, - ' . ( ), or a calling code +NN. */
+/** What a country looks like (so free text or an address is never sent as a country): letters, spaces, - ' . ( ), or a calling code +NN. */
 const COUNTRY_SHAPE = /^(?:(?=.*\p{L})[\p{L}\p{M} .'\u2019()-]+|\+\d{1,4})$/u;
 
 /** At most n code points (never half a surrogate pair; the API counts code points). */
@@ -255,7 +255,7 @@ export function cut(v: string, n: number): string {
 }
 
 /**
- * The country chosen in the same form as a phone field, '' when there is none (review M1):
+ * The country chosen in the same form as a phone field, '' when there is none (privacy: only real country fields count):
  * only (a) a visible <select> named/autocompleted as a country (its value when that is two
  * letters or +NN, else the selected option's text) or (b) a visible text input with
  * autocomplete="country"/"country-name". A free-text input matched only by its name is never

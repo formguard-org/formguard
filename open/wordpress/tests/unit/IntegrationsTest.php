@@ -203,6 +203,9 @@ final class IntegrationsTest extends TestCase {
 		$this->settings( array( 'enabled' => 1 ) );
 		$doc = json_encode( array( 'v' => 1, 'alg' => 'Ed25519', 'keys' => array( 'k1' => \FormGuard\Sdk\Base64Url::encode( self::$public ) ) ) );
 		\WPStub::$remote['https://api.formguard.org/v1/keys.json'] = array( 'response' => array( 'code' => 200 ), 'body' => $doc );
+		$this->assertTrue( Keys::keyset()->isEmpty(), 'a submission never downloads: nothing cached yet' );
+		$this->assertNotFalse( wp_next_scheduled( Keys::REFRESH_HOOK ), 'background download queued' );
+		Keys::refresh();
 		$set = Keys::keyset();
 		$this->assertSame( self::$public, $set->get( 'k1' ) );
 		$this->assertArrayHasKey( Keys::TRANSIENT, \WPStub::$transients );
@@ -227,7 +230,7 @@ final class IntegrationsTest extends TestCase {
 				'email'      => array( 'blockTypo' => false, 'blockParked' => true ),
 				'url'        => array( 'blockParked' => true ),
 				'blockRisky' => true,
-				'phone'      => array( 'allowedCountries' => array( 'NL', 'BE' ) ), // never a defaultCountry (review H1)
+				'phone'      => array( 'allowedCountries' => array( 'NL', 'BE' ) ), // never a defaultCountry
 			),
 			(array) $c['rules']
 		);

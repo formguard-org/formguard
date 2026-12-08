@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in the script, the WordPress plugin, a server SDK or the spec does not work as documented.
+labels: [bug]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - Browser script (open/widget)
+        - WordPress plugin (open/wordpress)
+        - Node verifier (open/server-sdk/node)
+        - Python verifier (open/server-sdk/python)
+        - PHP verifier (open/server-sdk/php)
+        - Google Tag Manager template (open/gtm-template)
+        - Protocol / spec (open/spec)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Script version (shown by ?formguard-debug), plugin version, or SDK version.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to reproduce. Do not paste real visitors' email addresses, phone numbers or tokens.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Browser and OS; for the plugin the WordPress, PHP and form-plugin versions; for an SDK the runtime version.

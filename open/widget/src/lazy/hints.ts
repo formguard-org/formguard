@@ -2,11 +2,11 @@
 // calling code of the site's phone number (a `tel:+…` link or JSON-LD `telephone`; only the
 // calling code is ever sent, never the number) and its JSON-LD `addressCountry`. Loaded with the
 // first scan that finds a phone field (controller.ts scan; ensureToken waits for it ~300 ms at most); moved out of detect.ts
-// unchanged except for the person rules of review L3 (core size gate).
+// unchanged except for the rules that skip personal data (core size gate).
 
 /** At most n code points (a copy of detect.ts cut(): a shared module would split the core). */
 const cut = (v: string, n: number): string => Array.from(v).slice(0, n).join('');
-/** What a country looks like: a copy of detect.ts COUNTRY_SHAPE (review M1). */
+/** What a country looks like: a copy of detect.ts COUNTRY_SHAPE. */
 const COUNTRY_SHAPE = /^(?:(?=.*\p{L})[\p{L}\p{M} .'\u2019()-]+|\+\d{1,4})$/u;
 
 /**
@@ -35,7 +35,7 @@ export function siteHints(): [string, string] {
     let cc = '';
     let ac = '';
     let nodes = 0;
-    // JSON-LD of the site's organisation, never a person (review L3): a Person / Patient node,
+    // JSON-LD of the site's organisation, never a person (no personal data is sent): a Person / Patient node,
     // any node with givenName / familyName / birthDate, and every person-valued key (author,
     // founder, employee, member, review, ...) are skipped whole. contactPoint is kept: it is
     // the organisation's own (a person inside it is skipped by the node rule). At most ~100 KB,

@@ -32,9 +32,9 @@ final class MessagesTest extends TestCase {
 		$this->assertSame( $want, Messages::defaults() );
 		$this->assertSame( array_keys( $want ), Messages::KEYS );
 		$this->assertSame( Messages::KEYS, Options::MESSAGE_KEYS );
-		// Every key a visitor can see has a settings label; the free-provider text is never
-		// shown (a free provider never blocks).
-		$this->assertEqualsCanonicalizing( array_values( array_diff( Messages::KEYS, array( 'email_free' ) ) ), array_keys( MessageLabels::key_labels() ) );
+		// Every key a visitor can see has a settings label (the free-provider text too: it is
+		// shown with the business-email setting).
+		$this->assertEqualsCanonicalizing( Messages::KEYS, array_keys( MessageLabels::key_labels() ) );
 		$this->assertNotContains( 'email_role', Messages::KEYS, 'the API reports no role address' );
 	}
 

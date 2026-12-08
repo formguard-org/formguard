@@ -124,21 +124,8 @@ class Plugin {
 			return;
 		}
 		$file = FORMGUARD_DIR . 'languages/formguard-' . $locale . '.mo';
-		$base = array(
-			'nl' => 'nl_NL',
-			'de' => 'de_DE',
-			'fr' => 'fr_FR',
-			'es' => 'es_ES',
-			'it' => 'it_IT',
-			'pt' => 'pt_PT', // pt_BR and other variants use the one bundled Portuguese set.
-			'pl' => 'pl_PL',
-			'sv' => 'sv_SE',
-			'da' => 'da_DK',
-			'nb' => 'nb_NO',
-			'nn' => 'nb_NO',
-			'fi' => 'fi',
-			'cs' => 'cs_CZ',
-		);
+		// pt_BR and other variants use the one bundled Portuguese set; Nynorsk uses Bokmål.
+		$base = Language::LOCALES + array( 'nn' => 'nb_NO' );
 		$lang = strtolower( substr( $locale, 0, 2 ) );
 		if ( ! is_readable( $file ) && isset( $base[ $lang ] ) ) {
 			$file = FORMGUARD_DIR . 'languages/formguard-' . $base[ $lang ] . '.mo';

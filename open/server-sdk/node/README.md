@@ -7,19 +7,24 @@ if (d.blocked) return res.status(422).json(d.errors);
 ```
 
 Optional server-side verification of the signed result (`formguard_token`) the FormGuard browser
-script adds to your form. Every verdict comes from the FormGuard API, carried in the token and
+script adds to your form. Every result comes from the FormGuard API, carried in the token and
 verified locally here. The SDK checks nothing on its own: an email address without a
 usable `@domain` (no `@`, nothing before or after it, or a domain that is not a valid host name)
 blocks with reason `syntax` only when the form carries a valid token (the browser script ran and
-could not have sent it); without one it is treated like any field without a verdict (fail open
+could not have sent it); without one it is treated like any field without a result (fail open
 by default). The public keys are downloaded once a day; that
 request carries no visitor data. MIT licence, Node ≥ 18,
 TypeScript types, ESM + CommonJS, zero runtime dependencies (Ed25519 and SHA-256 from
 `node:crypto`).
 
+<!-- install:node -->
+```sh
+git clone --depth 1 https://github.com/formguard-org/formguard
+(cd formguard/open/server-sdk/node && npm install && npm pack)
+# then, in your project:
+npm install /path/to/formguard/open/server-sdk/node/formguard-verify-*.tgz
 ```
-npm install formguard-verify
-```
+<!-- /install -->
 
 Same behaviour as the [PHP SDK](../php/README.md) and the [Python SDK](../python/README.md)
 (same API in snake_case).
@@ -33,17 +38,18 @@ Same behaviour as the [PHP SDK](../php/README.md) and the [Python SDK](../python
    A-label, one leading `www.` stripped when a dot remains).
 2. For each protected field, checks that the submitted value is the one the API checked (hash
    binding; for an email also the domain the API checked, the token's `d`) and applies the
-   spec's blocking table (`open/spec/README.md` §5) to the API's status: `invalid` always blocks,
+   spec's blocking table (`open/spec/README.md` §5) to the API's status: `invalid` blocks,
    `risky` only for reasons whose rule is on, `valid` and `unknown` never. An email address that
    cannot be hashed (no `@`, invalid domain) blocks with `syntax` when the token is valid; with no
-   valid token it follows the fail mode below, like any field without a verdict.
-3. A field without a usable verdict (no token, expired, value changed): `failMode: 'open'`
+   valid token it follows the fail mode below, like any field without a result.
+3. A field without a usable result (no token, expired, value changed): `failMode: 'open'`
    (default) lets it pass; `'closed'` blocks it with a "please submit again" message.
 
 ```js
 const d = await verifyForm(form, {
   site: 'example.com',
   fields: { email: 'email', phone: 'phone', website: 'url' }, // recommended
+  acceptLanguage: req.headers['accept-language'],            // visitor messages in their language
   failMode: 'closed',
   rules: { blockParked: true },
 });
@@ -65,7 +71,7 @@ with `messages`.
 | `site` | required | your domain |
 | `fields` | from the token | `{ name: 'email' \| 'phone' \| 'url' }` |
 | `failMode` | `'open'` | `'open'` \| `'closed'` |
-| `rules` | `DEFAULT_RULES` | spec §5, for `risky` verdicts only (`invalid` always blocks, `free_provider` never): `blockTypo` (on), `blockPremiumRate` (on), `blockParked`, `blockVoip`, `blockUnreachable`, `blockRisky` (off; any risky reason not in the table). The same names as the browser script; snake_case (`block_typo`) and the older `blockTypos` are also accepted |
+| `rules` | `DEFAULT_RULES` | spec §5, for `risky` results only (`invalid` blocks, a temporary inbox included; `free_provider` is information only — the browser script's "business addresses only" and "accept temporary inboxes" settings are not part of the SDK): `blockTypo` (on), `blockPremiumRate` (on), `blockParked`, `blockVoip`, `blockUnreachable`, `blockRisky` (off; any risky reason not in the table). The same names as the browser script; snake_case (`block_typo`) and the older `blockTypos` are also accepted |
 | `lang`, `acceptLanguage`, `messages` | `en` | |
 | `keys` | shared `KeyStore` | `KeyStore`, `KeySet` or a keys.json document; `new KeyStore({ cache })` shares keys between processes |
 | `apiBase` | `https://api.formguard.org` | |
@@ -106,16 +112,16 @@ r.accepted; r.reason; r.tokenValid(); r.field('email').binding; // bound | missi
 Token reasons: `malformed`, `unknown_kid`, `bad_signature`, `bad_version`, `not_yet_valid`,
 `expired`, `site_mismatch`; field reasons: `field_missing`, `type_mismatch`, `hash_mismatch`,
 `domain_mismatch`, `unhashable`, `status_rejected`. Email domains are converted with UTS-46 non-transitional + IDNA2008 rules as
-the reference does (`src/idna.ts`, copied from the widget); all spec vectors and the widget's
+the reference does (`src/idna.ts`, copied from the browser script); all spec vectors and the browser script's
 3,089-case IDNA corpus pass.
 
-**Phone country (`c`, spec §6, since 2026-12-08).** A bound phone field's verdict exposes the
+**Phone country (`c`, spec §6, since 2026-12-08).** A bound phone field's result exposes the
 token's `c` as `r.field('tel').country`: the number's country (ISO 3166-1 alpha-2) whenever the API read a
 valid number, else `null` (also in tokens from an earlier API). A site that accepts phone
 numbers from some countries only can check it itself: a `r.field('tel').country` not on its list is not allowed,
-and a `valid` / `risky` phone verdict without one should be treated as not allowed too (spec §6;
-the WordPress plugin does exactly this). The one-call helpers do not apply a country list yet:
-their policy takes the API's status and reasons only, so a list option is a planned follow-up.
+and a `valid` / `risky` phone result without one should be treated as not allowed too (spec §6;
+the WordPress plugin does exactly this). The one-call helpers do not apply a country list:
+their policy takes the API's status and reasons only, so check `country` yourself as above.
 
 CLI: `npx formguard-verify vectors` and
 `npx formguard-verify token --keys keys.json --site example.com --token T [--field n:t:v]`.

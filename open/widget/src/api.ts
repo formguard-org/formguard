@@ -85,6 +85,10 @@ export function signals(): Record<string, unknown> {
   };
 }
 
+let refused = '';
+/** The last refused check request ("403 origin_not_allowed"), '' if none: for the debug view. */
+export const apiRefused = (): string => refused;
+
 /**
  * POST {api}/v1/check with a hard timeout. Resolves null on timeout, network error, non-2xx
  * or a malformed body: callers then fail open (no verdicts, no token).
@@ -114,7 +118,12 @@ export async function postCheck(
         // Never the full page address: its query string can hold personal data (?email=…).
         referrerPolicy: 'origin',
       });
-      if (!r.ok) return null;
+      if (!r.ok) {
+        // Kept for the debug view only (a page on localhost gets 403 origin_not_allowed and
+        // otherwise stays silent). Visitors still see nothing (fail open).
+        refused = r.status + ' ' + (((await r.json().catch(() => 0)) || {}).error || '');
+        return null;
+      }
       const j = (await r.json()) as ApiResponse;
       return j && Array.isArray(j.results) ? j : null;
     } catch {

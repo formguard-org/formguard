@@ -1,4 +1,4 @@
-// wordpress.org screenshots 1-6 from the real plugin on the scratch WordPress (P-06 / P-26).
+// wordpress.org screenshots 1-6 from the real plugin on the scratch WordPress.
 // Usage: BASE=... WP="wp --path=..." OUT=dir node shots.cjs [only-number]
 const { chromium } = require('playwright-core');
 setTimeout(() => { console.error('global timeout'); process.exit(3); }, 240000);

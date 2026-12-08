@@ -121,7 +121,15 @@ function do_action( $hook, ...$args ) {
 		call_user_func_array( $f[0], array_slice( $args, 0, $f[1] ) );
 	}
 }
-function __( $s, $d = null ) { return $s; }
+function __( $s, $d = null ) { return $d ? apply_filters( "gettext_{$d}", $s, $s, $d ) : $s; }
+function remove_filter( $hook, $cb, $prio = 10 ) {
+	foreach ( WPStub::$filters[ $hook ] ?? array() as $i => $f ) {
+		if ( $f[0] === $cb ) {
+			unset( WPStub::$filters[ $hook ][ $i ] );
+		}
+	}
+	return true;
+}
 function _n( $s, $p, $n, $d = null ) { return 1 === $n ? $s : $p; }
 function esc_html__( $s, $d = null ) { return htmlspecialchars( $s, ENT_QUOTES ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
@@ -203,7 +211,7 @@ function wp_register_script( $h, $src, $deps = array(), $ver = false, $args = ar
 function wp_enqueue_script( $h ) { $GLOBALS['fg_scripts']['enqueued'][ $h ] = true; }
 function wp_date( $f, $t = null ) { return gmdate( 'Y-m-d', $t ?? time() ); }
 
-// Privacy (exporter/eraser lookups) and multisite uninstall (TrustReviewTest).
+// Privacy (exporter/eraser lookups) and multisite uninstall (KeysNoticesPrivacyTest).
 final class WPPeopleStub {
 	public static $users = array();     // email => (object) user with ID, user_url
 	public static $meta = array();      // user id => array( key => value )

@@ -9,6 +9,8 @@ export interface DebugInfo {
   formSkipReason(form: HTMLFormElement | null): string;
   cfg: Config;
   lang: string;
+  /** The last refused check request ("403 origin_not_allowed"), '' if none. */
+  refused?: () => string;
 }
 
 const ID = 'formguard-debug';
@@ -20,6 +22,7 @@ const CSS = `
 #${ID} .fg-b.off{background:#667085}
 #${ID} .fg-p{position:fixed;right:8px;bottom:8px;width:340px;max-width:calc(100vw - 16px);max-height:45vh;overflow:auto;box-sizing:border-box;padding:8px 10px;background:#fff;color:#101828;border:1px solid #98a2b3;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 #${ID} .fg-p b{display:block;margin:6px 0 2px}
+#${ID} .fg-p .fg-e{margin:4px 0;color:#b42318}
 #${ID} .fg-p ul{margin:0;padding-left:16px}
 #${ID} .fg-p button{float:right;border:0;background:none;font-size:16px;cursor:pointer}
 `;
@@ -56,6 +59,20 @@ function list(parent: HTMLElement, title: string, items: string[]): void {
   const ul = el('ul');
   for (const t of items) ul.append(el('li', '', t));
   parent.append(ul);
+}
+
+/**
+ * Why the API answered no check. Visitors never see this: the widget fails open and
+ * shows nothing; the debug view tells the developer why nothing happens.
+ */
+export function refusedText(r: string): string {
+  if (/origin_not_allowed/.test(r)) {
+    return 'API refused this page (' + r + '): the check API only answers pages on a public host name. ' +
+      'On localhost, an IP address or .test/.local hosts every check is refused and the script stays silent. ' +
+      'Test on a deployed or tunnelled URL.';
+  }
+  return 'API refused the last check (' + r + '): no messages and no token for it (fail open).' +
+    (/^429/.test(r) ? ' Rate limited: slow down and try again.' : '');
 }
 
 /** Draw (or redraw) the debug view. Called after every scan. */
@@ -107,6 +124,8 @@ export function render(info: DebugInfo): void {
     p.append(x, el('strong', '', 'FormGuard debug'));
     p.append(el('div', '', 'API: ' + (cfg.api || 'off') + (cfg.siteKey ? ' · site key set' : ' · no key (site = this domain)')));
     p.append(el('div', '', 'Language: ' + info.lang + ' · mode: ' + cfg.mode));
+    const refused = info.refused ? info.refused() : '';
+    if (refused) p.append(el('div', 'fg-e', refusedText(refused)));
     list(p, 'Checked fields', fields);
     list(p, 'Checked outside a form (API, no token)', outside);
     const skipped: string[] = [];

@@ -10,6 +10,7 @@
 namespace FormGuard\WP\Admin;
 
 use FormGuard\WP\Keys;
+use FormGuard\WP\Log;
 use FormGuard\WP\Messages;
 use FormGuard\WP\Options;
 
@@ -130,11 +131,20 @@ class SettingsPage {
 			'disconnected' => array( 'success', __( 'Switched off. FormGuard no longer checks your forms and sends nothing to the API.', 'formguard' ) ),
 			'cleared'      => array( 'success', __( 'Allowed values cleared.', 'formguard' ) ),
 			'allowed'      => array( 'success', __( 'Added to the allow-list. This value will no longer be blocked.', 'formguard' ) ),
-			'error'        => array( 'error', get_transient( 'formguard_admin_error' ) ),
+			'keys_failed'  => array( 'error', self::keys_failed_text() ),
 		);
 		if ( isset( $messages[ $code ] ) && $messages[ $code ][1] ) {
 			printf( '<div class="notice notice-%1$s"><p>%2$s</p></div>', esc_attr( $messages[ $code ][0] ), esc_html( $messages[ $code ][1] ) );
 		}
+	}
+
+	/**
+	 * The message after the switch-on click when the verification keys could not be downloaded.
+	 *
+	 * @return string
+	 */
+	public static function keys_failed_text() {
+		return __( 'FormGuard is switched on, but the verification keys could not be downloaded from the FormGuard API. Until they are, your server cannot verify any result and accepts every submission without a check. FormGuard tries again in the background; reload this page later to see the status.', 'formguard' );
 	}
 
 	/**
@@ -187,12 +197,22 @@ class SettingsPage {
 			)
 		) . '</p></fieldset></td></tr>';
 
-		echo '<tr><th scope="row">' . esc_html__( 'If the API cannot be reached', 'formguard' ) . '</th><td><p class="description">' . esc_html__( 'Submissions are accepted without a check: FormGuard never stops a form because of its own outage.', 'formguard' ) . '</p></td></tr>';
+		echo '<tr><th scope="row">' . esc_html__( 'If the API cannot be reached', 'formguard' ) . '</th><td><p class="description">' . esc_html__( 'Submissions are accepted without a check: FormGuard never stops a form because of its own outage.', 'formguard' ) . ' ' . esc_html__( 'This does not hold if you switch on the strict setting below.', 'formguard' ) . '</p></td></tr>';
+		echo '<tr><th scope="row">' . esc_html__( 'Submissions without a check', 'formguard' ) . '</th><td>';
+		printf(
+			'<label><input type="checkbox" name="%1$s[strict]" value="1" %2$s> %3$s</label>',
+			esc_attr( $name ),
+			checked( ! empty( $o['strict'] ), true, false ),
+			esc_html__( 'Reject submissions that were not checked by FormGuard', 'formguard' )
+		);
+		echo '<p class="description">' . esc_html__( 'Off by default. When on, a form is refused, with a message asking the visitor to submit again, if an email, phone or web address field arrives without a valid FormGuard result: none at all, a forged or broken one, or one made for another value or another site.', 'formguard' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The price: visitors with JavaScript turned off, pages from a cache made before FormGuard was switched on, privacy or optimisation tools that block the script, and every visitor while the FormGuard API cannot be reached can then not send your forms. Forms or fields you told the browser script to skip are refused too; add such forms to "Skip these forms" below as well. Even with this on, FormGuard is not a bot blocker: a script can ask the API just like a browser.', 'formguard' ) . '</p>';
+		echo '</td></tr>';
 		echo '</table>';
 
 		echo '<h2>' . esc_html__( 'Email', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
 		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'Values that are certainly wrong (a domain that does not exist or cannot receive mail) are always blocked; disposable addresses too, unless you accept them below. The other options decide about doubtful ones.', 'formguard' ) . '</p></td></tr>';
-		self::checkbox_row( 'block_typos', __( 'Block well-known provider typos (e.g. gmial.com) and suggest the fix', 'formguard' ), $o );
+		self::checkbox_row( 'block_typos', __( 'Block email domain typos (e.g. gmial.com) and suggest the fix', 'formguard' ), $o );
 		self::checkbox_row( 'block_parked', __( 'Block parked domains (email and web addresses)', 'formguard' ), $o );
 		self::checkbox_row( 'block_risky', __( 'Also block other doubtful values', 'formguard' ), $o );
 		self::checkbox_row( 'business_email', __( 'Only accept business email addresses (block free providers such as gmail.com)', 'formguard' ), $o );
@@ -229,7 +249,7 @@ class SettingsPage {
 				esc_attr( $id ),
 				checked( ! empty( $o['integrations'][ $id ] ), true, false ),
 				esc_html( $info[0] ),
-				esc_html( $info[1] ? __( '(detected)', 'formguard' ) : __( '(not installed)', 'formguard' ) )
+				esc_html( $info[1] ? __( '(detected)', 'formguard' ) : __( '(not active)', 'formguard' ) )
 			);
 		}
 		echo '<p class="description">' . esc_html__( 'Email, phone and URL fields are found by their type, and for plain text fields by their name or label; no per-form setup is needed.', 'formguard' ) . '</p></fieldset></td></tr>';
@@ -240,6 +260,7 @@ class SettingsPage {
 		echo '</table>';
 
 		echo '<h2>' . esc_html__( 'Language', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		$lang_help = __( 'Used for the messages in the browser and for the errors your server shows when a form is sent. Your own texts below are shown as you wrote them.', 'formguard' );
 		echo '<tr><th scope="row"><label for="fg-language">' . esc_html__( 'Messages shown in', 'formguard' ) . '</label></th><td><select id="fg-language" name="' . esc_attr( $name ) . '[language]">';
 		$languages = array(
 			'auto' => __( 'Automatic: the site language, else the visitor\'s browser language', 'formguard' ),
@@ -260,7 +281,7 @@ class SettingsPage {
 		foreach ( $languages as $code => $label ) {
 			printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $code ), selected( Options::language(), $code, false ), esc_html( $label ) );
 		}
-		echo '</select></td></tr></table>';
+		echo '</select><p class="description">' . esc_html( $lang_help ) . '</p></td></tr></table>';
 
 		echo '<h2>' . esc_html__( 'Browser signals', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
 		self::checkbox_row( 'signals', __( 'Send basic browser signals with each API check', 'formguard' ), $o );
@@ -300,7 +321,7 @@ class SettingsPage {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			wp_nonce_field( 'formguard_clear_hashes' );
 			echo '<input type="hidden" name="action" value="formguard_clear_hashes">';
-			submit_button( __( 'Clear allowed individual values', 'formguard' ), 'secondary', 'submit', false );
+			submit_button( __( 'Clear allowed individual values', 'formguard' ), 'secondary', 'formguard-clear-hashes', false );
 			echo '</form>';
 		}
 	}
@@ -310,7 +331,9 @@ class SettingsPage {
 	 */
 	private static function render_connection() {
 		echo '<h2>' . esc_html__( 'Protection', 'formguard' ) . '</h2>';
+		echo '<p>' . esc_html__( 'FormGuard helps real visitors fix mistyped or unusable email addresses, phone numbers and web addresses. It is a quality aid, not bot or spam protection.', 'formguard' ) . '</p>';
 		if ( Options::connected() ) {
+			self::render_host_warning();
 			echo '<p class="formguard-active">' . esc_html(
 				sprintf(
 					/* translators: %s: this site's domain */
@@ -321,17 +344,71 @@ class SettingsPage {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			wp_nonce_field( 'formguard_disconnect' );
 			echo '<input type="hidden" name="action" value="formguard_disconnect">';
-			submit_button( __( 'Switch off', 'formguard' ), 'secondary', 'submit', false );
+			submit_button( __( 'Switch off', 'formguard' ), 'secondary', 'formguard-switch-off', false );
 			echo ' <span class="description">' . esc_html__( 'Switching off stops all form checks until you switch FormGuard on again.', 'formguard' ) . '</span>';
 			echo '</form>';
+			self::render_status();
 			return;
 		}
+		self::render_host_warning();
 		echo '<div class="notice notice-warning inline formguard-inactive"><p><strong>' . esc_html__( 'FormGuard is off until you switch it on.', 'formguard' ) . '</strong> ' . esc_html__( 'Until then it checks no forms and sends nothing anywhere. Switching on is free; no account or payment is needed.', 'formguard' ) . '</p></div>';
 		Welcome::disclosure();
 		echo '<p>';
 		Welcome::button();
 		echo '</p>';
 		echo '<p class="description">' . esc_html__( 'You can prepare the settings below now; they take effect once you switch FormGuard on.', 'formguard' ) . '</p>';
+	}
+
+	/**
+	 * Warn when this site's address is not a public host name: the API refuses checks from
+	 * such pages (403 origin_not_allowed), so the script stays silent and nothing is checked.
+	 */
+	private static function render_host_warning() {
+		if ( Options::site_is_public() ) {
+			return;
+		}
+		echo '<div class="notice notice-error inline formguard-host"><p>' . esc_html(
+			sprintf(
+				/* translators: %s: this site's domain, e.g. localhost */
+				__( 'This site\'s address (%s) is not a public host name: it is localhost, an IP address, or a name such as .test, .local or .localhost. The FormGuard API refuses checks from such pages, so nothing is checked here. Use a site with a public domain name (a staging site or a tunnel works).', 'formguard' ),
+				Options::site_domain()
+			)
+		) . '</p></div>';
+	}
+
+	/**
+	 * Status lines while switched on: when the keys were downloaded, when a valid result was
+	 * last verified, and how many submissions arrived without any result.
+	 */
+	private static function render_status() {
+		$format  = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+		$lines   = array();
+		$keys    = Keys::downloaded_at();
+		$lines[] = $keys
+			/* translators: %s: date and time */
+			? sprintf( __( 'Verification keys downloaded: %s.', 'formguard' ), wp_date( $format, $keys ) )
+			: __( 'Verification keys not downloaded yet: until they are, every submission is accepted without a check. FormGuard tries again in the background.', 'formguard' );
+		$last    = (int) get_option( Options::LAST_VERIFIED, 0 );
+		$lines[] = $last
+			/* translators: %s: date and time */
+			? sprintf( __( 'Last valid FormGuard result verified on a submission: %s.', 'formguard' ), wp_date( $format, $last ) )
+			: __( 'No valid FormGuard result verified on a submission yet.', 'formguard' );
+		$u       = Log::unchecked_stats();
+		$lines[] = sprintf(
+			/* translators: 1: number of submissions, 2: number of days */
+			_n( '%1$d submission in the last %2$d days arrived without any FormGuard result (JavaScript off, the script blocked, or a direct post). These are counted, not logged.', '%1$d submissions in the last %2$d days arrived without any FormGuard result (JavaScript off, the script blocked, or a direct post). These are counted, not logged.', $u['n'], 'formguard' ),
+			$u['n'],
+			$u['days']
+		);
+		if ( $u['r'] ) {
+			/* translators: %d: number of submissions */
+			$lines[] = sprintf( _n( '%d of them was refused (strict setting).', '%d of them were refused (strict setting).', $u['r'], 'formguard' ), $u['r'] );
+		}
+		echo '<ul class="formguard-status">';
+		foreach ( $lines as $line ) {
+			echo '<li>' . esc_html( $line ) . '</li>';
+		}
+		echo '</ul>';
 	}
 
 	/**
@@ -431,7 +508,12 @@ class SettingsPage {
 		delete_option( Options::CONNECT_SNOOZE );
 		Options::flush();
 		delete_transient( Keys::REFRESH_LOCK );
-		Keys::fetch(); // Public verification keys; a failure here is retried later.
+		// Public verification keys. On failure, say so (nothing can be verified until they
+		// are downloaded) and retry in the background.
+		if ( null === Keys::fetch() ) {
+			Keys::schedule_refresh();
+			self::back( 'keys_failed' );
+		}
 		self::back( 'connected' );
 	}
 

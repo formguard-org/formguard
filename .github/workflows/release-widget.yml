@@ -1,7 +1,7 @@
 # Publish the widget to npm as `formguard` when a tag widget-vX.Y.Z is pushed.
-# npm trusted publishing (OIDC): no long-lived npm token is stored anywhere. The owner adds this
-# repository + workflow file as a trusted publisher in the package's npm settings
-# (tools/release/README.md in the private repo, step "npm").
+# npm trusted publishing (OIDC): no long-lived npm token is stored anywhere. A maintainer adds
+# this repository + workflow file as a trusted publisher in the package's npm settings
+# (npmjs.com → package → Settings → Trusted Publisher → GitHub Actions, environment npm).
 #
 # Bootstrap: npm configures trusted publishers per existing package, so the very first publish
 # can use a short-lived granular token in the repository secret NPM_BOOTSTRAP_TOKEN. npm tries
