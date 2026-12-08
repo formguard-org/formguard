@@ -89,8 +89,8 @@ class Frontend {
 	 * Site rules for the browser script: only those the admin changed from the spec §5
 	 * defaults (the script has the same defaults built in), plus allowed phone countries.
 	 * Widget names (open/widget/src/config.ts): email.blockTypo/blockParked,
-	 * phone.blockPremiumRate/blockVoip/allowedCountries, url.blockUnreachable/blockParked,
-	 * rules.blockRisky.
+	 * email.blockFree/blockDisposable, phone.blockPremiumRate/blockVoip/allowedCountries,
+	 * url.blockUnreachable/blockParked, rules.blockRisky.
 	 *
 	 * @return object
 	 */
@@ -114,7 +114,16 @@ class Frontend {
 		}
 		$countries = Options::allowed_countries();
 		if ( $countries ) {
+			// The list only (review H1): never a defaultCountry, which would lock every number
+			// to the first country. The API tries each allowed country; the server enforces the
+			// list too, from the token's phone country `c` (Engine::site_rules()).
 			$rules['phone']['allowedCountries'] = $countries;
+		}
+		if ( Options::get( 'business_email' ) ) {
+			$rules['email']['blockFree'] = true;
+		}
+		if ( Options::get( 'accept_disposable' ) ) {
+			$rules['email']['blockDisposable'] = false;
 		}
 		return (object) $rules;
 	}

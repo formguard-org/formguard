@@ -11,7 +11,8 @@ import { PRIORITY } from './generated/messages';
  */
 function riskyRule(type: FieldType, reason: string, cfg: Config): boolean {
   const r = cfg.rules;
-  if (reason === 'free_provider') return false;
+  if (reason === 'free_provider' || reason === 'typo_confirmed') return false;
+  if (reason === 'disposable' && !r.email.blockDisposable) return false;
   const rule = (type === 'email'
     ? { typo_suspected: r.email.blockTypo, parked_domain: r.email.blockParked }
     : type === 'phone'
@@ -34,23 +35,31 @@ export function primaryReason(reasons: string[], hasSuggestion = true): string {
 /**
  * The reasons a field blocks for (empty: it does not block), decided by the API's `status`
  * (spec §5 blocking table): `invalid` always blocks — for all its reasons except the
- * informational `free_provider` (the message is picked from them); `risky` blocks for the
+ * informational `free_provider` / `typo_confirmed` (the message is picked from them); the
+ * optional site rules (spec §5) let `disposable` pass and make `free_provider` block; `risky` blocks for the
  * reasons whose site rule is on; `valid` and `unknown` never block. The widget keeps no list of
  * its own saying which reasons are "hard": e.g. URL `domain_not_found` blocks because the API
  * says `invalid`, a typo because the API says `risky` and `blockTypo` is on.
  */
 export function blockingReasons(v: Verdict, type: FieldType, cfg: Config): string[] {
+  const e = cfg.rules.email;
+  let out: string[] = [];
   if (v.status === 'invalid') {
-    const rs = v.reasons.filter((r) => r !== 'free_provider');
-    return rs.length ? rs : ['invalid']; // no reason given: the generic message
-  }
-  if (v.status === 'risky') return v.reasons.filter((r) => riskyRule(type, r, cfg));
-  return [];
+    out = v.reasons.filter((r) => r !== 'free_provider' && r !== 'typo_confirmed' && (r !== 'disposable' || e.blockDisposable));
+    // `invalid` with no blocking reason left: the generic message -- unless the only one was
+    // `disposable` and the site accepts disposable addresses.
+    if (!out.length && (e.blockDisposable || !v.reasons.includes('disposable'))) out = ['invalid'];
+  } else if (v.status === 'risky') out = v.reasons.filter((r) => riskyRule(type, r, cfg));
+  // Optional site rule "business addresses only": a free provider blocks unless the API could
+  // not complete the check (`unknown` never blocks).
+  if (type === 'email' && e.blockFree && v.status !== 'unknown' && v.reasons.includes('free_provider')) out.push('free_provider');
+  return out;
 }
 
 /**
  * Verdict from the API result for a field. `allowedCountries` is applied to the region the API
- * found for a phone number (details.region): a site rule on API data, not a check of our own.
+ * found for a phone number (details.region): a site rule on API data, not a check of our own
+ * (the API also reports `country_not_allowed` itself, as it receives the list, spec §4).
  */
 export function makeVerdict(type: FieldType, api: ApiResult, cfg: Config): Verdict {
   const reasons = Array.isArray(api.reasons) ? api.reasons.slice() : [];

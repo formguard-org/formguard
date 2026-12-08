@@ -132,6 +132,10 @@ class FieldVerdict:
     reasons: List[str] = field(default_factory=list)
     """API reason codes from the token when bound."""
     status_accepted: bool = True
+    country: Optional[str] = None
+    """Phone only, when bound: the number's country as the API resolved it (token ``c``, ISO
+    3166-1 alpha-2), present whenever the API read a valid number; None otherwise and in tokens
+    from an API before 2026-12-08 (spec §6)."""
 
     def is_problem(self) -> bool:
         """True when this field blocks acceptance of the token."""
@@ -301,6 +305,8 @@ def _bind_field(entries: List[Any], name: str, ftype: str, value: str, accept: s
         status = e.get("s") if isinstance(e.get("s"), str) else "unknown"
         r = e.get("r")
         reasons = [x for x in r if isinstance(x, str)] if isinstance(r, list) else []
-        return FieldVerdict(name, ftype, BOUND, status, reasons, status in accept)
+        c = e.get("c")
+        country = c if ftype == "phone" and isinstance(c, str) and re.fullmatch(r"[A-Z]{2}", c) else None
+        return FieldVerdict(name, ftype, BOUND, status, reasons, status in accept, country)
     return FieldVerdict(name, ftype, DOMAIN_MISMATCH if same_hash else HASH_MISMATCH if same_type
                         else TYPE_MISMATCH if same_name else MISSING)

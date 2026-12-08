@@ -47,7 +47,7 @@ class Privacy {
 		}
 		$sent = esc_html__( 'When you fill in a form, your browser sends the following to the FormGuard check service (formguard.org): the domain of your email address and a one-way hash of the address (never the address itself), the phone numbers and web addresses you enter, the names and types of those form fields, and the address of the page. Like any request on the web, it also carries your IP address and the usual browser headers (such as browser type, language and the referring page).', 'formguard' );
 		if ( Options::get( 'signals' ) ) {
-			$sent .= ' ' . esc_html__( 'It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts; no check result depends on them.', 'formguard' );
+			$sent .= ' ' . esc_html__( 'It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts. The time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them.', 'formguard' );
 		}
 		/* translators: 1: privacy policy URL, 2: terms URL */
 		$links = __( 'Message text is never sent. See the <a href="%1$s">FormGuard privacy policy</a> and <a href="%2$s">terms</a>.', 'formguard' );

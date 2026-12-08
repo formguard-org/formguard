@@ -100,6 +100,14 @@ Token reasons: `malformed`, `unknown_kid`, `bad_signature`, `bad_version`, `not_
 `expired`, `site_mismatch`; field reasons: `field_missing`, `type_mismatch`, `hash_mismatch`,
 `domain_mismatch`, `unhashable`, `status_rejected`.
 
+**Phone country (`c`, spec §6, since 2026-12-08).** A bound phone field's verdict exposes the
+token's `c` as `r.field("tel").country`: the number's country (ISO 3166-1 alpha-2) whenever the API read a
+valid number, else `None` (also in tokens from an earlier API). A site that accepts phone
+numbers from some countries only can check it itself: a `r.field("tel").country` not on its list is not allowed,
+and a `valid` / `risky` phone verdict without one should be treated as not allowed too (spec §6;
+the WordPress plugin does exactly this). The one-call helpers do not apply a country list yet:
+their policy takes the API's status and reasons only, so a list option is a planned follow-up.
+
 CLI: `python -m formguard_verify vectors` and
 `python -m formguard_verify token --keys keys.json --site example.com --token T [--field n:t:v]`.
 

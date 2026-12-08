@@ -243,3 +243,20 @@ def test_keystore_network_error_is_swallowed():
     def boom(url, timeout):
         raise OSError("down")
     assert KeyStore(fetch=boom).key_set().is_empty()
+
+
+def test_phone_country(key, verifier):
+    """Token `c` (spec §6, 2026-12-08): the phone number's country, exposed as `country`."""
+    p = payload()
+    p["f"][1]["c"] = "NL"
+    r = verifier().verify(key.sign(p), fields())
+    assert r.field("tel").country == "NL" and r.field("your-email").country is None
+    # absent (older API) or malformed: None; never on another type
+    assert verifier().verify(key.sign(payload()), fields()).field("tel").country is None
+    for bad in ("nl", "NLD", 31, None):
+        p = payload()
+        p["f"][1]["c"] = bad
+        assert verifier().verify(key.sign(p), fields()).field("tel").country is None
+    p = payload()
+    p["f"][0]["c"] = "NL"
+    assert verifier().verify(key.sign(p), fields()).field("your-email").country is None

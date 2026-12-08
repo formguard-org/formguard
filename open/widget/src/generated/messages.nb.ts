@@ -3,12 +3,13 @@
 
 export const messages: Record<string, string> = {
   email_typo: 'Mente du {suggestion}?',
+  email_keep: 'Bruk adressen min likevel',
   email_syntax: 'Skriv inn en e-postadresse som navn@eksempel.no.',
   email_disposable: 'Dette ser ut som en midlertidig innboks. Bruk en adresse du beholder, så svaret vårt når frem til deg.',
   email_free: 'Dette skjemaet krever en jobb-e-postadresse. Bruk den fra bedriften din.',
   email_gibberish: 'Sjekk denne e-postadressen en gang til.',
   email_domain: 'Denne adressen kan ikke motta e-post. Sjekk delen etter @.',
-  phone_invalid: 'Sjekk telefonnummeret. Fra utlandet? Begynn med landskoden, f.eks. +46.',
+  phone_invalid: 'Sjekk telefonnummeret. Fra utlandet? Begynn med + og landskoden.',
   phone_country: 'Beklager, dette skjemaet godtar ikke telefonnumre fra dette landet.',
   phone_type: 'Skriv inn et mobil- eller fasttelefonnummer.',
   url_invalid: 'Skriv inn en nettadresse som eksempel.no.',

@@ -227,7 +227,7 @@ class Engine {
 				|| ( '' !== $entry['d'] && self::domain_listed( $entry['d'], Options::allow_domains() ) ) ) {
 				continue; // The site's allow-list lets it through (the script does not block it either).
 			}
-			$blocking = $this->policy()->blocking( $entry['t'], $entry['r'], $entry['s'] );
+			$blocking = self::site_rules( $entry['t'], $entry['r'], $entry['s'], $this->policy()->blocking( $entry['t'], $entry['r'], $entry['s'] ), $entry['c'] );
 			if ( ! $blocking ) {
 				continue;
 			}
@@ -251,7 +251,7 @@ class Engine {
 	 * One well-formed entry of a verified token's `f` list, or null.
 	 *
 	 * @param mixed $e Entry.
-	 * @return array{n: string, t: string, h: string, d: string, s: string, r: string[]}|null
+	 * @return array{n: string, t: string, h: string, d: string, s: string, r: string[], c: string|null}|null
 	 */
 	private static function report_entry( $e ) {
 		if ( ! is_array( $e ) || ! is_string( $e['n'] ?? null ) || '' === $e['n'] || ! in_array( $e['t'] ?? null, self::TYPES, true )
@@ -266,6 +266,8 @@ class Engine {
 			}
 		}
 		$domain = 'email' === $e['t'] && is_string( $e['d'] ?? null ) ? Options::clean_domain( $e['d'] ) : '';
+		// The phone number's country (token `c`, spec §6), when the API read a valid number.
+		$country = 'phone' === $e['t'] && is_string( $e['c'] ?? null ) && preg_match( '/^[A-Z]{2}$/', $e['c'] ) ? $e['c'] : null;
 		return array(
 			'n' => mb_substr( $e['n'], 0, 191, 'UTF-8' ),
 			't' => $e['t'],
@@ -273,6 +275,7 @@ class Engine {
 			'd' => $domain,
 			's' => $e['s'],
 			'r' => array_slice( array_values( array_unique( $reasons ) ), 0, 10 ),
+			'c' => $country,
 		);
 	}
 
@@ -317,6 +320,67 @@ class Engine {
 	}
 
 	/**
+	 * The optional site settings (spec §5, owner decision 2026-12-08, all off by default) over
+	 * the SDK Policy's answer, from the reasons in the verdict token, so a visitor who skips the
+	 * browser script meets the same rules:
+	 *  - business_email: an answered address from a free provider (`free_provider`) blocks;
+	 *  - accept_disposable: `disposable` no longer blocks (other reasons of an invalid answer do);
+	 *  - allowed phone countries (review M2): the browser script sends the list with the number,
+	 *    so the API's `country_not_allowed` is normally in the token already. The server does
+	 *    not rely on that request (a visitor can send a check without the list): it checks the
+	 *    token's own phone country `c` against Options::allowed_countries(). A country not on the
+	 *    list blocks with `country_not_allowed`. A token entry WITHOUT `c` for a phone field, on a
+	 *    site with a list, blocks when the token says the number is valid (`valid` or
+	 *    `risky`): the API signs `c` for every number it read as valid, so a valid verdict
+	 *    without one comes from an API before 2026-12-08 and cannot show the number is allowed
+	 *    (fail closed). The same for `country_unknown` without `c`: the API could not tell the
+	 *    country, so nothing shows the number is on the list (an API that received the list
+	 *    never answers it: it tries every listed country). Otherwise, without `c` and not valid
+	 *    (`invalid` or another `unknown`), the API's status decides as before: an invalid number
+	 *    blocks by its own reasons, any other `unknown` never blocks.
+	 * Same rules as the browser script (open/widget/src/verdict.ts blockingReasons(), which
+	 * applies the list to `details.region`).
+	 *
+	 * @param string      $type     Field type.
+	 * @param string[]    $reasons  API reasons from the token.
+	 * @param string      $status   API status from the token.
+	 * @param string[]    $blocking The Policy's blocking reasons.
+	 * @param string|null $country  Phone only: the token's `c` (null when absent).
+	 * @return string[]
+	 */
+	public static function site_rules( $type, array $reasons, $status, array $blocking, $country = null ) {
+		if ( 'phone' === $type ) {
+			$list = Options::allowed_countries();
+			// No `c`: a valid/risky number (an API before 2026-12-08) or one whose country the
+			// API could not tell (`country_unknown`) is not shown to be on the list, so it blocks.
+			if ( $list && ! in_array( 'country_not_allowed', $blocking, true )
+				&& ( null !== $country ? ! in_array( $country, $list, true )
+					: in_array( $status, array( 'valid', 'risky' ), true ) || in_array( 'country_unknown', $reasons, true ) ) ) {
+				$blocking   = array_values( array_diff( $blocking, array( 'invalid' ) ) );
+				$blocking[] = 'country_not_allowed';
+			}
+			return $blocking;
+		}
+		if ( 'email' !== $type ) {
+			return $blocking;
+		}
+		if ( Options::get( 'accept_disposable' ) && in_array( 'disposable', $reasons, true ) ) {
+			$blocking = array_values( array_diff( $blocking, array( 'disposable' ) ) );
+			// Policy gives the generic ['invalid'] when only informational reasons remain.
+			$other = array_diff( $reasons, array( 'disposable', 'free_provider', 'typo_confirmed' ) );
+			if ( ! $other ) {
+				$blocking = array_values( array_diff( $blocking, array( 'invalid' ) ) );
+			}
+		}
+		if ( Options::get( 'business_email' ) && 'unknown' !== $status && in_array( 'free_provider', $reasons, true )
+			&& ! in_array( 'free_provider', $blocking, true ) ) {
+			$blocking   = array_values( array_diff( $blocking, array( 'invalid' ) ) );
+			$blocking[] = 'free_provider';
+		}
+		return $blocking;
+	}
+
+	/**
 	 * The site's rules over the API status (spec §5 table), from the PHP SDK.
 	 *
 	 * @return Policy
@@ -354,7 +418,7 @@ class Engine {
 			$o->source  = 'api';
 			$o->status  = (string) $fv->status;
 			$o->reasons = array_values( array_unique( $fv->reasons ) );
-			$blocking   = $this->policy()->blocking( $f->type, $fv->reasons, (string) $fv->status );
+			$blocking   = self::site_rules( $f->type, $fv->reasons, (string) $fv->status, $this->policy()->blocking( $f->type, $fv->reasons, (string) $fv->status ), isset( $fv->country ) ? $fv->country : null );
 		} elseif ( $fv && 'email' === $f->type && FieldVerdict::UNHASHABLE === $fv->binding && ! Email::isUnsupported( $value ) ) {
 			// A valid token, but the submitted address cannot be hashed: not an address the API
 			// could have checked (v2 contract §6: unhashable email = syntax). An address that is

@@ -115,6 +115,12 @@ export interface FieldVerdict {
   reasons: string[];
   /** The status is one the caller accepts. */
   statusAccepted: boolean;
+  /**
+   * Phone only, when bound: the number's country as the API resolved it (token `c`, ISO 3166-1
+   * alpha-2), present whenever the API read a valid number; null otherwise and in tokens from an
+   * API before 2026-12-08 (spec §6).
+   */
+  country: string | null;
 }
 
 /** True when this field blocks acceptance of the token. */
@@ -283,7 +289,7 @@ const FIELD_REASON = {
 } as const;
 
 function verdict(name: string, type: string, binding: Binding): FieldVerdict {
-  return { name, type, binding, status: null, reasons: [], statusAccepted: true };
+  return { name, type, binding, status: null, reasons: [], statusAccepted: true, country: null };
 }
 
 function bindField(entries: unknown[], name: string, type: string, value: string, accept: Set<string>): FieldVerdict {
@@ -322,6 +328,7 @@ function bindField(entries: unknown[], name: string, type: string, value: string
     fv.status = typeof e.s === 'string' ? e.s : 'unknown';
     fv.reasons = Array.isArray(e.r) ? e.r.filter((x): x is string => typeof x === 'string') : [];
     fv.statusAccepted = accept.has(fv.status);
+    if (type === 'phone' && typeof e.c === 'string' && /^[A-Z]{2}$/.test(e.c)) fv.country = e.c;
     return fv;
   }
   return verdict(name, type,

@@ -9,8 +9,8 @@ export function defaults(): Config {
     mode: 'active',
     rules: {
       // open/spec/README.md §5: typo and premium-rate on, every other risky rule off.
-      email: { blockTypo: true, blockParked: false },
-      phone: { allowedCountries: [], blockVoip: false, blockPremiumRate: true },
+      email: { blockTypo: true, blockParked: false, blockDisposable: true, blockFree: false },
+      phone: { allowedCountries: [], defaultCountry: '', blockVoip: false, blockPremiumRate: true },
       url: { blockUnreachable: false, blockParked: false },
       blockRisky: false,
     },
@@ -54,8 +54,62 @@ export function mergeConfig(...parts: (PartialConfig | undefined | null)[]): Con
   const low = (x: unknown) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string').map((v: string) => v.toLowerCase().replace(/^[@.]+|\.$/g, '')) : []);
   c.allow = { domains: low(al.domains), hashes: low(al.hashes), url: typeof al.url === 'string' ? al.url : '' };
   c.report = typeof c.report === 'string' ? c.report : '';
-  c.rules.phone.allowedCountries = c.rules.phone.allowedCountries.map((x) => x.toUpperCase());
+  const ph = c.rules.phone;
+  ph.allowedCountries = codes(ph.allowedCountries || []);
+  ph.defaultCountry = codes([ph.defaultCountry])[0] || '';
   return c;
+}
+
+const on = (v: string | null) => v !== null && !/^(0|false|no|off)$/i.test(v);
+/** A country code the browser knows as a region (Intl.DisplayNames; without it every code). */
+const known = (c: string) => {
+  try {
+    return !!new Intl.DisplayNames('en', { type: 'region', fallback: 'none' }).of(c);
+  } catch {
+    return true;
+  }
+};
+/**
+ * `NL, be, UK` (or a list) -> ['NL', 'BE', 'GB'] (review M1): ISO 3166-1 alpha-2 only, `UK` read
+ * as `GB`; alpha-3, names, groupings (EU, UN) and unknown codes are dropped. Empty = no limit.
+ */
+export const codes = (v: unknown): string[] => [...new Set((Array.isArray(v) ? v : String(v).split(/[\s,;]+/))
+  .map((x) => String(x).trim().toUpperCase().replace(/^UK$/, 'GB'))
+  .filter((x) => /^[A-Z]{2}$/.test(x) && !/^(E[UZ]|UN|ZZ|Q|X[^K])/.test(x) && known(x)))];
+
+/**
+ * The three simple site settings, from the script URL's query (`formguard.min.js?country_code=NL,BE
+ * &business_email=1&disposable_email=1`) or the same names as data- attributes on the tag
+ * (`data-country-code`, `data-business-email`, `data-disposable-email`). The URL wins over every
+ * other source. `country_code`: phone numbers from these countries only (sent as the field's
+ * `allowed_countries`, never as its `country`: the API tries every one of them, review H1); a
+ * value with no valid code changes nothing (review L6). `business_email=1`: free-provider
+ * addresses block. `disposable_email=1`: disposable addresses are accepted.
+ */
+export function simpleSettings(get: (name: string) => string | null): PartialConfig {
+  const out: PartialConfig = {};
+  const email: Partial<Config['rules']['email']> = {};
+  const b = get('business_email');
+  const d = get('disposable_email');
+  const cc = get('country_code');
+  if (b !== null) email.blockFree = on(b);
+  if (d !== null) email.blockDisposable = !on(d);
+  out.rules = { email };
+  const list = codes(cc || '');
+  if (list.length) out.rules.phone = { allowedCountries: list };
+  return out;
+}
+
+/** simpleSettings() from a script URL's query string ({} for no URL or no query). */
+export function configFromUrl(src: string | null | undefined): PartialConfig {
+  let q: URLSearchParams;
+  if (!src) return {}; // never the page's own address
+  try {
+    q = new URL(src, location.href).searchParams;
+  } catch {
+    return {};
+  }
+  return simpleSettings((n) => q.get(n));
 }
 
 /** Config from data- attributes on the <script> tag or a form. */
@@ -91,6 +145,8 @@ export function configFromAttributes(el: Element | null): PartialConfig {
   if (countries) {
     out.rules = { ...out.rules, phone: { ...out.rules?.phone, allowedCountries: countries.split(/[\s,]+/).filter(Boolean) } };
   }
+  const simple = simpleSettings((n) => a('data-' + n.replace('_', '-'))).rules!;
+  out.rules = { ...out.rules, email: { ...out.rules?.email, ...simple.email }, phone: { ...out.rules?.phone, ...simple.phone } };
   return out;
 }
 

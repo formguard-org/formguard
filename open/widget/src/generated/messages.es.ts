@@ -3,12 +3,13 @@
 
 export const messages: Record<string, string> = {
   email_typo: '¿Quisiste decir {suggestion}?',
+  email_keep: 'Usar mi dirección de todos modos',
   email_syntax: 'Introduce una dirección de correo como nombre@ejemplo.com.',
   email_disposable: 'Parece un buzón temporal. Usa una dirección que vayas a conservar para que te llegue nuestra respuesta.',
   email_free: 'Este formulario necesita una dirección de correo del trabajo. Usa la de tu empresa.',
   email_gibberish: 'Revisa de nuevo esta dirección de correo.',
   email_domain: 'Esta dirección no puede recibir correo. Revisa la parte después de la @.',
-  phone_invalid: 'Revisa este número de teléfono. ¿Desde el extranjero? Empieza con el prefijo de tu país, p. ej. +52.',
+  phone_invalid: 'Revisa este número de teléfono. ¿Desde el extranjero? Empieza con + y el prefijo de tu país.',
   phone_country: 'Lo sentimos, este formulario no acepta números de teléfono de este país.',
   phone_type: 'Introduce un número móvil o fijo.',
   url_invalid: 'Introduce una dirección web como ejemplo.com.',

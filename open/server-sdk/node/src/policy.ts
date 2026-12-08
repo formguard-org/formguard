@@ -4,10 +4,10 @@
 // (open/widget/src/verdict.ts blockingReasons()/riskyRule(), defaults from
 // open/widget/src/config.ts defaults()); ported from open/server-sdk/python/src/formguard_verify/policy.py:
 //
-//  - `invalid` always blocks, for all its reasons except the informational `free_provider`
+//  - `invalid` always blocks, for all its reasons except the informational `free_provider` and `typo_confirmed`
 //    (no reason given: `invalid`);
 //  - `risky` blocks for the reasons whose site rule is on; a risky reason not in the table
-//    (added later) blocks only with blockRisky; `free_provider` never blocks;
+//    (added later) blocks only with blockRisky; `free_provider` and `typo_confirmed` never block;
 //  - `valid` and `unknown` never block.
 //
 // Unknown rule names (also the v1 blockRole / blockGibberish, removed with their reasons) are
@@ -46,7 +46,7 @@ export const DEFAULT_RULES: Readonly<Record<PolicyRuleName, boolean>> = {
 };
 
 const ALIASES: Record<string, PolicyRuleName> = { blockTypo: 'blockTypos' }; // the widget's name
-const INFORMATIONAL = ['free_provider'];
+const INFORMATIONAL = ['free_provider', 'typo_confirmed'];
 
 export class Policy {
   readonly rules: Record<PolicyRuleName, boolean>;

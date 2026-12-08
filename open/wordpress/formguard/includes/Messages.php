@@ -22,6 +22,7 @@ class Messages {
 	 */
 	const KEYS = array(
 		'email_typo',
+		'email_keep',
 		'email_syntax',
 		'email_disposable',
 		'email_free',
@@ -51,6 +52,7 @@ class Messages {
 			'parked_domain'    => 'email_domain',
 			'disposable'       => 'email_disposable',
 			'free_provider'    => 'email_free',
+			'typo_confirmed'   => 'generic',
 		),
 		'phone' => array(
 			'unparseable'         => 'phone_invalid',
@@ -60,6 +62,7 @@ class Messages {
 			'country_not_allowed' => 'phone_country',
 			'voip'                => 'phone_type',
 			'premium_rate'        => 'phone_type',
+			'country_unknown'     => 'phone_invalid',
 		),
 		'url'   => array(
 			'syntax'             => 'url_invalid',
@@ -114,7 +117,9 @@ class Messages {
 		'unreachable',
 		'voip',
 		'premium_rate',
+		'country_unknown',
 		'free_provider',
+		'typo_confirmed',
 		'unverified',
 	);
 
@@ -127,12 +132,13 @@ class Messages {
 		return array(
 			/* translators: {suggestion} is replaced by the corrected email address, e.g. john@gmail.com. Keep {suggestion} untranslated. */
 			'email_typo'       => __( 'Did you mean {suggestion}?', 'formguard' ),
+			'email_keep'       => __( 'Use my address anyway', 'formguard' ),
 			'email_syntax'     => __( 'Please enter an email address like name@example.com.', 'formguard' ),
 			'email_disposable' => __( 'This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you.', 'formguard' ),
 			'email_free'       => __( 'This form needs a work email address. Please use the one from your company.', 'formguard' ),
 			'email_gibberish'  => __( 'Please double-check this email address.', 'formguard' ),
 			'email_domain'     => __( 'This address can’t receive email. Please check the part after the @.', 'formguard' ),
-			'phone_invalid'    => __( 'Please check this phone number. From abroad? Start with your country code, e.g. +44.', 'formguard' ),
+			'phone_invalid'    => __( 'Please check this phone number. From abroad? Start with + and your country code.', 'formguard' ),
 			'phone_country'    => __( 'Sorry, this form doesn’t accept phone numbers from this country.', 'formguard' ),
 			'phone_type'       => __( 'Please enter a mobile or landline number.', 'formguard' ),
 			'url_invalid'      => __( 'Please enter a web address like example.com.', 'formguard' ),

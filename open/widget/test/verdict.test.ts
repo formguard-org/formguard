@@ -3,7 +3,7 @@
 // status; `risky` blocks only for reasons whose site rule is on; no widget list of "hard" reasons.
 import { describe, it, expect } from 'vitest';
 import { blockingReasons, makeVerdict } from '../src/verdict';
-import { configFromAttributes, mergeConfig } from '../src/config';
+import { codes, configFromAttributes, configFromUrl, mergeConfig } from '../src/config';
 import type { FieldType, PartialConfig, Status } from '../src/types';
 
 const verdict = (type: FieldType, status: Status, reasons: string[], cfg: PartialConfig = {}, details = {}) =>
@@ -61,10 +61,18 @@ describe('blocking table (spec §5)', () => {
     expect(verdict('email', 'risky', ['free_provider'], { rules: { blockRisky: true } }).blocking).toBe(false);
   });
 
-  it('the deprecated blockDisposable / blockFree are ignored: the API status decides', () => {
+  it('optional site rules (owner decision 2026-12-08): business addresses only, accept disposable', () => {
+    // defaults: disposable blocks, a free provider does not
+    expect(verdict('email', 'invalid', ['disposable']).blocking).toBe(true);
+    expect(verdict('email', 'valid', ['free_provider']).blocking).toBe(false);
     const cfg = { rules: { email: { blockDisposable: false, blockFree: true } } };
-    expect(verdict('email', 'invalid', ['disposable'], cfg).blocking).toBe(true);
-    expect(verdict('email', 'valid', ['free_provider'], cfg).blocking).toBe(false);
+    expect(verdict('email', 'invalid', ['disposable'], cfg).blocking).toBe(false);
+    expect(verdict('email', 'invalid', ['disposable', 'no_mx'], cfg).blocking).toBe(true); // other reasons still block
+    expect(verdict('email', 'valid', ['free_provider'], cfg).blocking).toBe(true);
+    expect(verdict('email', 'unknown', ['free_provider'], cfg).blocking).toBe(false); // unknown never blocks
+    expect(blockingReasons(verdict('email', 'valid', ['free_provider'], cfg), 'email', mergeConfig(cfg as never))).toEqual(['free_provider']);
+    // typo_confirmed (use my address anyway) never blocks
+    expect(verdict('email', 'valid', ['typo_confirmed']).blocking).toBe(false);
   });
 
   it('URL domain_not_found and email typos follow the API status, not a widget list', () => {
@@ -91,18 +99,73 @@ describe('data-block', () => {
     s.setAttribute('data-block', 'role parked voip disposable free gibberish');
     s.setAttribute('data-allowed-countries', 'nl be');
     const r = mergeConfig(configFromAttributes(s)).rules;
-    expect(r.email).toEqual({ blockTypo: false, blockParked: true });
-    expect(r.phone).toEqual({ allowedCountries: ['NL', 'BE'], blockVoip: true, blockPremiumRate: false });
+    // `disposable` and `free` in data-block keep their old meaning: none (see data-business-email)
+    expect(r.email).toEqual({ blockTypo: false, blockParked: true, blockDisposable: true, blockFree: false });
+    expect(r.phone).toEqual({ allowedCountries: ['NL', 'BE'], defaultCountry: '', blockVoip: true, blockPremiumRate: false });
     expect(r.url).toEqual({ blockUnreachable: false, blockParked: true });
     expect(r.blockRisky).toBe(false);
   });
   it('without data-block the spec defaults apply', () => {
     const r = mergeConfig(configFromAttributes(document.createElement('script'))).rules;
     expect(r).toEqual({
-      email: { blockTypo: true, blockParked: false },
-      phone: { allowedCountries: [], blockVoip: false, blockPremiumRate: true },
+      email: { blockTypo: true, blockParked: false, blockDisposable: true, blockFree: false },
+      phone: { allowedCountries: [], defaultCountry: '', blockVoip: false, blockPremiumRate: true },
       url: { blockUnreachable: false, blockParked: false },
       blockRisky: false,
     });
+  });
+});
+
+describe('simple settings: script URL query and data- attributes', () => {
+  it('country_code, business_email, disposable_email from the script URL', () => {
+    const r = mergeConfig(configFromUrl('https://formguard.org/v1/formguard.min.js?country_code=nl,BE&business_email=1&disposable_email=1')).rules;
+    expect(r.phone.allowedCountries).toEqual(['NL', 'BE']);
+    // review H1: the list never locks to its first entry (no default country)
+    expect(r.phone.defaultCountry).toBe('');
+    expect(r.email.blockFree).toBe(true);
+    expect(r.email.blockDisposable).toBe(false);
+  });
+  it('0 / false / off switch a setting off; junk country codes are dropped; no query = no change', () => {
+    const r = mergeConfig(configFromUrl('/js/formguard.min.js?ver=0.3.0&business_email=0&disposable_email=off&country_code=NLD,xx')).rules;
+    expect(r.email.blockFree).toBe(false);
+    expect(r.email.blockDisposable).toBe(true);
+    expect(r.phone.allowedCountries).toEqual([]);
+    expect(configFromUrl('https://formguard.org/v1/formguard.min.js')).toEqual({ rules: { email: {} } });
+    expect(configFromUrl('')).toEqual({}); // never the page's own address
+    expect(configFromUrl(null)).toEqual({});
+  });
+  it('the same names as data- attributes; the URL wins over attributes and window.formguard', () => {
+    const s = document.createElement('script');
+    s.setAttribute('data-country-code', 'DE');
+    s.setAttribute('data-business-email', '1');
+    const attrs = configFromAttributes(s);
+    expect(mergeConfig(attrs).rules.phone).toMatchObject({ allowedCountries: ['DE'], defaultCountry: '' });
+    expect(mergeConfig(attrs).rules.email.blockFree).toBe(true);
+    const js = { rules: { email: { blockFree: true }, phone: { allowedCountries: ['FR'] } } };
+    const r = mergeConfig(attrs, js, configFromUrl('x.js?business_email=0&country_code=BE')).rules;
+    expect(r.email.blockFree).toBe(false);
+    expect(r.phone).toMatchObject({ allowedCountries: ['BE'], defaultCountry: '' });
+  });
+  it('codes are normalised: ISO2 only, UK -> GB, unknown codes and groupings dropped (review M1)', () => {
+    expect(codes('nl, uk;GB  be,NLD,Belgium,XX,EU,UN,ZZ,QO,XK,1')).toEqual(['NL', 'GB', 'BE', 'XK']);
+    expect(codes(['de', ' at ', 'uk', 7, null])).toEqual(['DE', 'AT', 'GB']);
+    const r = mergeConfig({ rules: { phone: { allowedCountries: ['uk', 'xx'], defaultCountry: 'uk' } } }).rules.phone;
+    expect(r).toMatchObject({ allowedCountries: ['GB'], defaultCountry: 'GB' });
+    // nothing valid left: no restriction
+    expect(mergeConfig({ rules: { phone: { allowedCountries: ['XX', 'EU'] } } }).rules.phone.allowedCountries).toEqual([]);
+  });
+  it('a country_code that parses to nothing does not override other config (review L6)', () => {
+    const js = { rules: { phone: { allowedCountries: ['FR'] } } };
+    for (const q of ['country_code=', 'country_code=xx', 'country_code=NLD,Belgium', 'country_code=0']) {
+      expect(mergeConfig(js, configFromUrl('x.js?' + q)).rules.phone.allowedCountries, q).toEqual(['FR']);
+    }
+    const s = document.createElement('script');
+    s.setAttribute('data-allowed-countries', 'de');
+    expect(mergeConfig(configFromAttributes(s), configFromUrl('x.js?country_code=zz')).rules.phone.allowedCountries).toEqual(['DE']);
+  });
+  it('the old data-allowed-countries / allowedCountries keep their meaning (no default country)', () => {
+    const s = document.createElement('script');
+    s.setAttribute('data-allowed-countries', 'nl be');
+    expect(mergeConfig(configFromAttributes(s)).rules.phone).toMatchObject({ allowedCountries: ['NL', 'BE'], defaultCountry: '' });
   });
 });

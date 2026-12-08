@@ -41,6 +41,32 @@ form:
         data-forms="#login-box=off"></script>
 ```
 
+Three optional site settings (all off by default; spec §5.2) go on the script address itself,
+so a copy-paste snippet carries them:
+
+```html
+<script src="https://formguard.org/v1/formguard.min.js?country_code=NL,BE&business_email=1&disposable_email=1"
+        defer referrerpolicy="origin"></script>
+```
+
+| Parameter | Effect |
+|---|---|
+| `country_code=NL` or `country_code=NL,BE` | phone numbers only from these countries: a number written without a country code is tried in every one of them (the list never locks to its first entry). ISO 3166-1 alpha-2 codes; `UK` is read as `GB`; other values are dropped, and a value with no valid code changes nothing |
+| `business_email=1` | only business addresses: a free provider (gmail.com, outlook.com, …) blocks |
+| `disposable_email=1` | accept disposable (temporary inbox) addresses |
+
+The same names work as `data-` attributes (`data-country-code="NL,BE"`, `data-business-email="1"`,
+`data-disposable-email="1"`). The widget reads them from its own `<script src>` (the ESM build:
+from `import.meta.url`), never from the page's address. `0`, `false`, `no`, `off` switch a
+setting off. The script address wins over every other source.
+
+**Content Security Policy.** A site with a CSP must allow the script and the API call:
+`script-src https://formguard.org` (the core and its lazy chunks load from there) and
+`connect-src https://api.formguard.org`. A self-hosted copy needs its own origin in
+`script-src` instead, and still `connect-src https://api.formguard.org`. A `<style>` element is
+added for the messages; with a strict `style-src` give the script tag a `nonce` (the widget
+copies it to its `<style>`).
+
 npm / bundlers:
 
 ```js
@@ -59,7 +85,9 @@ own URL is unknown).
 
 Everything is optional. Sources, later wins: built-in defaults → `data-` attributes on the
 `<script>` tag → `window.formguard = {…}` set before the script loads (then replaced by the API
-object) → `init({…})` for the ESM build. `fields` and `forms` from several sources are merged.
+object) → `init({…})` for the ESM build → the query of the script's own address
+(`country_code`, `business_email`, `disposable_email`, above). `fields` and `forms` from several
+sources are merged.
 
 ```js
 window.formguard = {
@@ -77,9 +105,13 @@ window.formguard = {
   chunkBase: '',                       // where the formguard.*.min.js chunks live
   allow: { domains: [], url: '' },     // the site's allow-list: never blocks, no message (below)
   report: '',                          // same-origin URL told about stopped submits (below)
-  rules: {                             // which `risky` reasons block (spec §5); `invalid` always blocks
-    email: { blockTypo: true, blockParked: false },
-    phone: { allowedCountries: [], blockVoip: false, blockPremiumRate: true },   // ISO 3166-1 alpha-2; browser only
+  rules: {                             // which reasons block (spec §5, §5.2)
+    email: { blockTypo: true, blockParked: false,
+             blockDisposable: true,    // false = accept disposable addresses (disposable_email=1)
+             blockFree: false },       // true = business addresses only (business_email=1)
+    phone: { allowedCountries: [],     // ISO 3166-1 alpha-2 (UK = GB, others dropped); sent to the API, so it is in the token
+             defaultCountry: '',       // optional: LOCKS every phone field to one country (like data-formguard-country); country_code does not set it
+             blockVoip: false, blockPremiumRate: true },
     url:   { blockUnreachable: false, blockParked: false },
     blockRisky: false,                 // a risky reason with no rule of its own (added later)
   },
@@ -94,7 +126,9 @@ window.formguard = {
 | `data-debug` | `<script>` | debug view (same as `?formguard-debug`) |
 | `data-lang`, `data-mode`, `data-chunk-base`, `data-api` | `<script>` | as above |
 | `data-block="typo premium_rate parked"` | `<script>` | risky rules: each listed word (`typo`, `parked`, `voip`, `premium_rate`, `unreachable`, `risky`) on, every one not listed off; other words are ignored |
-| `data-allowed-countries="US CA"` | `<script>` | phone allowed countries (applied in the browser only: the server SDKs and the WordPress plugin do not enforce it, so a submission without the script is not held to it) |
+| `data-country-code="NL,BE"` | `<script>` | phone countries, as `country_code=` on the script address (no default country) |
+| `data-business-email="1"`, `data-disposable-email="1"` | `<script>` | as `business_email=` / `disposable_email=` on the script address |
+| `data-allowed-countries="US CA"` | `<script>` | phone allowed countries, no default country (older name). The list goes to the API with the number, so the token carries `country_not_allowed` and a server verifier sees it |
 | `data-formguard="email\|phone\|url\|off"` | field | force a field type, or leave it alone |
 | `data-formguard="off\|on"` | form | skip a form / force checking (e.g. a login-like form) |
 | `data-formguard-country="US"` | field or ancestor | default country for national phone numbers |
@@ -209,24 +243,56 @@ A field is checked when it is an `<input>` and, in order:
    are not `phone`).
    A field typed only this way may hold free text ("Phone model", "Web designer"), so its value
    is sent only when it is shaped like the type — phone: only digits, spaces and `+()-./` with
-   6–20 digits; URL: no whitespace, a dot, at most 2048 characters, no `@`. Anything else is not
-   sent and never blocks. (Fields typed by `type`, `autocomplete`, a mapping or `data-formguard`
-   are sent as typed.)
+   6–20 digits (any script's digits); URL: no whitespace, a dot, at most 2048 characters, no `@`. Anything else is not
+   sent and never blocks. (Fields typed by `type=url`, a mapping or `data-formguard` are sent as
+   typed.)
+6. **labels in 47 languages**: a text field with none of the hints above on a page that is not
+   declared English (or with a non-ASCII label) loads the lazy `formguard.labels.min.js` chunk
+   (about 5 KB gzip): label words for phone, email, website and name fields in 47 languages,
+   Latin and non-Latin (Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, CJK, Korean, …),
+   with their own exclusions (a fax number is not a phone, a company name or user name is not a
+   name). Sources per language are in `src/lazy/labels.ts`. A name field is recognised only to
+   be left alone.
+
+`type=tel` is not trusted blindly: a `tel` field whose label or name says quantity, amount,
+age, date/day/month/year, birth, postcode/ZIP, PIN/OTP or fax (whole words, in the main
+European languages) and names no phone (also not in the label table, when it is loaded), or
+whose `maxlength` is under 6, is not a phone field. A `type=tel` / `autocomplete=tel` field
+skips only the quantity / age shape — digits only, fewer than 6 (any script's digits: Arabic-Indic,
+Persian, full-width) — so junk such as `asdf` or `n/a` in a real phone field is sent and gets
+`unparseable`. A phone field typed only by its label is sent only with the phone shape above.
 
 Only what the API verifies is detected: personal names, company names and other free-text
 fields are never detected, read or sent (a `name` or `company` mapping is ignored).
 
 Fields that are not rendered (honeypots, collapsed sections, `aria-hidden`, `hidden`, `inert`)
-are never checked or blocked on. Event handling is delegated from `window`/`document`, so forms
+are never checked or blocked on. Event handling is delegated from `window`/`document` (and each
+checked form, in the capture phase, for pages whose scripts swallow window listeners), so forms
 added later (SPAs, popups) work without re-initialising; a `MutationObserver` adds the token
 input for new forms. Fields outside a `<form>` (SPA widgets) get **the API call** and its
 messages (one request for all of them, named by `name`, else `id`,
 else their type), but there is no token input and no submit to block.
 
 Phone default country: `data-formguard-country` → an intl-tel-input instance on the field
-(`intlTelInput.getInstance` / `intlTelInputGlobals.getInstance`) → the region of `<html lang>`
-(`nl-NL` → NL; plain `nl` → none). It is sent to the API as `country` for national-format
-numbers.
+(`intlTelInput.getInstance` / `intlTelInputGlobals.getInstance`), sent as the field's `country`.
+The country selected in the same form is sent as `form_country`: a visible `<select>` marked as
+a country field (`autocomplete="country"`/`country-name`, or a name/id such as
+`billing_country`, `country`, `land`, `pays`) — its value when that is two letters or `+NN`,
+else the selected option's text — or a visible text input with `autocomplete="country"` /
+`"country-name"`. A free-text input matched only by its name, a hidden field, or a value that
+is not shaped like a country (anything but letters, spaces, `- ' . ( )`, or `+digits`; so never
+an `@`) is never sent. The page's `<html lang>`, `og:locale`, `http-equiv content-language`,
+the `hreflang` of the alternate link that is this page and the `lang` of the form's nearest
+ancestor go as request `hints`; for a form with a phone field also the country calling code of
+the site's own phone number (`tel:+…` link or JSON-LD `telephone`; only the code, never the
+number) and its JSON-LD `addressCountry` — never of a person: `Person` / `Patient` nodes, nodes
+with `givenName` / `familyName` / `birthDate` and person-valued keys (`author`, `founder`,
+`employee`, `member`, `review`, …) are skipped; read by the small lazy chunk
+`formguard.hints.min.js`, loaded with the first request that carries a phone field. All of it is the site's own
+public markup: no hidden field and nothing a visitor typed is read for a hint. The API infers
+the country of a national-format number from these, the time zone and languages in
+`client.fp`, and the request itself (spec §5); the `<html lang>` region is no longer sent as
+`country` (since 0.2.0, which the API recognises by `client.v`).
 
 ## Verdicts (all from the API)
 
@@ -244,13 +310,25 @@ the API's `status` (the widget keeps no list of its own saying which reasons are
 | `risky` | only for a reason whose rule is on: `email.blockTypo` (default on), `phone.blockPremiumRate` (on), `email.blockParked`, `url.blockParked`, `phone.blockVoip`, `url.blockUnreachable` (off); any other risky reason with `blockRisky` (off) |
 | `valid`, `unknown` | never (`free_provider` is information) |
 
-A typo suggestion that does not block is shown as a hint with the one-click fix.
-`rules.phone.allowedCountries` is applied to the region the API found (`details.region`) and
-makes the field `invalid`; it is applied in the browser only (the server SDKs and the WordPress
-plugin do not enforce it: the token carries no region). Older rule names (`email.blockRole`,
-`email.blockGibberish`, `email.blockDisposable`, `email.blockFree`) are accepted and have no
-effect: the API never inspects the part before the `@`, so there are no role or random-typing
-rules.
+Optional site settings (spec §5.2): `email.blockFree` makes `free_provider` block (not on
+`unknown`); `email.blockDisposable: false` lets `disposable` pass (other reasons of an
+`invalid` answer still block). A typo suggestion that does not block is shown as a hint with
+the one-click fix. A blocking typo suggestion also gets a **"Use my address anyway"** button
+(spec §5.1): it re-checks the same value with `confirmed: true`, the API answers
+`typo_confirmed`, and the confirmation holds for that exact value only.
+`rules.phone.allowedCountries` goes to the API with the number (`allowed_countries`), never as
+its `country`: the API tries every allowed country for a number written without a country code
+(spec §5.2), and the token carries `country_not_allowed` plus the number's country (`c`); the
+widget also applies the list to the region the API found (`details.region`). Older rule names (`email.blockRole`, `email.blockGibberish`) are accepted
+and have no effect: the API never inspects the part before the `@`.
+
+Messages go after the field — after an intl-tel-input wrapper, and out of a one-row flex
+container (a newsletter bar), so they never squeeze beside the field — as a `<fg-msg>` element
+with its own colours (a background of its own when red text would be unreadable on the site's
+background, W3C brightness rule). The field gets `aria-invalid` and `aria-describedby`, put back
+if a form plugin removes them while the message is shown; one polite live region per form
+announces the message. A field that held a blocked value and is then emptied by page code
+without an input event still holds the submit.
 No API answer (not sent, timeout, error) → no verdict, no message, no block.
 
 ## API, token and submit
@@ -291,8 +369,9 @@ No API answer (not sent, timeout, error) → no verdict, no message, no block.
   because they can carry personal data (e.g. `?email=…`); a path holding an `@` (or `%40`) is
   sent as `/`; a path is cut so `page` fits the API's 2048 characters.
 - One out-of-range field never costs the others their check: a field name is sent without
-  control characters and cut to 128 characters, and a phone country hint that is not two
-  letters is left out.
+  control characters and cut to 128 characters, a phone country hint that is not two
+  letters is left out, and the form country and page hints are cut to the API's limits (by
+  code point, never half a character).
 - `test/controller.test.ts` intercepts `fetch` and asserts that no request contains the full
   address, its local part, the textarea, password, card number, hidden field or name, even when
   the address is in the page URL, and that no request body holds anything email-like when an
@@ -325,13 +404,17 @@ contexts, so on plain-HTTP pages a 1 KB FIPS 180-4 implementation (`src/sha256.t
 
 | File | Raw | Gzip | Loaded when |
 |---|---|---|---|
-| `formguard.min.js` (core, IIFE) | 32,220 B | **12,824 B** | always (gate: ≤ 15,360 B) |
-| `esm/index.js` (core, ESM) | 31,135 B | 12,494 B | always |
-| `formguard.debug.min.js` | 3,456 B | 1,808 B | `?formguard-debug` / `data-debug` only |
-| `formguard.lang-<code>.min.js` | 1,253–1,626 B | 644–772 B | the page is in that language (12 chunks: nl de fr es it pt pl sv da nb fi cs) |
+| `formguard.min.js` (core, IIFE) | 38,904 B | **15,258 B** | always (gate: ≤ 15,360 B) |
+| `esm/index.js` (core, ESM) | 37,806 B | 14,944 B | always |
+| `formguard.labels.min.js` | 15,809 B | 5,306 B | a text field with no hint on a non-English page (47-language label table) |
+| `formguard.sha256.min.js` | 1,234 B | 822 B | the page has no Web Crypto (plain `http:`) |
+| `formguard.site.min.js` | 900 B | 564 B | the site's allow-list URL or `report` is used |
+| `formguard.debug.min.js` | 3,456 B | 1,822 B | `?formguard-debug` / `data-debug` only |
+| `formguard.lang-<code>.min.js` | 1,215–1,572 B | 678–777 B | the page is in that language (12 chunks: nl de fr es it pt pl sv da nb fi cs) |
 
-A page with an email and a phone field loads the core only (about 12.8 KB gzip), plus one language
-chunk of under 1 KB when the page is not in English. Most of the core is the spec §2 email canonicalisation (IDNA subset + SHA-256 fallback),
+A page with an email and a phone field loads the core only (about 15.3 KB gzip), plus one language
+chunk of under 1 KB when the page is not in English. All files are ASCII-only (non-ASCII
+characters are `\u` escapes), so a page served in another charset cannot garble them. Most of the core is the spec §2 email canonicalisation (IDNA subset + SHA-256 fallback),
 which keeps the full address in the browser.
 
 ## Development
@@ -349,3 +432,12 @@ mock API are served through `page.route`).
 ## Licence
 
 MIT (`LICENSE`). No third-party code is bundled.
+
+### NOTICE: third-party data
+
+- **Label table** (`src/lazy/labels.ts`, built into the lazy chunk `formguard.labels.min.js`
+  and `esm/chunks/labels-*.js`): field-label words in 47 languages, mostly from the English
+  Wiktionary translation tables (https://en.wiktionary.org), licensed **CC BY-SA 4.0**
+  (https://creativecommons.org/licenses/by-sa/4.0/), normalised and stemmed by FormGuard. The
+  table is therefore shared under CC BY-SA 4.0 as well; the attribution is kept in the chunk's
+  banner and in a `/*!` comment that minifiers keep. Everything else in this package is MIT.

@@ -3,7 +3,7 @@ import { VERSION } from './api';
 import { mergeConfig } from './config';
 import { Controller } from './controller';
 import type { ChunkLoader } from './loader';
-import { canonicalEmail, emailHash, valueHash } from './spec';
+import { canonicalEmail, emailHash, setShaFallback, valueHash } from './spec';
 import type { Config, PartialConfig, ResultDetail } from './types';
 
 export interface FormGuard {
@@ -23,6 +23,7 @@ export interface FormGuard {
 
 export function create(loader: ChunkLoader, ...configs: (PartialConfig | undefined)[]): FormGuard {
   const ctl = new Controller(mergeConfig(...configs), loader);
+  setShaFallback(() => loader('sha256', ctl.cfg.chunkBase));
   const start = () => ctl.start();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();

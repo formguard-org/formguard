@@ -294,4 +294,123 @@ final class EngineTest extends TestCase {
 		Engine::instance()->check( 'cf7', '1', array( new Field( 'f', 'email', 'x@mailinator.com' ) ), $tok );
 		$this->assertCount( 1, $this->logged );
 	}
+
+	/** Optional site settings (owner decision 2026-12-08), enforced from the token's reasons. */
+	public function testBusinessEmailAndAcceptDisposable() {
+		// defaults: a free provider passes, a disposable address blocks
+		$this->assertFalse( $this->api( 'email', 'jane@gmail.com', 'valid', array( 'free_provider' ) )->blocks() );
+		$this->assertTrue( $this->api( 'email', 'x@mailinator.com', 'invalid', array( 'disposable' ) )->blocks() );
+		$this->settings( array( 'business_email' => 1, 'accept_disposable' => 1 ) );
+		$o = $this->api( 'email', 'jane@gmail.com', 'valid', array( 'free_provider' ) );
+		$this->assertTrue( $o->blocks() );
+		$this->assertSame( array( 'free_provider' ), $o->blocking );
+		$this->assertStringContainsString( 'work email', $o->message );
+		$this->assertFalse( $this->api( 'email', 'jane@gmail.com', 'unknown', array( 'free_provider' ) )->blocks(), 'unknown never blocks' );
+		$this->assertFalse( $this->api( 'email', 'x@mailinator.com', 'invalid', array( 'disposable' ) )->blocks() );
+		$o = $this->api( 'email', 'x@nomx.example', 'invalid', array( 'disposable', 'no_mx' ) );
+		$this->assertSame( array( 'no_mx' ), $o->blocking, 'other reasons of an invalid answer still block' );
+		$this->assertFalse( $this->api( 'email', 'jane@gmial.com', 'valid', array( 'typo_confirmed' ) )->blocks() );
+	}
+
+	public function testAllowedCountriesComeBackAsATokenReason() {
+		$this->settings( array( 'allowed_countries' => 'NL, BE' ) );
+		$this->assertTrue( $this->api( 'phone', '+49 30 12345678', 'invalid', array( 'country_not_allowed' ) )->blocks() );
+		$this->assertSame( array( 'NL', 'BE' ), Options::allowed_countries() );
+	}
+
+	/** Review M2: the server checks the token's phone country `c` against the site's list. */
+	public function testAllowedCountriesFromTheTokenCountry() {
+		$tel = '0470 12 34 56';
+		$phone = function ( $status, array $reasons, $c = null ) use ( $tel ) {
+			$x = array( 'f', 'phone', $tel, $status, $reasons );
+			if ( null !== $c ) {
+				$x[] = $c;
+			}
+			return $this->one( 'phone', $tel, $this->token( array( $x ) ) );
+		};
+		// no list: the country does not matter
+		$this->assertFalse( $phone( 'valid', array(), 'DE' )->blocks() );
+		$this->assertFalse( $phone( 'valid', array() )->blocks() );
+		$this->assertFalse( $phone( 'unknown', array( 'country_unknown' ) )->blocks(), 'no list: unknown never blocks' );
+		$this->settings( array( 'allowed_countries' => 'NL, BE' ) );
+		$this->assertFalse( $phone( 'valid', array(), 'BE' )->blocks(), 'a Belgian number on an NL, BE site' );
+		$this->assertFalse( $phone( 'valid', array(), 'NL' )->blocks() );
+		// a country not on the list blocks, even when the check request carried no list
+		$o = $phone( 'valid', array(), 'DE' );
+		$this->assertTrue( $o->blocks() );
+		$this->assertSame( array( 'country_not_allowed' ), $o->blocking );
+		$this->assertSame( array( 'country_not_allowed' ), $phone( 'risky', array( 'voip' ), 'DE' )->blocking );
+		// the API's own reason is not doubled
+		$this->assertSame( array( 'country_not_allowed' ), $phone( 'invalid', array( 'country_not_allowed' ), 'DE' )->blocking );
+		// no `c` (an API before 2026-12-08): blocks only when the token says the number is valid
+		$this->assertSame( array( 'country_not_allowed' ), $phone( 'valid', array() )->blocking );
+		$this->assertSame( array( 'country_not_allowed' ), $phone( 'risky', array( 'voip' ) )->blocking );
+		$this->assertSame( array( 'invalid_for_region' ), $phone( 'invalid', array( 'invalid_for_region' ) )->blocking );
+		// country_unknown without `c`: the number is not shown to be on the list -> blocked
+		$o = $phone( 'unknown', array( 'country_unknown' ) );
+		$this->assertTrue( $o->blocks(), 'a number of unknown country on a site with a list' );
+		$this->assertSame( array( 'country_not_allowed' ), $o->blocking );
+		$this->assertFalse( $phone( 'unknown', array( 'timeout' ) )->blocks(), 'other unknown answers never block' );
+		// a malformed `c` counts as absent
+		$this->assertSame( array( 'country_not_allowed' ), $phone( 'valid', array(), 'be' )->blocking );
+		// other field types never carry or need one
+		$this->assertFalse( $this->api( 'email', 'jane@example.com', 'valid' )->blocks() );
+		$this->assertFalse( $this->api( 'url', 'https://example.com', 'valid' )->blocks() );
+	}
+
+	public function testReportedStopUsesTheTokenCountry() {
+		$this->settings( array( 'allowed_countries' => 'NL, BE' ) );
+		$ok  = $this->token( array( array( 'tel', 'phone', '0470 12 34 56', 'valid', array(), 'BE' ) ) );
+		$bad = $this->token( array( array( 'tel', 'phone', '030 12345678', 'valid', array(), 'DE' ) ) );
+		$this->assertSame( 0, Engine::instance()->report( $ok, array( 'tel' ), 'f1' ) );
+		$this->assertSame( 1, Engine::instance()->report( $bad, array( 'tel' ), 'f1' ) );
+		$this->assertSame( array( 'country_not_allowed' ), end( $this->logged )[0]->blocking );
+	}
+
+	/**
+	 * Plugin 0.1.0 -> 0.2.0 with "NL, BE" stored by 0.1.0: no Belgian regression (review H1). The
+	 * browser gets the list only (no defaultCountry locking numbers to NL), and the server lets a
+	 * Belgian number through on the API's verdict (`c` = BE).
+	 */
+	public function testUpgradeFrom010WithNlBeKeepsBelgianNumbers() {
+		// the option row exactly as 0.1.0 saved it (its sanitize: "NL, BE"), no 0.2.0 settings yet
+		\WPStub::$options[ Options::KEY ] = array( 'mode' => 'active', 'allowed_countries' => 'NL, BE', 'block_typos' => 1, 'block_premium_rate' => 1 );
+		Options::flush();
+		$this->engine();
+		$this->assertSame( array( 'NL', 'BE' ), Options::allowed_countries() );
+		$rules = (array) \FormGuard\WP\Frontend::config()['rules'];
+		$this->assertSame( array( 'allowedCountries' => array( 'NL', 'BE' ) ), $rules['phone'] );
+		$this->assertArrayNotHasKey( 'defaultCountry', $rules['phone'] );
+		// the API (H1) reads "0470 12 34 56" as Belgian: valid, `c` BE -> accepted
+		$tel = '0470 12 34 56';
+		$o   = $this->one( 'phone', $tel, $this->token( array( array( 'f', 'phone', $tel, 'valid', array(), 'BE' ) ) ) );
+		$this->assertSame( Outcome::PASSED, $o->action );
+		$this->assertSame( array(), $o->blocking );
+		// and a Dutch one still passes, a German one is held to the list
+		$this->assertFalse( $this->one( 'phone', '06 12345678', $this->token( array( array( 'f', 'phone', '06 12345678', 'valid', array(), 'NL' ) ) ) )->blocks() );
+		$this->assertTrue( $this->one( 'phone', '030 12345678', $this->token( array( array( 'f', 'phone', '030 12345678', 'valid', array(), 'DE' ) ) ) )->blocks() );
+		// saving the settings page once keeps the list as it was
+		$this->assertSame( 'NL, BE', Options::sanitize( array( 'allowed_countries' => Options::get( 'allowed_countries' ) ) )['allowed_countries'] );
+	}
+
+	public function testCountryCodesAreNormalised() {
+		// review M1: ISO2 only, UK -> GB, alpha-3 / names / unknown codes dropped, order kept
+		$this->assertSame( array( 'NL', 'GB', 'BE' ), Options::country_codes( 'nl, uk; GB be NLD Belgium XX EU ZZ 1' ) );
+		$this->assertSame( array(), Options::country_codes( 'XX, EU, NLD' ), 'nothing valid left: no restriction' );
+		$this->assertSame( 'GB, DE', Options::sanitize( array( 'allowed_countries' => 'uk de deu' ) )['allowed_countries'] );
+		// a value stored by an older version is normalised when read
+		$this->settings( array( 'allowed_countries' => 'nl, UK, xx' ) );
+		$this->assertSame( array( 'NL', 'GB' ), Options::allowed_countries() );
+		$this->settings( array( 'allowed_countries' => 'XX' ) );
+		$this->assertSame( array(), Options::allowed_countries() );
+		$this->assertArrayNotHasKey( 'phone', (array) \FormGuard\WP\Frontend::config()['rules'] );
+	}
+
+	public function testNewSettingsAreSanitisedAndOldOnesStayDropped() {
+		$out = Options::sanitize( array( 'business_email' => '1', 'allowed_countries' => 'be; nl, xx1' ) );
+		$this->assertSame( 1, $out['business_email'] );
+		$this->assertSame( 0, $out['accept_disposable'] );
+		$this->assertSame( 'BE, NL', $out['allowed_countries'] );
+		$this->assertArrayNotHasKey( 'block_free', $out );
+	}
 }

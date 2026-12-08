@@ -2,9 +2,11 @@
 //   <script src="https://formguard.org/v1/formguard.min.js" defer></script>
 //
 // Config sources, later wins: defaults < data- attributes on the script tag < window.formguard
-// (a plain object set before the script loads). window.formguard is then replaced by the API.
+// (a plain object set before the script loads) < the script URL's own query
+// (`formguard.min.js?country_code=NL,BE&business_email=1&disposable_email=1`, config.ts
+// simpleSettings()). window.formguard is then replaced by the API.
 import { create, type FormGuard } from './core';
-import { configFromAttributes } from './config';
+import { configFromAttributes, configFromUrl } from './config';
 import { loadChunk } from '#loader';
 import type { PartialConfig } from './types';
 
@@ -25,5 +27,5 @@ const CDN = 'https://formguard.org/v1/';
   const attrs = configFromAttributes(script);
   // Lazy chunks live next to this file unless configured otherwise.
   const base = script && script.src ? script.src.replace(/[^/]*(?:[?#].*)?$/, '') : CDN;
-  window.formguard = create(loadChunk, { chunkBase: base }, attrs, existing as PartialConfig | undefined);
+  window.formguard = create(loadChunk, { chunkBase: base }, attrs, existing as PartialConfig | undefined, configFromUrl(script && script.src));
 })();

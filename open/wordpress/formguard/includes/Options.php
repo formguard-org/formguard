@@ -56,6 +56,23 @@ class Options {
 	const LANGUAGES = array( 'en', 'nl', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'sv', 'da', 'nb', 'fi', 'cs' );
 
 	/**
+	 * Phone regions the API knows (ISO 3166-1 alpha-2 codes of libphonenumber 9.0.45's
+	 * SUPPORTED_REGIONS, the API's region.REGIONS): the allowed-countries list keeps only these
+	 * (review M1). `UK` is read as `GB`.
+	 *
+	 * @var string
+	 */
+	const REGIONS = 'AC AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO '
+		. 'BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK '
+		. 'DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ '
+		. 'GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM '
+		. 'KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO '
+		. 'MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH '
+		. 'PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR '
+		. 'SS ST SV SX SY SZ TA TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC '
+		. 'VE VG VI VN VU WF WS XK YE YT ZA ZM ZW';
+
+	/**
 	 * Field types a selector can be mapped to.
 	 *
 	 * @var string[]
@@ -102,6 +119,10 @@ class Options {
 			'mode'              => 'auto', // auto = monitor for MONITOR_DAYS after activation, then active.
 			'signals'           => 1,
 			'allowed_countries' => '',
+			// Optional email settings (off by default; owner decision 2026-12-08). New names: the
+			// v1 block_free / block_disposable (self::OBSOLETE) are dropped, never reinterpreted.
+			'business_email'    => 0, // only business addresses: a free provider (gmail.com) blocks.
+			'accept_disposable' => 0, // accept disposable (temporary inbox) addresses.
 			'integrations'      => array_fill_keys( self::INTEGRATIONS, 1 ),
 			'load_everywhere'   => 0,
 			'retention_days'    => 30,
@@ -363,18 +384,35 @@ class Options {
 	}
 
 	/**
-	 * Allowed phone countries as ISO alpha-2 codes.
+	 * Allowed phone countries as ISO alpha-2 codes, in the admin's order (it breaks ties when
+	 * the API tries them; the list never makes its first entry a default: review H1). Read
+	 * through country_codes(), so a value stored by an earlier version is normalised too.
+	 * Empty: no restriction.
 	 *
 	 * @return string[]
 	 */
 	public static function allowed_countries() {
-		$out = array();
-		foreach ( preg_split( '/[\s,;]+/', strtoupper( (string) self::get( 'allowed_countries' ) ) ) as $c ) {
-			if ( preg_match( '/^[A-Z]{2}$/', $c ) ) {
+		return self::country_codes( (string) self::get( 'allowed_countries' ) );
+	}
+
+	/**
+	 * Normalise a typed country list (review M1): ISO 3166-1 alpha-2 codes only, case-insensitive,
+	 * `UK` read as `GB`; alpha-3 codes, names and unknown codes are dropped, duplicates too. The
+	 * same rule as the API (region.allowed_regions) and the browser script (config.ts codes()).
+	 *
+	 * @param string $raw Typed list ("nl, BE; uk").
+	 * @return string[]
+	 */
+	public static function country_codes( $raw ) {
+		$known = explode( ' ', self::REGIONS );
+		$out   = array();
+		foreach ( preg_split( '/[\s,;]+/', strtoupper( (string) $raw ) ) as $c ) {
+			$c = 'UK' === $c ? 'GB' : $c;
+			if ( preg_match( '/^[A-Z]{2}$/', $c ) && in_array( $c, $known, true ) && ! in_array( $c, $out, true ) ) {
 				$out[] = $c;
 			}
 		}
-		return array_values( array_unique( $out ) );
+		return array_slice( $out, 0, 50 );
 	}
 
 	/**
@@ -485,7 +523,7 @@ class Options {
 
 		$out['mode'] = in_array( $in['mode'] ?? '', array( 'auto', 'monitor', 'active' ), true ) ? $in['mode'] : $old['mode'];
 
-		foreach ( array_merge( array_keys( self::RULES ), array( 'signals', 'load_everywhere', 'log_valid' ) ) as $flag ) {
+		foreach ( array_merge( array_keys( self::RULES ), array( 'signals', 'load_everywhere', 'log_valid', 'business_email', 'accept_disposable' ) ) as $flag ) {
 			$out[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
 		}
 
@@ -495,14 +533,7 @@ class Options {
 		}
 		$out['integrations'] = $integrations;
 
-		$countries                = preg_split( '/[\s,;]+/', strtoupper( sanitize_text_field( $in['allowed_countries'] ?? '' ) ) );
-		$countries                = array_filter(
-			$countries,
-			static function ( $c ) {
-				return (bool) preg_match( '/^[A-Z]{2}$/', $c );
-			}
-		);
-		$out['allowed_countries'] = implode( ', ', array_unique( $countries ) );
+		$out['allowed_countries'] = implode( ', ', self::country_codes( sanitize_text_field( $in['allowed_countries'] ?? '' ) ) );
 
 		$days                  = absint( $in['retention_days'] ?? 30 );
 		$out['retention_days'] = max( 1, min( 365, $days ? $days : 30 ) );

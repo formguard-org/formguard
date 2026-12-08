@@ -6,12 +6,13 @@ export type MessageSet = Record<string, string>;
 
 export const en: MessageSet = {
   email_typo: 'Did you mean {suggestion}?',
+  email_keep: 'Use my address anyway',
   email_syntax: 'Please enter an email address like name@example.com.',
   email_disposable: 'This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you.',
   email_free: 'This form needs a work email address. Please use the one from your company.',
   email_gibberish: 'Please double-check this email address.',
   email_domain: 'This address can’t receive email. Please check the part after the @.',
-  phone_invalid: 'Please check this phone number. From abroad? Start with your country code, e.g. +44.',
+  phone_invalid: 'Please check this phone number. From abroad? Start with + and your country code.',
   phone_country: 'Sorry, this form doesn’t accept phone numbers from this country.',
   phone_type: 'Please enter a mobile or landline number.',
   url_invalid: 'Please enter a web address like example.com.',
@@ -36,6 +37,7 @@ export const REASONS: Record<string, Record<string, string>> = {
     parked_domain: 'email_domain',
     disposable: 'email_disposable',
     free_provider: 'email_free',
+    typo_confirmed: 'generic',
   },
   phone: {
     unparseable: 'phone_invalid',
@@ -45,6 +47,7 @@ export const REASONS: Record<string, Record<string, string>> = {
     country_not_allowed: 'phone_country',
     voip: 'phone_type',
     premium_rate: 'phone_type',
+    country_unknown: 'phone_invalid',
   },
   url: {
     syntax: 'url_invalid',
@@ -70,8 +73,8 @@ export const WITHOUT_SUGGESTION: Record<string, string> = {
 export const PRIORITY: string[] = [
   'typo_suspected', 'syntax', 'unsupported_scheme', 'unparseable', 'too_short', 'too_long',
   'invalid_for_region', 'domain_not_found', 'no_mx', 'null_mx', 'parked_domain', 'disposable',
-  'country_not_allowed', 'private_address', 'unreachable', 'voip', 'premium_rate', 'free_provider',
-  'unverified',
+  'country_not_allowed', 'private_address', 'unreachable', 'voip', 'premium_rate', 'country_unknown',
+  'free_provider', 'typo_confirmed', 'unverified',
 ];
 
 /** Old override keys still accepted: old -> current. */

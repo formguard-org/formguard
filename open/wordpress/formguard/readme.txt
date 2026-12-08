@@ -4,7 +4,7 @@ Tags: email validation, disposable email, phone validation, contact form 7, form
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,7 +32,7 @@ FormGuard checks the email, phone and URL fields of your forms through the free 
 
 Every check is answered by the free FormGuard API; the plugin has no checks of its own. If the API cannot be reached, or a form arrives without the browser's signed result (for example with JavaScript turned off), it is accepted: nothing is shown and nothing is blocked.
 
-* Email: provider typos with a suggested fix (well-known misspellings, then closeness to common domains), disposable providers, malformed domains, whether the domain exists, whether it accepts mail (no mail server, or one that declares it takes no mail), parked domains, and free providers (for information only, never blocked). The part before the @ is not inspected: it never leaves the browser.
+* Email: provider typos with a suggested fix (well-known misspellings, then closeness to common domains), disposable providers, malformed domains, whether the domain exists, whether it accepts mail (no mail server, or one that declares it takes no mail), parked domains, and free providers (blocked only if you accept business addresses only). The part before the @ is not inspected: it never leaves the browser.
 * Phone: valid for its country, allowed countries, line type (mobile, landline, VoIP, premium rate).
 * URL: syntax, non-web schemes such as javascript:, private and local addresses, whether the site resolves and responds, parked domains.
 
@@ -60,7 +60,7 @@ Fields are found by their type, and for plain text fields by their name or label
 
 = Rules you control =
 
-Values the API rates invalid (a domain that does not exist or cannot receive mail, a disposable address, a malformed value) are always blocked. For values it rates risky you choose: provider typos (on by default), premium-rate numbers (on), parked domains, VoIP numbers, unreachable websites, and any other risky value (all off). Plus allowed phone countries (applied by the browser script only), your own allow-list of email domains and single values (it only lets values through, it never blocks; it is applied in the browser too: allowed domains are listed in your pages, while for a single value allowed from the log the browser script asks your own site, only when it is about to block that field), and every message text.
+Values the API rates invalid (a domain that does not exist or cannot receive mail, a malformed value) are always blocked, and disposable addresses unless you choose to accept them. For values it rates risky you choose: provider typos (on by default), premium-rate numbers (on), parked domains, VoIP numbers, unreachable websites, and any other risky value (all off). Optionally only business email addresses (free providers such as gmail.com are then blocked). Plus allowed phone countries (a number written without a country code is tried in each of them; your server holds submissions to the list through the signed result, which names the number's country), your own allow-list of email domains and single values (it only lets values through, it never blocks; it is applied in the browser too: allowed domains are listed in your pages, while for a single value allowed from the log the browser script asks your own site, only when it is about to block that field), and every message text.
 
 = Privacy =
 
@@ -72,6 +72,8 @@ The plugin, the browser script, the server SDK and the protocol are open source:
 
 The minified browser script in `assets/js/formguard*.min.js` is built from the TypeScript sources in `open/widget/src` of that repository: `cd open/widget && npm ci && npm run build` writes `dist/formguard*.min.js`, and `cd open/wordpress && ./build.sh` copies them (and the PHP SDK) into the plugin.
 
+Third-party data: `assets/js/formguard.labels.min.js` contains a field-label word table derived from the English Wiktionary translation tables (https://en.wiktionary.org), licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), normalised and stemmed by FormGuard; that table is shared under CC BY-SA 4.0 as well, with the attribution kept in the file.
+
 == External services ==
 
 This plugin is a client of the FormGuard check API at https://api.formguard.org, run by the FormGuard project. **Nothing is sent to it until an administrator clicks "Switch on free protection"** (on the welcome screen shown after activation, on Settings → FormGuard, or in the plugin's admin notice). The plugin never switches itself on. Until then it checks no forms, loads no script and sends nothing. The click creates no account or key; the API recognises the site by its domain.
@@ -79,7 +81,7 @@ This plugin is a client of the FormGuard check API at https://api.formguard.org,
 What is sent, and when:
 
 * Your server, when you switch FormGuard on and then once a day in the background: a download of the API's public verification keys from `https://api.formguard.org/v1/keys.json`. This request carries no visitor data and no site address (the plugin sends a neutral user agent).
-* The visitor's browser, when a visitor fills in a protected form, to `https://api.formguard.org/v1/check`: for each email field the domain and a SHA-256 hash of the normalised address (never the address itself); phone numbers as typed, with a country hint taken from the page language or the field's country picker; web addresses as typed; the name and type of each checked field; the page address (without its query string), the browser script's version and whether the site runs in monitor mode; and basic browser signals (time zone, browser languages, screen size, pixel ratio, number of CPU cores, device memory, touch support; no canvas or audio fingerprinting), which help us tell real browsers from automated scripts (no check result depends on them) and can be turned off on Settings → FormGuard. Like any web request, it also carries the visitor's IP address and the usual browser headers (such as User-Agent, Accept-Language and Origin; the Referer is limited to the site's address, never the full page address).
+* The visitor's browser, when a visitor fills in a protected form, to `https://api.formguard.org/v1/check`: for each email field the domain and a SHA-256 hash of the normalised address (never the address itself); phone numbers as typed, with country hints (the field's country picker, the country selected in the same form, your list of allowed phone countries, the page's language settings, and your site's own contact country and phone calling code as published on the page; the visitor's time zone and browser languages are among the browser signals below); web addresses as typed; the name and type of each checked field; the page address (without its query string), the browser script's version and whether the site runs in monitor mode; and basic browser signals (time zone, browser languages, screen size, pixel ratio, number of CPU cores, device memory, touch support; no canvas or audio fingerprinting), which help us tell real browsers from automated scripts (the time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them) and can be turned off on Settings → FormGuard. Like any web request, it also carries the visitor's IP address and the usual browser headers (such as User-Agent, Accept-Language and Origin; the Referer is limited to the site's address, never the full page address).
 * The visitor's browser, when it stops a form in active mode, to your own site only (`/wp-json/formguard/v1/report`): the signed result it already holds, the form's id and the names of the fields it stopped on, so the stop appears in your log. Nothing of this goes to the API.
 * The visitor's browser, only when it is about to stop a field, to your own site only (`/wp-json/formguard/v1/allowed`): the one-way hash of that field's value (the same hash the API receives), to learn whether you allowed it from the log. Nothing of this goes to the API. If your site gives no clear answer (for example a security plugin blocks the request), the browser does not stop the field; your server still checks the submission.
 * Never sent: names, message text, passwords and payment fields, and nothing at all from your server about your visitors. The API answers with a signed result bound to the site's domain; when the form is submitted, your server verifies it locally with the downloaded keys.
@@ -142,6 +144,16 @@ Add `?formguard-debug` to the page address to see which fields FormGuard detects
 6. Monitor mode: for the first 7 days FormGuard only logs what it would have blocked, announced by one dismissible notice.
 
 == Changelog ==
+
+= 0.2.0 =
+* Three optional settings, all off by default: accept business email addresses only, accept disposable addresses, and accept phone numbers from chosen countries only. Enforced in the browser and again on your server.
+* Allowed phone countries: a number written without a country code is tried in every country on the list (it no longer locks to the first one, so a Belgian number on an "NL, BE" site is accepted); country codes are normalised (UK is read as GB, unknown codes are dropped); your server checks the number's country in the signed result itself.
+* Junk such as "n/a" in a real phone field is checked again; only quantity and age boxes (fewer than 6 digits) are skipped. Digits in other scripts (Arabic, Persian, full-width) are checked.
+* Phone numbers typed without a country code are checked against the most likely country, worked out from your site and the visitor, instead of being rejected.
+* Typo suggestions for every email domain, with a "use my address anyway" option; forwarding and privacy relay addresses are never treated as disposable.
+* Field recognition in 47 languages; quantity, age and postcode fields are no longer taken for phone numbers.
+* Messages stay readable in one-line newsletter forms and dark designs, keep their screen-reader link in Contact Form 7, and submits are also stopped on sites that delay scripts.
+* After updating: if your pages are cached by a page cache (a caching plugin, your host's cache or a CDN), purge it. Cached pages keep the old inline settings until the cache is purged.
 
 = 0.1.0 =
 * First release: client of the free FormGuard API, switched on with one click (no sign-up, no key; nothing is checked or sent before that click). All checks are answered by the API; your server verifies the signed result locally and accepts the form when there is none. Field mapping and form skipping by CSS selector; visitor messages in 13 languages, automatic or fixed. Contact Form 7, WPForms, Elementor Pro, Gravity Forms, Fluent Forms, Forminator, Ninja Forms, Formidable Forms, WooCommerce, comments and registration; local log with one-click allow-list; monitor mode.

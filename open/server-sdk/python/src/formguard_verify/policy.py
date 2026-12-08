@@ -4,10 +4,10 @@ own; the decision is driven by the API's status, exactly as the browser script d
 (open/widget/src/verdict.ts blockingReasons()/riskyRule(), defaults from
 open/widget/src/config.ts defaults()):
 
-- ``invalid`` always blocks, for all its reasons except the informational ``free_provider``
+- ``invalid`` always blocks, for all its reasons except the informational ``free_provider`` and ``typo_confirmed``
   (no reason given: ``invalid``);
 - ``risky`` blocks for the reasons whose site rule is on; a risky reason not in the table
-  (added later) blocks only with ``block_risky``; ``free_provider`` never blocks;
+  (added later) blocks only with ``block_risky``; ``free_provider`` and ``typo_confirmed`` never block;
 - ``valid`` and ``unknown`` never block.
 
 Unknown rule names (also the v1 ``block_role`` / ``block_gibberish``, removed with their
@@ -35,7 +35,7 @@ DEFAULTS: Dict[str, bool] = {
 }
 
 _ALIASES = {"block_typo": "block_typos"}  # the widget's name (blockTypo)
-INFORMATIONAL = ("free_provider",)
+INFORMATIONAL = ("free_provider", "typo_confirmed")
 
 
 def _snake(name: str) -> str:

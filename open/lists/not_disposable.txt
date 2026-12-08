@@ -1,0 +1,24 @@
+33mail.com # 33Mail alias forwarding to the user's own inbox: https://www.33mail.com/
+8alias.com # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/
+8shield.net # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/
+addy.io # addy.io (formerly AnonAddy) aliases: https://addy.io/faq/
+aleeas.com # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/
+anonaddy.com # addy.io (formerly AnonAddy) aliases: https://addy.io/faq/
+anonaddy.me # addy.io (formerly AnonAddy) aliases: https://addy.io/faq/
+dralias.com # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/
+duck.com # DuckDuckGo Email Protection: https://duckduckgo.com/email/
+fastmail.com # Fastmail Masked Email: https://www.fastmail.com/features/masked-email/
+icloud.com # iCloud+ Hide My Email: https://support.apple.com/en-us/105078
+mozmail.com # Firefox Relay email masks: https://relay.firefox.com/faq/
+passfwd.com # Proton Pass alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://proton.me/pass/aliases
+passinbox.com # Proton Pass alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://proton.me/pass/aliases
+passmail.com # Proton Pass alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://proton.me/pass/aliases
+passmail.net # Proton Pass alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://proton.me/pass/aliases
+privaterelay.appleid.com # Sign in with Apple / Hide My Email relay: https://support.apple.com/en-us/105078
+silomails.com # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/
+simplelogin.co # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/
+simplelogin.com # SimpleLogin alias domain: https://simplelogin.io/docs/
+simplelogin.fr # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/
+simplelogin.io # SimpleLogin alias domain: https://simplelogin.io/docs/
+slmail.me # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/
+slmails.com # SimpleLogin alias domain (MX mx1.simplelogin.co, checked 2026-12-08): https://simplelogin.io/docs/

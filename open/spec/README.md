@@ -72,6 +72,7 @@ trimmed, no other normalisation. For email fields the binding hash is `email_has
     {"name": "tel", "type": "phone", "value": "(201) 555-0123", "country": "US"},
     {"name": "website", "type": "url", "value": "example.org/about"}
   ],
+  "hints": {"lang": "en", "og_locale": "en_US"},
   "client": {"v": "widget version", "fp": {}}
 }
 ```
@@ -79,16 +80,59 @@ trimmed, no other normalisation. For email fields the binding hash is `email_has
 - There is no key: the site is identified by the request's `Origin` (or `Referer`) host
   (§4.1).
 - `name` is the form field name; `type` is `email` | `phone` | `url`.
-- `country` is an optional ISO 3166-1 alpha-2 default region for national-format numbers.
+- `country` is an optional ISO 3166-1 alpha-2 default region for national-format numbers, set
+  only when the page names one (a `data-formguard-country` attribute, a country picker on the
+  phone field). Widgets before 0.2.0 also sent the `<html lang>` region here, so the API treats
+  `country` as the page's choice only when `client.v` is 0.2.0 or later; from an older or
+  unversioned client it is the first country tried, but only a guess.
+- `allowed_countries` (phone fields, optional, since widget 0.3.0): the countries the site
+  accepts phone numbers from, as ISO 3166-1 alpha-2 codes, from the site's own snippet
+  (`country_code=NL,BE`, §5.2). The client sends **only** the list: never its first entry as the
+  field's `country` (a list never locks to one country; §5.2 says how the API tries them). The
+  API uses the list exactly like a registered site's `allowed_countries` (only when the site
+  record has none): a number from another country gets `country_not_allowed`, and the token
+  carries that reason and the number's country (`c`, §6), so the site's server can enforce the
+  list itself. Codes are normalised everywhere (API, widget, plugin): case-insensitive, `UK` is
+  read as `GB`, anything that is not a known ISO 3166-1 alpha-2 region code (alpha-3 codes,
+  country names, `EU`, unknown codes) is dropped, never a 400; at most 50 entries. When nothing
+  valid remains there is no restriction.
+- `form_country` (phone fields, optional) is the country selected in the same form: the value
+  of a visible country `<select>` (its option value when that is two letters or `+NN`, else the
+  selected option's text) or of a visible text input with `autocomplete="country"` /
+  `"country-name"` — never a free-text field matched by its name. At most 64 characters, and
+  only letters, spaces, `-`, `'`, `.`, `(`, `)`, or a calling code `+NN`; clients send nothing
+  else, and the API drops (never 400) a value with `@` or another shape. A calling code counts
+  only with `+` or `00`; bare digits are ignored.
+- `hints` (optional) carries page hints for phone numbers written without a country code, all
+  taken from the site's own public markup: `lang` (`<html lang>`, ≤ 35 characters),
+  `og_locale` (≤ 35), `content_language` (`<meta http-equiv="content-language">`, ≤ 64),
+  `hreflang` (the `hreflang` of the `<link rel="alternate">` whose `href` is the page itself,
+  ≤ 35), `form_lang` (the `lang` of the form's nearest ancestor that has one, when that is not
+  `<html>`, ≤ 35), `phone_cc` (the country calling code of the site's own phone number, from a
+  `tel:+…` link or schema.org `telephone`: `+` and 1–3 digits only, never the number) and
+  `address_country` (schema.org `addressCountry` of the site's organisation, never of a
+  `Person`: a two-letter code or a country name, same shape rules as `form_country`). Clients
+  send `phone_cc` and `address_country` only with a phone field. Hints the API cannot use
+  (unknown keys, wrong types, other shapes) are ignored, never an error. A client never reads
+  hidden fields or text a visitor typed for any hint.
 - `page` is the page URL without query string or fragment.
 - `client.fp` is an optional object of client signals. `client.mode` is `"active"`
-  (default) or `"monitor"` (stored with the request).
+  (default) or `"monitor"` (stored with the request). Of `client.fp`, the API also uses `tz`
+  (the browser time zone, an IANA name) and `langs` (`navigator.languages`) for phone numbers
+  written without a country code.
 - An email field always has both `domain` and `hash`. An email that is not hashable (§2) is
   **not sent**; the API answers an email field without `hash` (or without `domain`) with 400
   `invalid_request`.
+- `confirmed` (email fields, optional boolean, default `false`): the visitor chose "use my
+  address anyway" (§5.1) after a typo suggestion for exactly this `domain` and `hash`. A client
+  sends it only for that value and drops it as soon as the address changes. Only the JSON value
+  `true` confirms; any other value (`"yes"`, `1`, `null`) is read as `false`, never a 400.
 - A phone or URL `value` containing `@` is answered with 400 `invalid_request` (§1); clients
   do not send such a value (the vectors' `values[].sendable`).
 - At most 10 fields per request.
+- Unknown keys (at the top level, in a field, in `client`) are ignored, never an error, so a
+  newer client works against an older API; known keys are validated as above. One exception:
+  an email field with a `value` key is a 400 (the address never leaves the browser, §2).
 
 ### 4.1 Site domain
 
@@ -146,7 +190,7 @@ API's `status` (no client keeps its own list of "hard" reasons):
 | `invalid` | yes, always |
 | `risky` | only when one of its reasons has its rule switched on (table below) |
 | `unknown` (check could not be completed) | no |
-| `valid` | no (`free_provider` is information, never a block) |
+| `valid` | no (`free_provider` is information; it blocks only with the optional `block_free`, §5.2) |
 
 `risky` reasons and their site rules (snake_case as in the PHP and Python SDKs; the widget and
 the Node SDK use camelCase, `blockTypo`, `blockPremiumRate`, …; every SDK takes both spellings,
@@ -160,19 +204,117 @@ and also the older `block_typos` / `blockTypos` for the typo rule):
 | `voip` (phone) | `block_voip` | off |
 | `unreachable` (url) | `block_unreachable` | off |
 
-`disposable` is an `invalid` reason on the hosted API (it always blocks). A risky reason not in
-this table (added later) blocks only with `block_risky` (default off).
+`disposable` is an `invalid` reason on the hosted API (it blocks unless the site accepts
+disposable addresses, §5.2). A risky reason not in this table (added later) blocks only with
+`block_risky` (default off). `free_provider` and `typo_confirmed` are informational: they never
+change the status on their own; `typo_confirmed` never blocks, `free_provider` only with
+`block_free` (§5.2).
 
 Reason codes (stable identifiers; clients map them to translated messages):
 
 | Type | Codes |
 |---|---|
-| email | `syntax`, `domain_not_found`, `no_mx`, `null_mx`, `disposable`, `parked_domain`, `free_provider`, `typo_suspected` |
-| phone | `unparseable`, `invalid_for_region`, `too_short`, `too_long`, `country_not_allowed`, `voip`, `premium_rate` |
+| email | `syntax`, `domain_not_found`, `no_mx`, `null_mx`, `disposable`, `parked_domain`, `free_provider`, `typo_suspected`, `typo_confirmed` |
+| phone | `unparseable`, `invalid_for_region`, `too_short`, `too_long`, `country_not_allowed`, `voip`, `premium_rate`, `country_unknown` |
 | url | `syntax`, `unsupported_scheme`, `domain_not_found`, `unreachable`, `parked_domain`, `private_address` |
 
-`suggestion` is a corrected domain for `typo_suspected` (e.g. `gmail.com`), else null.
-`details` for phone may contain `e164`, `region`, `line_type`.
+`suggestion` is a corrected domain for `typo_suspected` or `typo_confirmed` (e.g.
+`gmail.com`), else null.
+`details` for email may contain `mx_provider`: a label for the service that receives the
+domain's mail, from its most preferred MX record (e.g. `google_workspace`, `microsoft_365`,
+`proofpoint`, `self_hosted`, `other`); absent when the domain has no usable MX. The set of labels
+grows over time; treat an unknown one like `other`.
+`details` for phone may contain `e164`, `region`, `line_type`, `region_source` (how the
+country of a number without a country code was found), `candidates`, `ambiguous`,
+`alternatives` and `confidence` (see below).
+
+### 5.1 Typo suggestions: never a hard block on a suggestion alone
+
+A suggestion is a guess. Following Mailcheck's rule ("show a suggestion; do not silently replace
+an address or block someone from continuing"), a visitor can always keep the address as typed,
+unless the domain itself cannot receive mail:
+
+- `typo_suspected` alone makes the field `risky` (blocks by default, rule `block_typo`).
+- When the domain also does not exist or cannot receive mail (`domain_not_found`, `no_mx`,
+  `null_mx`) or is `disposable`, the field is `invalid` because of that reason, and stays so.
+- **Use my address anyway.** While the field is `risky` with `typo_suspected` and has a
+  `suggestion`, the widget shows the suggestion (message `email_typo`, a one-click fix) and,
+  next to it, a link (message `email_keep`, "Use my address anyway"). Clicking it re-checks the
+  same value with `"confirmed": true` (§4). The API then reports `typo_confirmed` instead of
+  `typo_suspected` (with the same `suggestion`), so the status is decided by the other reasons
+  alone — normally `valid` — and the verdict token records the choice (`r` contains
+  `typo_confirmed`). The site's server sees it in the token and needs no rule of its own. The
+  widget keeps the confirmation for that exact value only: any edit to the address drops it and
+  checks again without `confirmed`. Focus stays on the field; the hint is removed.
+- The link is not shown when the status is `invalid` (the domain cannot receive mail, or is
+  disposable): there the message for that reason is shown, with the suggestion as the fix.
+- With `block_typo` off, the suggestion is a hint only and no link is needed.
+
+### 5.2 Optional site settings (widget 0.3.0)
+
+Three settings, all off by default, change what blocks. They are applied by the widget and by
+the site's server from the token's reasons (the WordPress plugin does both); the API's status
+does not change.
+
+| Setting | Script URL / `data-` attribute | Widget config | Effect |
+|---|---|---|---|
+| business addresses only | `business_email=1` / `data-business-email="1"` | `rules.email.blockFree: true` | `free_provider` blocks (with message `email_free`) when the status is `valid`, `risky` or `invalid`; never on `unknown` |
+| accept disposable | `disposable_email=1` / `data-disposable-email="1"` | `rules.email.blockDisposable: false` | `disposable` no longer blocks; the other reasons of an `invalid` answer still do |
+| allowed phone countries | `country_code=NL,BE` / `data-country-code="NL,BE"` | `rules.phone.allowedCountries: ["NL","BE"]` | the list goes with the field as `allowed_countries` (§4), never its first entry as `country`; a number without a country code is tried in every listed country (below). A value with no valid code changes nothing |
+
+The script URL form is read from the widget's own `<script src>` (`formguard.min.js?country_code=NL&business_email=1`;
+for the ES module build, from `import.meta.url`), never from the page's address. `0`, `false`, `no` and `off` switch a
+setting off; any other value (`1`, also an empty one) switches it on. Precedence:
+script URL > `window.formguard` / `init()` options > `data-` attributes > defaults. The older
+`data-allowed-countries` / `allowedCountries` keep their meaning (a list, no default country);
+`data-block` does not take `free` or `disposable`.
+
+Phone numbers without a country code: the API works out the country from what it knows about
+the request. The field's own `country` is the only country tried. Otherwise a country chosen
+in the same form is tried first, then the countries suggested by the rest of the request, best
+first: the page's language and address markup (`hints`, the page address's country domain and
+a locale in its path), the visitor's location (IP address and time zone) and the visitor's
+browser languages. Evidence is weighed, not just ordered: the visitor's location and language
+together outweigh the page (a visitor from abroad types a number of their own country), while
+the page together with the visitor's language outweighs location alone (a traveller or a
+resident abroad keeps the site's country). An IP address of a hosting provider, VPN, proxy or
+Tor counts only weakly. The weights may change without notice. The number takes the first of
+these countries in which it is valid. A number written with `+` (also after `(`, `[`, spaces or `tel:`) is international; one
+that starts with `00` and fits no candidate is read as international too. Last, a number that
+fits no candidate but is a valid international number once a `+` is put in front
+(`31612345678`) is accepted as such (`region_source: number_no_plus`).
+
+When the country was only inferred and another candidate country reads the same digits as a
+different valid number, `details.ambiguous` is `true` and `details.alternatives` lists those
+countries; `details.confidence` (0–1) says how clearly the evidence favoured the chosen country
+(1 for a country set by the page, chosen in the form, or written with `+`/`00`). Neither ever
+changes the status: both readings are valid numbers. A site whose visitors come from several
+countries should set the field's country (`data-formguard-country`) or offer a country picker.
+
+When it fits none of them, `invalid_for_region`, `too_short` or `too_long` is `invalid` if
+the country was set by the page or chosen in the form, and `risky` if every country was only
+inferred. Input that is not a phone number at all is `invalid` (`unparseable`). When there is
+nothing to go on at all the field is `unknown` with `country_unknown` (never blocks).
+
+**With `allowed_countries`** (the request's or the registered site's) and no `country` on the
+field, the list never locks to its first entry:
+
+1. Every allowed country is tried first — also one that no signal of the request suggests —
+   ordered by the evidence above (the best-scored first), the site's list order breaking ties.
+   The first allowed country in which the number is valid wins (`region_source` is the
+   strongest signal for that country, or `allowed` when none points to it).
+2. Only when it fits none of them does the normal reading run (the candidates, `00`, a missing
+   `+`): a number valid in another country gets `country_not_allowed`; a number valid nowhere
+   is judged against the first allowed country in the order of step 1 (`invalid_for_region`,
+   `too_short`, `too_long`).
+
+With a list, every one of these failures is `invalid`, whatever the source of the country: the
+site chose the list, so a number that fits none of its countries is not acceptable — there is
+no `risky` guess and no `country_unknown`. A number written with `+` (or `00`) from a country
+not on the list is `country_not_allowed` too. A country on the field itself
+(`data-formguard-country`, an intl-tel-input picker) still decides alone: the number is judged
+against that country only, and `country_not_allowed` applies when it is not on the list.
+`details.alternatives` then lists only allowed countries.
 
 ## 6. Verdict token
 
@@ -195,6 +337,17 @@ Payload (v2):
   the verifier checks both against the submitted value.
 - `f`: one entry per checked field: name, type (`t`: `email`, `phone` or `url` — the type the
   API checked the value as), binding hash (§2 for email, §3 otherwise), status, reasons.
+- phone entries carry `"c"` (since 2026-12-08, optional): the number's country as the API
+  resolved it, an ISO 3166-1 alpha-2 code, whenever the API read the value as a valid number
+  (also for `country_not_allowed`, where it names the country that is not allowed); absent for a
+  value that is no valid number and in tokens from an earlier API
+  (`{"n":"tel","t":"phone","h":"<value_hash>","c":"BE","s":"valid","r":[]}`). Verifiers that
+  do not know it ignore it (members not listed here are ignored). A site that limits phone
+  countries checks it against its own list: a `c` not on the list is not allowed; an entry
+  WITHOUT `c` whose status is `valid` or `risky` is treated as not allowed too (the API signs
+  `c` for every valid number, so such a token predates it and cannot show the country); without
+  `c` and `invalid` or `unknown`, the status decides as usual. The WordPress plugin does this
+  (reason `country_not_allowed`); the SDKs expose `c` as the field verdict's `country`.
 
 Key document, served at `GET {api}/v1/keys.json` (also `{api}/keys.json`):
 
@@ -262,12 +415,18 @@ at all. The API produces every reason in §5 from what it receives:
 
 - email (domain + hash): `syntax` (a malformed domain; an unhashable address is never sent), `domain_not_found`,
   `no_mx`, `null_mx`, `disposable`, `parked_domain`, `free_provider`, `typo_suspected` +
-  `suggestion` (the `open/lists` typo map, then edit distance against the top domains). The
-  part before the `@` is never sent, so nothing about it is checked;
-- phone (value + optional `country` hint): all phone reasons;
+  `suggestion`, `typo_confirmed` (§5.1). Suggestions come from the `open/lists` typo map;
+  then, only for a domain that cannot receive mail, from edit distance against the top
+  domains, then from an ending correction for any domain (`acme.con` → `acme.com`,
+  `acme.nl.com` → `acme.nl`, `hotmial.be` → `hotmail.be`; `open/lists/typo_endings.json`, after
+  Mailcheck), offered only when the corrected domain has an MX record. The part before the `@`
+  is never sent, so nothing about it is checked;
+- phone (value + optional `country` / `form_country` / page `hints`): all phone reasons;
 - URL (value): all URL reasons.
 
 Shared rules the API applies (kept here as the reference):
+- Phone digits: decimal digits of any script (Arabic-Indic, Persian, full-width, …) are read
+  as ASCII digits (libphonenumber's normalisation), so clients send such values unchanged.
 - Phone length: at least 4 digits in national format and 6 after `+`/`00` (the shortest valid
   numbers in libphonenumber's metadata: Niue `7012`, `+43 1110`); fewer is `too_short`. A number written in international format whose calling code is
   not an assigned E.164 code (regions plus the non-geographic 800, 808, 870, 878, 881, 882,
@@ -277,3 +436,9 @@ Shared rules the API applies (kept here as the reference):
   LAN suffixes) is `private_address`. The API rejects these without a DNS lookup.
 - Typo map pins: a `domain_typos.json` key mapped to itself is a known real domain and never
   gets an edit-distance suggestion.
+- Ending corrections never change a real top-level domain by distance (`acme.co` is not
+  `acme.com`; `open/lists/tlds.txt`); only listed slips (`con`, `cmo`, `ocm`, …) and doubled
+  endings are fixed.
+- Relays and privacy forwarders (`open/lists/not_disposable.txt`: duck.com, Apple's private
+  relay, SimpleLogin, addy.io, Firefox Relay, Proton Pass, …) are never `disposable`, whatever a
+  disposable list says.

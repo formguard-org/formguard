@@ -15,10 +15,10 @@ let browser: Browser;
  * Mock API verdicts (the widget has no checks of its own; every message comes from here):
  * email domain gmial.com -> typo with a suggestion, localhost -> syntax, nomx.example -> no_mx.
  */
-function results(fields: { name: string; type: string; domain?: string }[]) {
+function results(fields: { name: string; type: string; domain?: string; confirmed?: boolean }[]) {
   return fields.map((f) => {
     const r = (status: string, reasons: string[], suggestion: string | null = null) => ({ name: f.name, type: f.type, status, reasons, suggestion, details: {} });
-    if (f.domain === 'gmial.com') return r('risky', ['typo_suspected'], 'gmail.com');
+    if (f.domain === 'gmial.com') return f.confirmed ? r('valid', ['typo_confirmed']) : r('risky', ['typo_suspected'], 'gmail.com');
     if (f.domain === 'localhost') return r('invalid', ['syntax']);
     if (f.domain === 'nomx.example') return r('invalid', ['no_mx']);
     return r('valid', []);
@@ -32,8 +32,10 @@ interface Ctx {
   submitted: string[];
 }
 
-async function open(apiMode: 'ok' | 'down' = 'ok', origin = ORIGIN): Promise<Ctx> {
+/** `page.html` replaces the fixture page; `page.init` runs before any page script (addInitScript). */
+async function open(apiMode: 'ok' | 'down' = 'ok', origin = ORIGIN, fixture: { html?: string; init?: string } = {}): Promise<Ctx> {
   const page = await browser.newPage();
+  if (fixture.init) await page.addInitScript(fixture.init);
   const ctx: Ctx = { page, apiBodies: [], otherRequests: [], submitted: [] };
   page.on('request', (r) => {
     if (!r.url().endsWith('/submitted')) ctx.otherRequests.push(r);
@@ -42,7 +44,7 @@ async function open(apiMode: 'ok' | 'down' = 'ok', origin = ORIGIN): Promise<Ctx
     const req = route.request();
     const path = new URL(req.url()).pathname;
     if (path === '/') {
-      return route.fulfill({ contentType: 'text/html', body: readFileSync(new URL('test/fixtures/contact.html', root)) });
+      return route.fulfill({ contentType: 'text/html', body: fixture.html ?? readFileSync(new URL('test/fixtures/contact.html', root)) });
     }
     if (path.startsWith('/dist/')) {
       const file = new URL('.' + path, root);
@@ -237,12 +239,30 @@ describe('e2e (Chromium)', () => {
     const { page } = await open();
     await page.fill('input[name="your-email"]', 'jan@gmial.com');
     await page.press('input[name="your-email"]', 'Tab');
-    const btn = page.locator('.fg-msg button');
+    const btn = page.locator('.fg-msg button').first();
     await expect.poll(() => btn.textContent()).toBe('jan@gmail.com');
-    expect(await page.locator('.fg-msg').textContent()).toBe('Did you mean jan@gmail.com?');
+    expect(await page.locator('.fg-msg').textContent()).toBe('Did you mean jan@gmail.com?Use my address anyway');
     await btn.click();
     expect(await page.inputValue('input[name="your-email"]')).toBe('jan@gmail.com');
     await expect.poll(() => page.locator('.fg-msg').first().textContent()).toBe('');
+    await page.close();
+  });
+
+  it('"Use my address anyway" (spec §5.1): the address stays, the API is told it was confirmed, the form submits', async () => {
+    const ctx = await open();
+    const { page } = ctx;
+    await page.fill('input[name="your-email"]', 'jan@gmial.com');
+    await page.press('input[name="your-email"]', 'Tab');
+    const keep = page.locator('.fg-msg button').nth(1);
+    await expect.poll(() => keep.textContent()).toBe('Use my address anyway');
+    expect(await keep.getAttribute('type')).toBe('button');
+    await keep.click();
+    expect(await page.inputValue('input[name="your-email"]')).toBe('jan@gmial.com');
+    await expect.poll(() => page.locator('.fg-msg').first().textContent()).toBe('');
+    // focus goes back to the field, so keyboard users continue where they were
+    expect(await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.name)).toBe('your-email');
+    await expect.poll(() => ctx.apiBodies.some((b) => b.includes('"confirmed":true'))).toBe(true);
+    await Promise.all([page.waitForURL(ORIGIN + '/submitted'), page.click('[type=submit]')]);
     await page.close();
   });
 
@@ -336,7 +356,9 @@ describe('e2e (Chromium)', () => {
     const ctx = await open();
     await ctx.page.waitForTimeout(300);
     const scripts = ctx.otherRequests.filter((r) => r.resourceType() === 'script').map((r) => new URL(r.url()).pathname);
-    expect(scripts).toEqual(['/dist/formguard.min.js']); // <html lang="en">: no language chunk either
+    // <html lang="en">: no language chunk either. The page has a phone field, so scan() preloads
+    // the small `hints` chunk (the site's phone markup hints, no check code).
+    expect(scripts).toEqual(['/dist/formguard.min.js', '/dist/formguard.hints.min.js']);
     await ctx.page.close();
   });
 
@@ -390,4 +412,139 @@ describe('e2e (Chromium)', () => {
       await page.close();
     });
   }
+});
+
+describe('e2e (Chromium): real-world survey cases (docs/research/real-world-forms-2026-12.md)', () => {
+  const contact = () => readFileSync(new URL('test/fixtures/contact.html', root), 'utf8').replace(' required', '');
+
+  it('problem 3a (Breakdance on biomed.fi): a script delayer drops window capture listeners; the form and document listeners still hold submit', async () => {
+    // Page code that swallows every window-level click/submit listener, as some optimisers do.
+    const init = `(() => { const add = EventTarget.prototype.addEventListener;
+      window.addEventListener = function (t, f, o) { if (t === 'click' || t === 'submit') return; return add.call(this, t, f, o); }; })();`;
+    const ctx = await open('ok', ORIGIN, { init, html: contact() });
+    const { page } = ctx;
+    await page.fill('input[name="your-email"]', 'jan@localhost');
+    await page.click('#send');
+    await expect.poll(() => page.locator('input[name="your-email"]').getAttribute('aria-invalid')).toBe('true');
+    await page.waitForTimeout(300);
+    expect(ctx.submitted).toHaveLength(0);
+    await page.close();
+  });
+
+  it('problem 3a (WP Rocket "delay JavaScript" on biomed.fi): a patched addEventListener that holds back click listeners does not cut the widget out', async () => {
+    // The shape of WP Rocket's RocketLazyLoadScripts patch (seen on biomed.fi, 2026-12-08):
+    // user-event listeners are saved for later unless the options carry isRocket.
+    const init = `(() => { const orig = EventTarget.prototype.addEventListener; window.__held = 0;
+      EventTarget.prototype.addEventListener = function (t, f, o) {
+        if ((o && o.isRocket) || !['click', 'submit', 'keydown', 'mousedown', 'touchstart'].includes(t)) return orig.call(this, t, f, o);
+        window.__held++; }; })();`;
+    const ctx = await open('ok', ORIGIN, { init, html: contact() });
+    const { page } = ctx;
+    await page.fill('input[name="your-email"]', 'jan@gmial.com');
+    await page.press('input[name="your-email"]', 'Tab');
+    const fix = page.locator('.fg-msg button').first();
+    await expect.poll(() => fix.textContent()).toBe('jan@gmail.com');
+    await page.fill('input[name="your-email"]', 'jan@localhost');
+    await page.click('#send');
+    await expect.poll(() => page.locator('input[name="your-email"] + .fg-msg').textContent()).toBe('Please enter an email address like name@example.com.');
+    await page.waitForTimeout(300);
+    expect(ctx.submitted).toHaveLength(0);
+    // the suggestion button works too (a property handler, not a held-back listener)
+    await page.fill('input[name="your-email"]', 'jan@gmial.com');
+    await page.press('input[name="your-email"]', 'Tab');
+    await expect.poll(() => fix.textContent()).toBe('jan@gmail.com');
+    await fix.click();
+    expect(await page.inputValue('input[name="your-email"]')).toBe('jan@gmail.com');
+    await page.close();
+  });
+
+  it('problem 3b (Contact Form 7 on camping-ecologique.fr): a field cleared by page code without an input event still holds submit', async () => {
+    const ctx = await open('ok', ORIGIN, { html: contact() });
+    const { page } = ctx;
+    await page.fill('input[name="your-email"]', 'jan@localhost');
+    await page.press('input[name="your-email"]', 'Tab');
+    const msg = page.locator('input[name="your-email"] + .fg-msg');
+    await expect.poll(() => msg.textContent()).toBe('Please enter an email address like name@example.com.');
+    await page.evaluate(() => { (document.querySelector('input[name="your-email"]') as HTMLInputElement).value = ''; });
+    await page.click('#send');
+    await page.waitForTimeout(500);
+    expect(ctx.submitted).toHaveLength(0);
+    expect(await msg.textContent()).toBe('Please enter an email address like name@example.com.');
+    await page.close();
+  });
+
+  it('country_code=NL,BE in the script URL: the phone goes with allowed_countries only, no explicit country (review H1)', async () => {
+    const html = contact()
+      .replace(' data-formguard-country="NL"', '')
+      .replace('/dist/formguard.min.js"', '/dist/formguard.min.js?country_code=nl,BE,xx"');
+    const ctx = await open('ok', ORIGIN, { html });
+    const { page } = ctx;
+    await page.fill('input[name="your-tel"]', '0470 12 34 56');
+    await page.press('input[name="your-tel"]', 'Tab');
+    await expect.poll(() => ctx.apiBodies.length).toBeGreaterThan(0);
+    const phone = JSON.parse(ctx.apiBodies[ctx.apiBodies.length - 1]).fields.find((f: { type: string }) => f.type === 'phone');
+    expect(phone).toMatchObject({ value: '0470 12 34 56', allowed_countries: ['NL', 'BE'] });
+    expect(phone).not.toHaveProperty('country');
+    await page.close();
+  });
+
+  it('problem 4 (Contact Form 7 strips aria-*): the link between field and message comes back', async () => {
+    const ctx = await open('ok', ORIGIN, { html: contact() });
+    const { page } = ctx;
+    await page.fill('input[name="your-email"]', 'jan@localhost');
+    await page.press('input[name="your-email"]', 'Tab');
+    const email = page.locator('input[name="your-email"]');
+    await expect.poll(() => email.getAttribute('aria-invalid')).toBe('true');
+    const id = await email.getAttribute('aria-describedby');
+    await page.evaluate(() => { const e = document.querySelector('input[name="your-email"]')!; e.removeAttribute('aria-describedby'); e.setAttribute('aria-invalid', 'false'); });
+    await expect.poll(() => email.getAttribute('aria-invalid')).toBe('true');
+    expect(await email.getAttribute('aria-describedby')).toBe(id);
+    // one live region per form, filled after it was created empty
+    await expect.poll(() => page.locator('#contact .fg-sr[aria-live=polite]').textContent()).toBe('Please enter an email address like name@example.com.');
+    // and it stays visually hidden even under a site rule that repositions everything in the form
+    await page.addStyleTag({ content: '#contact *{position:static;width:auto;height:auto}' });
+    const r = await page.locator('#contact .fg-sr').evaluate((e) => e.getBoundingClientRect().toJSON());
+    expect(r.width * r.height).toBeLessThanOrEqual(1);
+    await page.close();
+  });
+
+  it('problem 7 (sportus.nl): a floated field in a font-size:0 container still gets a readable message under it', async () => {
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+      .inputs{font-size:0} .inputs input{float:left;width:300px;font-size:16px} .inputs span{float:right;font-size:12px}
+      </style></head><body><form id="contact" action="/submitted" method="post"><div class="inputs">
+      <input type="email" name="email"><span class="required">*</span></div><button type="submit" id="send">Send</button></form>
+      <script src="/dist/formguard.min.js" data-site-key="fg_pub_e2etest" data-api="/api" async></script></body></html>`;
+    const ctx = await open('ok', ORIGIN, { html });
+    const { page } = ctx;
+    await page.fill('input[name="email"]', 'jan@localhost');
+    await page.press('input[name="email"]', 'Tab');
+    await expect.poll(() => page.locator('.fg-msg').textContent()).toBe('Please enter an email address like name@example.com.');
+    const box = (s: string) => page.locator(s).evaluate((e) => e.getBoundingClientRect().toJSON());
+    const [m, input] = [await box('.fg-msg'), await box('input[name="email"]')];
+    expect(m.top).toBeGreaterThanOrEqual(input.bottom - 1);
+    expect(m.height).toBeGreaterThan(10);
+    await page.close();
+  });
+
+  it('problem 2 (one-row newsletter bar, dark): the message sits below the row, readable, full width', async () => {
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+      .bar{background:#7a1020;padding:8px;font-size:0} form{display:flex;gap:8px;align-items:center} input{flex:1;font-size:16px} span{color:#fff;font-size:30px}
+      </style></head><body><div class="bar"><form id="contact" action="/submitted" method="post">
+      <input type="email" name="email" placeholder="Your email"><button type="submit" id="send">Subscribe</button></form></div>
+      <script src="/dist/formguard.min.js" data-site-key="fg_pub_e2etest" data-api="/api" async></script></body></html>`;
+    const ctx = await open('ok', ORIGIN, { html });
+    const { page } = ctx;
+    await page.fill('input[name="email"]', 'jan@localhost');
+    await page.click('#send');
+    const msg = page.locator('.fg-msg');
+    await expect.poll(() => msg.textContent()).toBe('Please enter an email address like name@example.com.');
+    const box = (s: string) => page.locator(s).evaluate((e) => e.getBoundingClientRect().toJSON());
+    const [m, input, button] = [await box('.fg-msg'), await box('input[name="email"]'), await box('#send')];
+    expect(m.top).toBeGreaterThanOrEqual(Math.max(input.bottom, button.bottom) - 1); // below the row
+    expect(m.width).toBeGreaterThan(input.width); // not squeezed beside the field
+    expect(m.height).toBeGreaterThan(10);
+    expect(await msg.evaluate((e) => e.hasAttribute('data-fg-bg'))).toBe(true); // red on dark red: own background
+    expect(ctx.submitted).toHaveLength(0);
+    await page.close();
+  });
 });

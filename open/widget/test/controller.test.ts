@@ -3,6 +3,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { init, emailHash, TOKEN_NAME, type FormGuard } from '../src/index';
 import { classify } from '../src/detect';
+import { configFromUrl } from '../src/config';
 
 const EMAIL = 'Jan.Jansen+shop@Example.com';
 const SECRET_TEXT = 'my private message 0612345678 jan.jansen@example.com';
@@ -374,7 +375,15 @@ describe('fail open', () => {
     expect(el.getAttribute('aria-invalid')).toBe('true');
     const msg = document.getElementById(el.getAttribute('aria-describedby') as string);
     expect(msg?.textContent).toBe('Please enter an email address like name@example.com.');
-    expect(msg?.getAttribute('aria-live')).toBe('polite');
+    // one shared live region per form announces it (CF7 and others rewrite per-field attributes)
+    const region = form.querySelector('.fg-sr[aria-live="polite"]');
+    expect(region).not.toBe(null);
+    await vi.waitFor(() => expect(region!.textContent).toBe('Please enter an email address like name@example.com.'));
+    // a plugin that strips the link between field and message: shown again on the next frame
+    el.removeAttribute('aria-describedby');
+    el.removeAttribute('aria-invalid');
+    await vi.waitFor(() => expect(el.getAttribute('aria-invalid')).toBe('true'));
+    expect(el.getAttribute('aria-describedby')).toBe(msg!.id);
   });
 });
 
@@ -455,7 +464,7 @@ describe('blocking and messages', () => {
     fg = init({ api: 'https://api.test', timeout: 500, report: '/wp-json/formguard/v1/report' });
     set('email', 'jan@nomx.example');
     expect(await submit(form, 200)).toBe(false);
-    expect(beacons).toHaveLength(1);
+    await vi.waitFor(() => expect(beacons).toHaveLength(1)); // sent from the lazy `site` chunk
     expect(beacons[0][0]).toBe('/wp-json/formguard/v1/report');
     const body = JSON.parse(beacons[0][1]);
     expect(body).toEqual({ token: (form.querySelector('input[name="' + TOKEN_NAME + '"]') as HTMLInputElement).value, form: 'f', fields: ['your-email'] });
@@ -811,6 +820,36 @@ describe('review 3: free text not sent (M4), API limits kept per field (L4)', ()
     expect(last.find((f) => f.name === 'field_2')?.value).toBe('studio.example');
   });
 
+  it('type=tel skips only the quantity / age shape; junk in a real phone field is sent (review M3)', async () => {
+    mockFetch(okResponder);
+    const form = setup('<input type="tel" name="extra" id="t2">');
+    fg = init({ api: 'https://api.test', timeout: 300 });
+    const sentValue = async (v: string) => {
+      set('t2', v);
+      await fg!.check(form);
+      const f = calls.length ? (JSON.parse(calls[calls.length - 1].body).fields as { name: string; value?: string }[]).find((x) => x.name === 'extra') : undefined;
+      return f ? f.value : undefined;
+    };
+    // digits only, fewer than 6, in any script: a stepper's "1", an age "61" — not sent
+    for (const v of ['1', '61', '12345', '\u0666\u0661', '\u06f6\u06f1', '\uff16\uff11']) expect(await sentValue(v), v).toBeUndefined();
+    // everything else is sent: junk gets the API's `unparseable`, other scripts' digits are checked
+    for (const v of ['asdf', 'n/a', '123456', '06 1', '\u0660\u0666\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668', '\uff10\uff16\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18']) {
+      expect(await sentValue(v), v).toBe(v);
+    }
+  });
+
+  it('a blocked field hidden since no longer holds the submit (review L5)', async () => {
+    mockFetch(answer('invalid', ['syntax']));
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 500, lang: 'en' });
+    set('email', 'jan@example');
+    expect(await submit(form, 200)).toBe(false);
+    const el = document.getElementById('email') as HTMLInputElement;
+    el.value = ''; // emptied by page code without an input event…
+    el.setAttribute('hidden', ''); // …and hidden (a step of a multi-step form)
+    expect(await submit(form, 200)).toBe(true);
+  });
+
   it('an over-long field name is cut, a bad country left out, a long page path cut: the rest is still checked', async () => {
     mockFetch(okResponder);
     const long = 'n'.repeat(200);
@@ -832,6 +871,96 @@ describe('review 3: free text not sent (M4), API limits kept per field (L4)', ()
     (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM.setURL('https://shop.example/');
   });
 
+  it('phone country hints: page language as request hints, the form\'s country field per phone field; a country change re-checks', async () => {
+    mockFetch(okResponder);
+    document.documentElement.lang = 'nl';
+    document.head.innerHTML = '<meta property="og:locale" content="nl_NL">';
+    const form = setup('<select name="billing_country" id="cty"><option value="NL" selected>Nederland</option><option value="BE">België</option></select>');
+    (document.getElementById('tel') as HTMLElement).removeAttribute('data-formguard-country');
+    fg = init({ api: 'https://api.test', timeout: 300 });
+    set('tel', '06 12345678');
+    await fg.check(form);
+    let body = JSON.parse(calls[calls.length - 1].body);
+    expect(body.hints).toEqual({ lang: 'nl', og_locale: 'nl_NL' });
+    expect(body.fields.find((f: { type: string }) => f.type === 'phone')).toEqual({ name: 'your-tel', type: 'phone', value: '06 12345678', form_country: 'NL' });
+    const n = calls.length;
+    (document.getElementById('cty') as HTMLSelectElement).value = 'BE';
+    await fg.check(form);
+    expect(calls.length).toBe(n + 1);
+    body = JSON.parse(calls[calls.length - 1].body);
+    expect(body.fields.find((f: { type: string }) => f.type === 'phone').form_country).toBe('BE');
+    document.documentElement.lang = '';
+    document.head.innerHTML = '';
+  });
+
+  it('privacy (review M1): a country field holding an address or free text is never sent; the version says hints are sent', async () => {
+    mockFetch(okResponder);
+    const form = setup('<input autocomplete="country" id="cac" value="jan.jansen@example.com"><input name="country" id="cfree" value="Jan Jansen woont hier">');
+    (document.getElementById('tel') as HTMLElement).removeAttribute('data-formguard-country');
+    fg = init({ api: 'https://api.test', timeout: 300 });
+    set('tel', '06 12345678');
+    await fg.check(form);
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) {
+      expect(c.body).not.toContain('@');
+      expect(c.body).not.toContain('jan.jansen');
+      expect(c.body).not.toContain('Jansen woont');
+    }
+    const body = JSON.parse(calls[calls.length - 1].body);
+    expect(body.fields.find((f: { type: string }) => f.type === 'phone').form_country).toBeUndefined();
+    expect(body.client.v).toBe('0.3.0'); // >= 0.2.0: the API reads its hints
+  });
+
+  it("page markup hints: the site's phone calling code and address country go with a phone field only, never the number", async () => {
+    mockFetch(okResponder);
+    document.head.innerHTML = '<script type="application/ld+json">{"@type":"Organization","telephone":"+32 2 555 12 34","address":{"addressCountry":"BE"}}</script>';
+    const form = setup('<a href="tel:+32 2 555 12 34">call</a>');
+    (document.getElementById('tel') as HTMLElement).removeAttribute('data-formguard-country');
+    fg = init({ api: 'https://api.test', timeout: 300 });
+    set('email', EMAIL);
+    await fg.check(form);
+    let body = JSON.parse(calls[calls.length - 1].body);
+    expect(body.hints).toBeUndefined();               // no phone field sent: no site phone hints
+    set('tel', '0470 12 34 56');
+    await fg.check(form);
+    body = JSON.parse(calls[calls.length - 1].body);
+    expect(body.hints).toEqual({ phone_cc: '+32', address_country: 'BE' });
+    for (const c of calls) {
+      expect(c.body).not.toContain('555');
+      expect(c.body).not.toContain(SECRET_TEXT);
+    }
+    document.head.innerHTML = '';
+  });
+
+  it('a hints chunk that never loads is preloaded by scan, and delays the phone check by ~300 ms at most, never blocks it', async () => {
+    mockFetch(okResponder);
+    const { create } = await import('../src/core');
+    const { loadChunk } = await import('../src/loader-esm');
+    // `hints` never arrives; the label table is not loaded (its first match over the page is
+    // slow in the test DOM and is not what this test times); every other chunk loads normally
+    const asked: string[] = [];
+    const stalled = ((name: string, base: string) => {
+      asked.push(name);
+      if (name === 'hints') return new Promise(() => undefined);
+      return name === 'labels' ? Promise.reject(new Error('blocked')) : loadChunk(name as never, base);
+    }) as Parameters<typeof create>[0];
+    const form = setup();
+    (document.getElementById('tel') as HTMLElement).removeAttribute('data-formguard-country');
+    fg = create(stalled, { api: 'https://api.test', timeout: 300, lang: 'en' });
+    expect(asked).toContain('hints'); // preloaded when scan() classified the phone field
+    set('tel', '06 12345678');
+    const t0 = Date.now();
+    await fg.check(form);
+    const waited = Date.now() - t0;
+    expect(waited).toBeGreaterThanOrEqual(250); // the ~300 ms race ran out ...
+    expect(waited).toBeLessThan(800);           // ... and nothing waited longer (test-DOM overhead: ~50-200 ms)
+    expect(asked.filter((x) => x === 'hints')).toHaveLength(1);
+    const body = JSON.parse(calls[calls.length - 1].body);
+    expect(body.fields.find((f: { type: string }) => f.type === 'phone')).toBeTruthy();
+    expect(body.hints).toBeUndefined(); // sent without the site hints
+    expect((form.querySelector('input[name="' + TOKEN_NAME + '"]') as HTMLInputElement).value).toMatch(/^tok-/);
+  });
+
   it('apiName and fitPage keep to the API limits', async () => {
     const { apiName } = await import('../src/controller');
     const { fitPage } = await import('../src/api');
@@ -842,5 +971,82 @@ describe('review 3: free text not sent (M4), API limits kept per field (L4)', ()
     const cut = fitPage('https://a.example', '/' + 'a'.repeat(2028) + '%C3%A9');
     expect(cut.length).toBeLessThanOrEqual(2048);
     expect(cut).not.toMatch(/%[0-9A-F]?$/);
+  });
+});
+
+describe('0.3.0: use my address anyway, site settings, stale-empty hold', () => {
+  it('"Use my address anyway" sends confirmed: true and the form submits with the API answer typo_confirmed', async () => {
+    mockFetch(async (body) => {
+      const fields = body.fields as { name: string; type: string; confirmed?: boolean }[];
+      return new Response(JSON.stringify({
+        results: fields.map((f) => f.type !== 'email' ? { name: f.name, type: f.type, status: 'valid', reasons: [] }
+          : f.confirmed ? { name: f.name, type: f.type, status: 'valid', reasons: ['typo_confirmed'], suggestion: null }
+            : { name: f.name, type: f.type, status: 'risky', reasons: ['typo_suspected'], suggestion: 'gmail.com' }),
+        token: 'tok-' + calls.length, expires_in: 1800,
+      }), { status: 200 });
+    });
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 500, lang: 'en' });
+    set('email', 'jan@gmial.com');
+    expect(await submit(form, 200)).toBe(false);
+    const buttons = form.querySelectorAll('.fg-msg button');
+    expect(Array.from(buttons, (b) => b.textContent)).toEqual(['jan@gmail.com', 'Use my address anyway']);
+    (buttons[1] as HTMLButtonElement).click();
+    await settle(200);
+    expect((document.getElementById('email') as HTMLInputElement).value).toBe('jan@gmial.com');
+    expect(JSON.parse(calls[calls.length - 1].body).fields.find((f: { type: string }) => f.type === 'email').confirmed).toBe(true);
+    expect(form.querySelector('.fg-msg')?.textContent || '').toBe('');
+    expect(await submit(form, 200)).toBe(true);
+  });
+
+  it('business_email: a free provider blocks with its own message; disposable_email accepts a disposable-only answer', async () => {
+    mockFetch(answer('valid', ['free_provider']));
+    let form = setup();
+    fg = init({ api: 'https://api.test', timeout: 500, lang: 'en', rules: { email: { blockFree: true } } });
+    set('email', 'jan@gmail.com');
+    expect(await submit(form, 200)).toBe(false);
+    expect(form.querySelector('.fg-msg')?.textContent).toBeTruthy();
+    fg.destroy();
+    vi.unstubAllGlobals();
+    mockFetch(answer('invalid', ['disposable']));
+    form = setup();
+    fg = init({ api: 'https://api.test', timeout: 500, lang: 'en', rules: { email: { blockDisposable: false } } });
+    set('email', 'jan@mailinator.com');
+    expect(await submit(form, 200)).toBe(true);
+  });
+
+  it('country_code: the phone goes with the allowed list only, never an explicit country (review H1)', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    (document.getElementById('tel') as HTMLElement).removeAttribute('data-formguard-country');
+    // the settings alone, as the script URL / data-country-code give them
+    fg = init({ api: 'https://api.test', timeout: 300, ...configFromUrl('x.js?country_code=NL,BE') });
+    set('tel', '0470 12 34 56');
+    await fg.check(form);
+    const phone = JSON.parse(calls[calls.length - 1].body).fields.find((f: { type: string }) => f.type === 'phone');
+    expect(phone).toMatchObject({ value: '0470 12 34 56', allowed_countries: ['NL', 'BE'] });
+    expect(phone).not.toHaveProperty('country');
+  });
+
+  it('a real explicit country (data-formguard-country) still goes as `country` next to the list', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    (document.getElementById('tel') as HTMLElement).setAttribute('data-formguard-country', 'be');
+    fg = init({ api: 'https://api.test', timeout: 300, ...configFromUrl('x.js?country_code=NL,BE') });
+    set('tel', '0470 12 34 56');
+    await fg.check(form);
+    const phone = JSON.parse(calls[calls.length - 1].body).fields.find((f: { type: string }) => f.type === 'phone');
+    expect(phone).toMatchObject({ country: 'BE', allowed_countries: ['NL', 'BE'] });
+  });
+
+  it('a blocked field emptied by page code (no input event) still holds submit (survey problem 3)', async () => {
+    mockFetch(answer('invalid', ['syntax']));
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 500, lang: 'en' });
+    set('email', 'jan@example');
+    expect(await submit(form, 200)).toBe(false);
+    (document.getElementById('email') as HTMLInputElement).value = ''; // no event, as some form plugins do
+    expect(await submit(form, 200)).toBe(false);
+    expect(form.querySelector('.fg-msg')?.textContent).toBeTruthy();
   });
 });

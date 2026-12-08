@@ -19,6 +19,10 @@ msgstr ""
 msgid "Did you mean {suggestion}?"
 msgstr "Você quis dizer {suggestion}?"
 
+#: includes/Messages.php (email_keep)
+msgid "Use my address anyway"
+msgstr "Usar o meu endereço mesmo assim"
+
 #: includes/Messages.php (email_syntax)
 msgid "Please enter an email address like name@example.com."
 msgstr "Insira um endereço de e-mail como nome@exemplo.com."
@@ -40,8 +44,8 @@ msgid "This address can’t receive email. Please check the part after the @."
 msgstr "Este endereço não pode receber e-mails. Verifique a parte depois do @."
 
 #: includes/Messages.php (phone_invalid)
-msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
-msgstr "Verifique este número de telefone. Fora do país? Comece com o código do seu país, por exemplo +351."
+msgid "Please check this phone number. From abroad? Start with + and your country code."
+msgstr "Verifique este número de telefone. Fora do país? Comece com + e o código do seu país."
 
 #: includes/Messages.php (phone_country)
 msgid "Sorry, this form doesn’t accept phone numbers from this country."
@@ -219,16 +223,24 @@ msgid "Submissions are accepted without a check: FormGuard never stops a form be
 msgstr "Os envios são aceites sem verificação: o FormGuard nunca impede um formulário por causa de uma falha própria."
 
 #: includes/Admin/SettingsPage.php
-msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail, a disposable address) are always blocked. The options below decide about doubtful ones."
-msgstr "Os valores certamente errados (um domínio que não existe ou não pode receber e-mail, um endereço descartável) são sempre bloqueados. As opções abaixo decidem sobre os duvidosos."
+msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail) are always blocked; disposable addresses too, unless you accept them below. The other options decide about doubtful ones."
+msgstr "Os valores certamente errados (um domínio que não existe ou não pode receber e-mail) são sempre bloqueados; os endereços descartáveis também, a menos que os aceite abaixo. As outras opções decidem sobre os duvidosos."
+
+#: includes/Admin/SettingsPage.php
+msgid "Only accept business email addresses (block free providers such as gmail.com)"
+msgstr "Aceitar apenas endereços de e-mail empresariais (bloquear fornecedores gratuitos como gmail.com)"
+
+#: includes/Admin/SettingsPage.php
+msgid "Accept disposable (temporary inbox) addresses"
+msgstr "Aceitar endereços descartáveis (caixas de correio temporárias)"
 
 #: includes/Admin/SettingsPage.php
 msgid "Also block other doubtful values"
 msgstr "Bloquear também outros valores duvidosos"
 
 #: includes/Admin/SettingsPage.php
-msgid "They help us tell real browsers from automated scripts; no check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same."
-msgstr "Ajudam-nos a distinguir navegadores reais de scripts automáticos; nenhum resultado da verificação depende deles. Só são enviados enquanto a proteção estiver ativada. Os sinais são: fuso horário, idioma(s) do navegador, largura e altura do ecrã, densidade de píxeis, número de núcleos de CPU, memória do dispositivo e suporte tátil. Sem impressões digitais de canvas ou áudio. Se desativar esta opção, o script do navegador não envia nenhum; as verificações funcionam da mesma forma."
+msgid "They help us tell real browsers from automated scripts. The time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks still work."
+msgstr "Ajudam-nos a distinguir navegadores reais de scripts automáticos. O fuso horário e os idiomas também ajudam a saber de que país é um número de telefone escrito sem código do país; nenhum outro resultado da verificação depende deles. Só são enviados enquanto a proteção estiver ativada. Os sinais são: fuso horário, idioma(s) do navegador, largura e altura do ecrã, densidade de píxeis, número de núcleos de CPU, memória do dispositivo e suporte tátil. Sem impressões digitais de canvas ou áudio. Se desativar esta opção, o script do navegador não envia nenhum; as verificações continuam a funcionar."
 
 #: includes/Admin/Notice.php
 msgid "FormGuard is in monitor mode."
@@ -262,6 +274,10 @@ msgstr "O período de monitorização terminou: os visitantes são agora convida
 #: includes/Admin/MessageLabels.php
 msgid "Email: probable typo, no suggestion available"
 msgstr "E-mail: provável erro de digitação, sem sugestão"
+
+#: includes/Admin/MessageLabels.php
+msgid "Email: link to keep the typed address after a typo suggestion"
+msgstr "E-mail: ligação para manter o endereço escrito após uma sugestão de correção"
 
 #: includes/Admin/LogPage.php
 msgid "Not checked: no answer from the API"
@@ -318,8 +334,8 @@ msgid "When you fill in a form, your browser sends the following to the FormGuar
 msgstr "Quando preenche um formulário, o seu navegador envia o seguinte ao serviço de verificação do FormGuard (formguard.org): o domínio do seu endereço de e-mail e um hash unidirecional do endereço (nunca o próprio endereço), os números de telefone e endereços web que escreve, o nome e o tipo desses campos e o endereço da página. Como qualquer pedido na web, inclui também o seu endereço IP e os cabeçalhos habituais do navegador (como o tipo de navegador, o idioma e a página de origem)."
 
 #: includes/Privacy.php
-msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts; no check result depends on them."
-msgstr "Envia também sinais básicos do navegador (fuso horário, idiomas, tamanho do ecrã e dados semelhantes do dispositivo), que ajudam o FormGuard a distinguir navegadores reais de scripts automáticos; nenhum resultado da verificação depende deles."
+msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts. The time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them."
+msgstr "Envia também sinais básicos do navegador (fuso horário, idiomas, tamanho do ecrã e dados semelhantes do dispositivo), que ajudam o FormGuard a distinguir navegadores reais de scripts automáticos. O fuso horário e os idiomas também ajudam a saber de que país é um número de telefone escrito sem código do país; nenhum outro resultado da verificação depende deles."
 
 #. translators: 1: privacy policy URL, 2: terms URL
 #: includes/Privacy.php
@@ -331,8 +347,8 @@ msgid "Email, phone and URL fields are found by their type, and for plain text f
 msgstr "Os campos de email, telefone e URL são reconhecidos pelo tipo, e os campos de texto simples pelo nome ou etiqueta; não é preciso configurar nada por formulário."
 
 #: includes/Admin/SettingsPage.php
-msgid "Two-letter country codes, comma separated. Empty = all countries. Applied by the browser script only: a submission without it is not held to this list."
-msgstr "Códigos de país de duas letras, separados por vírgulas. Vazio = todos os países. Aplicado apenas pelo script do navegador: um envio sem esse script não é comparado com esta lista."
+msgid "Two-letter country codes, comma separated, e.g. NL, BE (UK counts as GB; other values are dropped). A number written without a country code is tried in each of these countries. Empty = all countries. Your server holds submissions to this list too, using the signed result of the browser script. A submission without any FormGuard result (the script did not run or the API could not be reached) still goes through: the plugin fails open by design."
+msgstr "Códigos de país de duas letras, separados por vírgulas, por exemplo NL, BE (UK conta como GB; os outros valores são ignorados). Um número escrito sem código do país é testado em cada um destes países. Vazio = todos os países. O seu servidor também compara os envios com esta lista, usando o resultado assinado do script do navegador. Um envio sem qualquer resultado do FormGuard (o script não foi executado ou a API não estava acessível) passa na mesma: em caso de falha, o plugin deixa passar, por conceção."
 
 #: includes/Admin/LogPage.php
 msgid "Stopped in the browser"

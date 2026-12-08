@@ -56,6 +56,10 @@ test('policy is the spec §5 table', () => {
   assert.deepEqual(p.blocking('email', ['something_new'], 'invalid'), ['something_new']);
   for (const st of ['valid', 'unknown']) assert.deepEqual(p.blocking('email', ['no_mx', 'free_provider'], st), []);
   assert.deepEqual(p.blocking('email', ['typo_suspected'], 'risky'), ['typo_suspected']);
+  // "use my address anyway" (spec §5.1): typo_confirmed is informational, never a blocking reason
+  assert.deepEqual(p.blocking('email', ['typo_confirmed'], 'valid'), []);
+  assert.deepEqual(p.blocking('email', ['domain_not_found', 'typo_confirmed'], 'invalid'), ['domain_not_found']);
+  assert.deepEqual(new Policy({ blockRisky: true }).blocking('email', ['typo_confirmed'], 'risky'), []);
   assert.deepEqual(p.blocking('phone', ['premium_rate'], 'risky'), ['premium_rate']);
   for (const [t, r] of [['email', 'parked_domain'], ['phone', 'voip'],
     ['url', 'unreachable'], ['url', 'parked_domain'], ['email', 'something_new'], ['email', 'free_provider'], ['email', 'disposable']]) {

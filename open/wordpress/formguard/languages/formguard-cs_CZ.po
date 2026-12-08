@@ -19,6 +19,10 @@ msgstr ""
 msgid "Did you mean {suggestion}?"
 msgstr "Měli jste na mysli {suggestion}?"
 
+#: includes/Messages.php (email_keep)
+msgid "Use my address anyway"
+msgstr "Přesto použít mou adresu"
+
 #: includes/Messages.php (email_syntax)
 msgid "Please enter an email address like name@example.com."
 msgstr "Zadejte e-mailovou adresu ve tvaru jmeno@priklad.cz."
@@ -40,8 +44,8 @@ msgid "This address can’t receive email. Please check the part after the @."
 msgstr "Na tuto adresu nelze doručit e-mail. Zkontrolujte část za znakem @."
 
 #: includes/Messages.php (phone_invalid)
-msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
-msgstr "Zkontrolujte prosím toto telefonní číslo. Ze zahraničí? Začněte předvolbou země, např. +421."
+msgid "Please check this phone number. From abroad? Start with + and your country code."
+msgstr "Zkontrolujte prosím toto telefonní číslo. Ze zahraničí? Začněte znakem + a předvolbou země."
 
 #: includes/Messages.php (phone_country)
 msgid "Sorry, this form doesn’t accept phone numbers from this country."
@@ -219,16 +223,24 @@ msgid "Submissions are accepted without a check: FormGuard never stops a form be
 msgstr "Odeslání se přijmou bez kontroly: FormGuard nikdy nezastaví formulář kvůli vlastnímu výpadku."
 
 #: includes/Admin/SettingsPage.php
-msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail, a disposable address) are always blocked. The options below decide about doubtful ones."
-msgstr "Hodnoty, které jsou jistě chybné (doména, která neexistuje nebo nemůže přijímat e-maily, jednorázová adresa), se blokují vždy. Možnosti níže rozhodují o sporných hodnotách."
+msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail) are always blocked; disposable addresses too, unless you accept them below. The other options decide about doubtful ones."
+msgstr "Hodnoty, které jsou jistě chybné (doména, která neexistuje nebo nemůže přijímat e-maily), se blokují vždy; jednorázové adresy také, pokud je níže nepovolíte. Ostatní možnosti rozhodují o sporných hodnotách."
+
+#: includes/Admin/SettingsPage.php
+msgid "Only accept business email addresses (block free providers such as gmail.com)"
+msgstr "Přijímat jen firemní e-mailové adresy (blokovat bezplatné poskytovatele, např. gmail.com)"
+
+#: includes/Admin/SettingsPage.php
+msgid "Accept disposable (temporary inbox) addresses"
+msgstr "Přijímat jednorázové adresy (dočasné schránky)"
 
 #: includes/Admin/SettingsPage.php
 msgid "Also block other doubtful values"
 msgstr "Blokovat i další sporné hodnoty"
 
 #: includes/Admin/SettingsPage.php
-msgid "They help us tell real browsers from automated scripts; no check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same."
-msgstr "Pomáhají nám rozlišit skutečné prohlížeče od automatických skriptů; žádný výsledek kontroly na nich nezávisí. Odesílají se jen, když je FormGuard zapnutý. Signály jsou: časové pásmo, jazyk(y) prohlížeče, šířka a výška obrazovky, poměr pixelů, počet jader procesoru, paměť zařízení a podpora dotyku. Žádný otisk canvas ani audio. Když tuto volbu vypnete, skript v prohlížeči neodešle žádný z nich; kontroly fungují stejně."
+msgid "They help us tell real browsers from automated scripts. The time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks still work."
+msgstr "Pomáhají nám rozlišit skutečné prohlížeče od automatických skriptů. Časové pásmo a jazyky také pomáhají určit, do které země patří telefonní číslo zadané bez předvolby; žádný jiný výsledek kontroly na nich nezávisí. Odesílají se jen, když je FormGuard zapnutý. Signály jsou: časové pásmo, jazyk(y) prohlížeče, šířka a výška obrazovky, poměr pixelů, počet jader procesoru, paměť zařízení a podpora dotyku. Žádný otisk canvas ani audio. Když tuto volbu vypnete, skript v prohlížeči neodešle žádný z nich; kontroly dál fungují."
 
 #: includes/Admin/Notice.php
 msgid "FormGuard is in monitor mode."
@@ -262,6 +274,10 @@ msgstr "Období sledování skončilo: návštěvníci jsou teď žádáni, aby 
 #: includes/Admin/MessageLabels.php
 msgid "Email: probable typo, no suggestion available"
 msgstr "E-mail: pravděpodobný překlep, bez návrhu"
+
+#: includes/Admin/MessageLabels.php
+msgid "Email: link to keep the typed address after a typo suggestion"
+msgstr "E-mail: odkaz pro ponechání zadané adresy po návrhu opravy překlepu"
 
 #: includes/Admin/LogPage.php
 msgid "Not checked: no answer from the API"
@@ -318,8 +334,8 @@ msgid "When you fill in a form, your browser sends the following to the FormGuar
 msgstr "Když vyplňujete formulář, váš prohlížeč odešle kontrolní službě FormGuard (formguard.org): doménu vaší e-mailové adresy a jednosměrný hash adresy (nikdy adresu samotnou), telefonní čísla a webové adresy, které zadáte, názvy a typy těchto polí a adresu stránky. Jako každý požadavek na webu obsahuje také vaši IP adresu a obvyklé hlavičky prohlížeče (například typ prohlížeče, jazyk a odkazující stránku)."
 
 #: includes/Privacy.php
-msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts; no check result depends on them."
-msgstr "Odesílá také základní signály prohlížeče (časové pásmo, jazyky, velikost obrazovky a podobné údaje o zařízení), které pomáhají FormGuardu rozlišit skutečné prohlížeče od automatických skriptů; žádný výsledek kontroly na nich nezávisí."
+msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts. The time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them."
+msgstr "Odesílá také základní signály prohlížeče (časové pásmo, jazyky, velikost obrazovky a podobné údaje o zařízení), které pomáhají FormGuardu rozlišit skutečné prohlížeče od automatických skriptů. Časové pásmo a jazyky také pomáhají určit, do které země patří telefonní číslo zadané bez předvolby; žádný jiný výsledek kontroly na nich nezávisí."
 
 #. translators: 1: privacy policy URL, 2: terms URL
 #: includes/Privacy.php
@@ -331,8 +347,8 @@ msgid "Email, phone and URL fields are found by their type, and for plain text f
 msgstr "Pole pro e-mail, telefon a URL se rozpoznávají podle typu, běžná textová pole podle názvu nebo popisku; pro jednotlivé formuláře není třeba nic nastavovat."
 
 #: includes/Admin/SettingsPage.php
-msgid "Two-letter country codes, comma separated. Empty = all countries. Applied by the browser script only: a submission without it is not held to this list."
-msgstr "Dvoupísmenné kódy zemí oddělené čárkami. Prázdné = všechny země. Uplatňuje jen skript v prohlížeči: odeslání bez tohoto skriptu se s tímto seznamem neporovnává."
+msgid "Two-letter country codes, comma separated, e.g. NL, BE (UK counts as GB; other values are dropped). A number written without a country code is tried in each of these countries. Empty = all countries. Your server holds submissions to this list too, using the signed result of the browser script. A submission without any FormGuard result (the script did not run or the API could not be reached) still goes through: the plugin fails open by design."
+msgstr "Dvoupísmenné kódy zemí oddělené čárkami, např. NL, BE (UK znamená GB; ostatní hodnoty se vynechají). Číslo zadané bez předvolby se zkusí v každé z těchto zemí. Prázdné = všechny země. Váš server porovnává odeslání s tímto seznamem také, podle podepsaného výsledku skriptu v prohlížeči. Odeslání bez jakéhokoli výsledku FormGuard (skript se nespustil nebo API nebylo dostupné) přesto projde: při chybě plugin záměrně propouští."
 
 #: includes/Admin/LogPage.php
 msgid "Stopped in the browser"

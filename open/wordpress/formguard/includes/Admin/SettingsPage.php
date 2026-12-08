@@ -191,10 +191,12 @@ class SettingsPage {
 		echo '</table>';
 
 		echo '<h2>' . esc_html__( 'Email', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
-		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'Values that are certainly wrong (a domain that does not exist or cannot receive mail, a disposable address) are always blocked. The options below decide about doubtful ones.', 'formguard' ) . '</p></td></tr>';
+		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'Values that are certainly wrong (a domain that does not exist or cannot receive mail) are always blocked; disposable addresses too, unless you accept them below. The other options decide about doubtful ones.', 'formguard' ) . '</p></td></tr>';
 		self::checkbox_row( 'block_typos', __( 'Block well-known provider typos (e.g. gmial.com) and suggest the fix', 'formguard' ), $o );
 		self::checkbox_row( 'block_parked', __( 'Block parked domains (email and web addresses)', 'formguard' ), $o );
 		self::checkbox_row( 'block_risky', __( 'Also block other doubtful values', 'formguard' ), $o );
+		self::checkbox_row( 'business_email', __( 'Only accept business email addresses (block free providers such as gmail.com)', 'formguard' ), $o );
+		self::checkbox_row( 'accept_disposable', __( 'Accept disposable (temporary inbox) addresses', 'formguard' ), $o );
 		self::textarea_row( 'allow_domains', __( 'Always allow these domains', 'formguard' ), $o, __( 'One domain per line. Subdomains are included.', 'formguard' ) );
 		$count = count( Options::allow_hashes() );
 		echo '<tr><th scope="row">' . esc_html__( 'Allowed individual values', 'formguard' ) . '</th><td>';
@@ -208,7 +210,7 @@ class SettingsPage {
 			esc_html__( 'Allowed countries', 'formguard' ),
 			esc_attr( $name ),
 			esc_attr( $o['allowed_countries'] ),
-			esc_html__( 'Two-letter country codes, comma separated. Empty = all countries. Applied by the browser script only: a submission without it is not held to this list.', 'formguard' )
+			esc_html__( 'Two-letter country codes, comma separated, e.g. NL, BE (UK counts as GB; other values are dropped). A number written without a country code is tried in each of these countries. Empty = all countries. Your server holds submissions to this list too, using the signed result of the browser script. A submission without any FormGuard result (the script did not run or the API could not be reached) still goes through: the plugin fails open by design.', 'formguard' )
 		);
 		self::checkbox_row( 'block_premium_rate', __( 'Block premium-rate numbers', 'formguard' ), $o );
 		self::checkbox_row( 'block_voip', __( 'Block VoIP numbers (the line type comes from the API)', 'formguard' ), $o );
@@ -262,7 +264,7 @@ class SettingsPage {
 
 		echo '<h2>' . esc_html__( 'Browser signals', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
 		self::checkbox_row( 'signals', __( 'Send basic browser signals with each API check', 'formguard' ), $o );
-		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'They help us tell real browsers from automated scripts; no check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same.', 'formguard' ) . '</p></td></tr>';
+		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'They help us tell real browsers from automated scripts. The time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks still work.', 'formguard' ) . '</p></td></tr>';
 		echo '</table>';
 
 		echo '<h2>' . esc_html__( 'Log', 'formguard' ) . '</h2><table class="form-table" role="presentation">';

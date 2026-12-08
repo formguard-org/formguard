@@ -19,6 +19,10 @@ msgstr ""
 msgid "Did you mean {suggestion}?"
 msgstr "Czy chodziło Ci o {suggestion}?"
 
+#: includes/Messages.php (email_keep)
+msgid "Use my address anyway"
+msgstr "Mimo to użyj mojego adresu"
+
 #: includes/Messages.php (email_syntax)
 msgid "Please enter an email address like name@example.com."
 msgstr "Wpisz adres e-mail, np. imie@przyklad.pl."
@@ -40,8 +44,8 @@ msgid "This address can’t receive email. Please check the part after the @."
 msgstr "Ten adres nie może odbierać e-maili. Sprawdź część po znaku @."
 
 #: includes/Messages.php (phone_invalid)
-msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
-msgstr "Sprawdź ten numer telefonu. Numer z zagranicy? Zacznij od numeru kierunkowego kraju, np. +49."
+msgid "Please check this phone number. From abroad? Start with + and your country code."
+msgstr "Sprawdź ten numer telefonu. Numer z zagranicy? Zacznij od + i numeru kierunkowego kraju."
 
 #: includes/Messages.php (phone_country)
 msgid "Sorry, this form doesn’t accept phone numbers from this country."
@@ -219,16 +223,24 @@ msgid "Submissions are accepted without a check: FormGuard never stops a form be
 msgstr "Zgłoszenia są przyjmowane bez sprawdzania: FormGuard nigdy nie zatrzymuje formularza z powodu własnej awarii."
 
 #: includes/Admin/SettingsPage.php
-msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail, a disposable address) are always blocked. The options below decide about doubtful ones."
-msgstr "Wartości na pewno błędne (domena, która nie istnieje lub nie może odbierać poczty, adres jednorazowy) są zawsze blokowane. Poniższe opcje decydują o wątpliwych."
+msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail) are always blocked; disposable addresses too, unless you accept them below. The other options decide about doubtful ones."
+msgstr "Wartości na pewno błędne (domena, która nie istnieje lub nie może odbierać poczty) są zawsze blokowane; adresy jednorazowe również, chyba że zezwolisz na nie poniżej. Pozostałe opcje decydują o wątpliwych."
+
+#: includes/Admin/SettingsPage.php
+msgid "Only accept business email addresses (block free providers such as gmail.com)"
+msgstr "Akceptuj tylko firmowe adresy e-mail (blokuj darmowych dostawców, np. gmail.com)"
+
+#: includes/Admin/SettingsPage.php
+msgid "Accept disposable (temporary inbox) addresses"
+msgstr "Akceptuj adresy jednorazowe (tymczasowe skrzynki)"
 
 #: includes/Admin/SettingsPage.php
 msgid "Also block other doubtful values"
 msgstr "Blokuj też inne wątpliwe wartości"
 
 #: includes/Admin/SettingsPage.php
-msgid "They help us tell real browsers from automated scripts; no check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same."
-msgstr "Pomagają nam odróżnić prawdziwe przeglądarki od zautomatyzowanych skryptów; żaden wynik sprawdzenia od nich nie zależy. Wysyłane tylko wtedy, gdy FormGuard jest włączony. Sygnały to: strefa czasowa, język(i) przeglądarki, szerokość i wysokość ekranu, współczynnik pikseli, liczba rdzeni procesora, pamięć urządzenia i obsługa dotyku. Bez odcisków canvas ani audio. Po wyłączeniu skrypt przeglądarki nie wysyła żadnego z nich; sprawdzanie działa tak samo."
+msgid "They help us tell real browsers from automated scripts. The time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks still work."
+msgstr "Pomagają nam odróżnić prawdziwe przeglądarki od zautomatyzowanych skryptów. Strefa czasowa i języki pomagają też ustalić, do jakiego kraju należy numer telefonu wpisany bez numeru kierunkowego; żaden inny wynik sprawdzenia od nich nie zależy. Wysyłane tylko wtedy, gdy FormGuard jest włączony. Sygnały to: strefa czasowa, język(i) przeglądarki, szerokość i wysokość ekranu, współczynnik pikseli, liczba rdzeni procesora, pamięć urządzenia i obsługa dotyku. Bez odcisków canvas ani audio. Po wyłączeniu skrypt przeglądarki nie wysyła żadnego z nich; sprawdzanie nadal działa."
 
 #: includes/Admin/Notice.php
 msgid "FormGuard is in monitor mode."
@@ -262,6 +274,10 @@ msgstr "Okres monitorowania się zakończył: odwiedzający są teraz proszeni o
 #: includes/Admin/MessageLabels.php
 msgid "Email: probable typo, no suggestion available"
 msgstr "E-mail: prawdopodobna literówka, brak podpowiedzi"
+
+#: includes/Admin/MessageLabels.php
+msgid "Email: link to keep the typed address after a typo suggestion"
+msgstr "E-mail: link do zachowania wpisanego adresu po podpowiedzi literówki"
 
 #: includes/Admin/LogPage.php
 msgid "Not checked: no answer from the API"
@@ -318,8 +334,8 @@ msgid "When you fill in a form, your browser sends the following to the FormGuar
 msgstr "Gdy wypełniasz formularz, Twoja przeglądarka wysyła do usługi FormGuard (formguard.org): domenę Twojego adresu e-mail i jednokierunkowy skrót adresu (nigdy sam adres), wpisane numery telefonów i adresy WWW, nazwy i typy tych pól oraz adres strony. Jak każde żądanie w sieci zawiera też Twój adres IP i zwykłe nagłówki przeglądarki (np. typ przeglądarki, język i stronę odsyłającą)."
 
 #: includes/Privacy.php
-msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts; no check result depends on them."
-msgstr "Wysyła też podstawowe sygnały przeglądarki (strefę czasową, języki, rozmiar ekranu i podobne dane urządzenia), które pomagają FormGuard odróżnić prawdziwe przeglądarki od zautomatyzowanych skryptów; żaden wynik sprawdzenia od nich nie zależy."
+msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts. The time zone and languages also help work out which country a phone number written without a country code belongs to; no other check result depends on them."
+msgstr "Wysyła też podstawowe sygnały przeglądarki (strefę czasową, języki, rozmiar ekranu i podobne dane urządzenia), które pomagają FormGuard odróżnić prawdziwe przeglądarki od zautomatyzowanych skryptów. Strefa czasowa i języki pomagają też ustalić, do jakiego kraju należy numer telefonu wpisany bez numeru kierunkowego; żaden inny wynik sprawdzenia od nich nie zależy."
 
 #. translators: 1: privacy policy URL, 2: terms URL
 #: includes/Privacy.php
@@ -331,8 +347,8 @@ msgid "Email, phone and URL fields are found by their type, and for plain text f
 msgstr "Pola e-mail, telefonu i URL są rozpoznawane po typie, a zwykłe pola tekstowe po nazwie lub etykiecie; nie trzeba niczego ustawiać dla każdego formularza."
 
 #: includes/Admin/SettingsPage.php
-msgid "Two-letter country codes, comma separated. Empty = all countries. Applied by the browser script only: a submission without it is not held to this list."
-msgstr "Dwuliterowe kody krajów, oddzielone przecinkami. Puste = wszystkie kraje. Stosowane tylko przez skrypt przeglądarki: zgłoszenie bez tego skryptu nie jest sprawdzane według tej listy."
+msgid "Two-letter country codes, comma separated, e.g. NL, BE (UK counts as GB; other values are dropped). A number written without a country code is tried in each of these countries. Empty = all countries. Your server holds submissions to this list too, using the signed result of the browser script. A submission without any FormGuard result (the script did not run or the API could not be reached) still goes through: the plugin fails open by design."
+msgstr "Dwuliterowe kody krajów, oddzielone przecinkami, np. NL, BE (UK oznacza GB; inne wartości są pomijane). Numer wpisany bez numeru kierunkowego jest sprawdzany w każdym z tych krajów. Puste = wszystkie kraje. Twój serwer również sprawdza zgłoszenia według tej listy, na podstawie podpisanego wyniku skryptu przeglądarki. Zgłoszenie bez żadnego wyniku FormGuard (skrypt się nie uruchomił lub API było nieosiągalne) i tak przechodzi: w razie awarii wtyczka celowo przepuszcza."
 
 #: includes/Admin/LogPage.php
 msgid "Stopped in the browser"

@@ -196,6 +196,10 @@ def test_policy_is_the_spec_table():
     assert Policy({"blockRole": True}).blocking("email", ["role_account", "free_provider"], "risky") == []
     assert Policy(block_parked=True).blocking("url", ["parked_domain"], "risky") == ["parked_domain"]
     assert Policy(block_risky=True).blocking("email", ["something_new", "free_provider"], "risky") == ["something_new"]
+    # "use my address anyway" (spec §5.1): typo_confirmed is informational, never a blocking reason
+    assert Policy().blocking("email", ["domain_not_found", "typo_confirmed"], "invalid") == ["domain_not_found"]
+    assert Policy().blocking("email", ["typo_confirmed"], "valid") == []
+    assert Policy(block_risky=True).blocking("email", ["typo_confirmed"], "risky") == []
     assert Policy(block_risky=True).blocking("phone", ["voip"], "risky") == [], "a listed reason follows its own rule"
 
 

@@ -109,6 +109,14 @@ Token reasons: `malformed`, `unknown_kid`, `bad_signature`, `bad_version`, `not_
 the reference does (`src/idna.ts`, copied from the widget); all spec vectors and the widget's
 3,089-case IDNA corpus pass.
 
+**Phone country (`c`, spec §6, since 2026-12-08).** A bound phone field's verdict exposes the
+token's `c` as `r.field('tel').country`: the number's country (ISO 3166-1 alpha-2) whenever the API read a
+valid number, else `null` (also in tokens from an earlier API). A site that accepts phone
+numbers from some countries only can check it itself: a `r.field('tel').country` not on its list is not allowed,
+and a `valid` / `risky` phone verdict without one should be treated as not allowed too (spec §6;
+the WordPress plugin does exactly this). The one-call helpers do not apply a country list yet:
+their policy takes the API's status and reasons only, so a list option is a planned follow-up.
+
 CLI: `npx formguard-verify vectors` and
 `npx formguard-verify token --keys keys.json --site example.com --token T [--field n:t:v]`.
 

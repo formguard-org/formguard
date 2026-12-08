@@ -1,7 +1,6 @@
 // FormGuard protocol v1 §2 (email canonicalisation + hash) and §3 (value hash).
 // Reference: open/spec/gen_vectors.py — every vector in open/spec/vectors.json must pass.
 import { toAsciiDomain } from './idna';
-import { sha256HexSync } from './sha256';
 
 // Python's str.strip() whitespace set (str.isspace), which the reference uses. It differs
 // from JS String.prototype.trim(): it includes U+001C–U+001F and U+0085, and excludes U+FEFF.
@@ -46,8 +45,18 @@ export function canonicalEmail(raw: string): Canonical | null {
 const HEX = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
 
 /**
+ * Where the small synchronous SHA-256 (src/sha256.ts) comes from when Web Crypto is missing
+ * (crypto.subtle exists only in secure contexts): the `sha256` lazy chunk, wired up by create().
+ * Plain-HTTP pages are the minority, so the core does not carry it.
+ */
+let syncSha: (() => Promise<{ sha256HexSync(b: Uint8Array): string }>) | null = null;
+export function setShaFallback(f: typeof syncSha): void {
+  syncSha = f;
+}
+
+/**
  * Lowercase hex SHA-256 of the UTF-8 bytes. Web Crypto where available; a small synchronous
- * implementation otherwise (crypto.subtle exists only in secure contexts).
+ * implementation otherwise (loaded on first use).
  */
 export async function sha256Hex(s: string): Promise<string> {
   const bytes = new TextEncoder().encode(s);
@@ -59,7 +68,7 @@ export async function sha256Hex(s: string): Promise<string> {
       /* fall through */
     }
   }
-  return sha256HexSync(bytes);
+  return (await syncSha!()).sha256HexSync(bytes); // no fallback wired up: throws (no hash, nothing sent)
 }
 
 /** §2 step 8. */

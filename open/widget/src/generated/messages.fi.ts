@@ -3,12 +3,13 @@
 
 export const messages: Record<string, string> = {
   email_typo: 'Tarkoititko {suggestion}?',
+  email_keep: 'Käytä silti osoitettani',
   email_syntax: 'Anna sähköpostiosoite muodossa nimi@esimerkki.fi.',
   email_disposable: 'Tämä näyttää tilapäiseltä sähköpostilta. Käytä osoitetta, joka pysyy käytössäsi, jotta vastauksemme tavoittaa sinut.',
   email_free: 'Tämä lomake vaatii työsähköpostiosoitteen. Käytä yrityksesi osoitetta.',
   email_gibberish: 'Tarkista tämä sähköpostiosoite vielä kerran.',
   email_domain: 'Tähän osoitteeseen ei voi lähettää sähköpostia. Tarkista @-merkin jälkeinen osa.',
-  phone_invalid: 'Tarkista puhelinnumero. Ulkomailta? Aloita maatunnuksella, esim. +46.',
+  phone_invalid: 'Tarkista puhelinnumero. Ulkomailta? Aloita merkillä + ja maatunnuksella.',
   phone_country: 'Valitettavasti tämä lomake ei hyväksy tämän maan puhelinnumeroita.',
   phone_type: 'Anna matkapuhelin- tai lankapuhelinnumero.',
   url_invalid: 'Anna verkko-osoite muodossa esimerkki.fi.',

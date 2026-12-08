@@ -34,7 +34,7 @@ Website and documentation: https://formguard.org
 | [`open/server-sdk/python/`](open/server-sdk/python/) | Python verifier (import `formguard_verify`), Django helper | `pip install formguard-verify` | MIT |
 | [`open/server-sdk/php/`](open/server-sdk/php/) | PHP verifier | `composer require formguard/server-sdk` | MIT |
 | [`open/spec/`](open/spec/) | Protocol v2, reference hashing, test vectors, visitor messages | — | MIT |
-| [`open/lists/`](open/lists/) | The lists the API checks against: disposable domains, free-mail providers, role prefixes, typo map | — | MIT; `disposable_domains.txt` CC0 1.0 (upstream) |
+| [`open/lists/`](open/lists/) | The lists the API checks against: disposable domains, relays that are never disposable, free-mail providers, role prefixes, typo map and typo endings, TLDs | — | MIT; `disposable_domains.txt` CC0 1.0 (upstream); Mailcheck lists MIT (Received Inc) |
 | [`open/gtm-template/`](open/gtm-template/) | Google Tag Manager tag template | Tag Manager Community Template Gallery (pending review) | Apache-2.0 (the template only) |
 
 Package names are reserved for these releases; until a package shows up on its registry, build
@@ -49,6 +49,9 @@ Each directory carries its own `LICENSE` file; the table above is a summary.
 - **CC0 1.0** — `open/lists/disposable_domains.txt`, taken from
   [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains)
   (see `open/lists/LICENSE-CC0-1.0.txt`).
+- **MIT, © 2012 Received Inc** — the `mailcheck_*` lists in `open/lists/typo_endings.json`,
+  taken from [Mailcheck](https://github.com/mailcheck/mailcheck) (notice in `open/lists/LICENSE`).
+  `open/lists/tlds.txt` is the IANA list of top-level domains.
 - **GPL-2.0-or-later** — `open/wordpress/`, as the wordpress.org plugin directory requires. The
   plugin bundles the MIT PHP verifier, which is compatible.
 - **Apache-2.0** — `open/gtm-template/` only, because Google's Community Template Gallery

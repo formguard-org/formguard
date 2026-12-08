@@ -4,6 +4,10 @@ import type { ChunkLoader, ChunkName, Chunks } from './loader';
 // open/spec/messages.json (test/messages.test.ts checks that none is missing).
 const CHUNKS: Record<string, () => Promise<unknown>> = {
   debug: () => import('./lazy/debug'),
+  hints: () => import('./lazy/hints'),
+  labels: () => import('./lazy/labels'),
+  sha256: () => import('./sha256'),
+  site: () => import('./lazy/site'),
   'lang-nl': () => import('./generated/messages.nl'),
   'lang-de': () => import('./generated/messages.de'),
   'lang-fr': () => import('./generated/messages.fr'),

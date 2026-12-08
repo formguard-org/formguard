@@ -12,6 +12,12 @@ export interface ApiField {
   hash?: string;
   value?: string;
   country?: string;
+  /** Raw value of a country field in the same form (phone only; the API maps it). */
+  form_country?: string;
+  /** The site's allowed phone countries (phone only, spec §4); the API reports country_not_allowed. */
+  allowed_countries?: string[];
+  /** Email only: the visitor chose "use my address anyway" for exactly this value (spec §5.1). */
+  confirmed?: boolean;
 }
 
 export interface ApiResult {
@@ -29,7 +35,10 @@ export interface ApiResponse {
   expires_in?: number;
 }
 
-export const VERSION = '0.1.0';
+// 0.2.0: sends page `hints` and `form_country`; `country` is only the field's explicit one. The
+// API treats `country` from older versions as a guess (spec §4), so keep this at >= 0.2.0.
+// 0.3.0: `confirmed` (use my address anyway), `allowed_countries`, site default country.
+export const VERSION = '0.3.0';
 export const MAX_FIELDS = 10;
 
 /**

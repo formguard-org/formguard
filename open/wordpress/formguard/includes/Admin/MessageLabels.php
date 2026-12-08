@@ -28,6 +28,8 @@ class MessageLabels {
 		return array(
 			/* translators: {suggestion} is a literal placeholder; keep it untranslated. */
 			'email_typo'       => __( 'Email: probable typo (write {suggestion} for the suggested address)', 'formguard' ),
+			// Link text next to a typo suggestion: the visitor keeps the typed address.
+			'email_keep'       => __( 'Email: link to keep the typed address after a typo suggestion', 'formguard' ),
 			'email_syntax'     => __( 'Email: not a valid address', 'formguard' ),
 			'email_disposable' => __( 'Email: disposable address', 'formguard' ),
 			// The message for a probable typo when no suggestion can be shown (key name kept
@@ -56,6 +58,7 @@ class MessageLabels {
 		$map = array(
 			'syntax'              => __( 'Not a well-formed value (typing error or junk).', 'formguard' ),
 			'typo_suspected'      => __( 'The domain looks like a misspelling of a common provider; the visitor was offered the correction.', 'formguard' ),
+			'typo_confirmed'      => __( 'The visitor was offered a correction for a probable typo and chose to keep the address. For information only; never blocked.', 'formguard' ),
 			'disposable'          => __( 'Disposable (throw-away) email provider. These inboxes expire, so replies never arrive.', 'formguard' ),
 			'free_provider'       => __( 'Free email provider (e.g. Gmail). For information only; never blocked.', 'formguard' ),
 			'domain_not_found'    => __( 'The domain does not exist in DNS.', 'formguard' ),
@@ -67,6 +70,7 @@ class MessageLabels {
 			'too_short'           => __( 'The phone number has too few digits.', 'formguard' ),
 			'too_long'            => __( 'The phone number has too many digits.', 'formguard' ),
 			'country_not_allowed' => __( 'The phone number belongs to a country you did not allow.', 'formguard' ),
+			'country_unknown'     => __( 'The number has no country code and its country could not be inferred, so it was not checked. Never blocked.', 'formguard' ),
 			'voip'                => __( 'The number is a VoIP (internet) number.', 'formguard' ),
 			'premium_rate'        => __( 'The number is a premium-rate number.', 'formguard' ),
 			'unsupported_scheme'  => __( 'The address is not a web address (e.g. javascript: or ftp:).', 'formguard' ),

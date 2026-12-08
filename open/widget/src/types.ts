@@ -27,16 +27,31 @@ export interface EmailRules {
   /** Block an address on a parked domain (default off). */
   blockParked: boolean;
   /**
-   * @deprecated Ignored: `disposable` is an `invalid` reason on the API and always blocks
-   * (a site that has the API rate it `risky` blocks it with `rules.blockRisky`).
+   * Block disposable (throwaway) addresses (default on). Off: a `disposable` reason alone never
+   * blocks, other reasons of an `invalid` verdict still do. Script URL `?disposable_email=1`,
+   * attribute `data-disposable-email="1"` (open/spec/README.md §5, optional site rules).
    */
-  blockDisposable?: boolean;
-  /** @deprecated Ignored: `free_provider` is information and never blocks (spec §5). */
-  blockFree?: boolean;
+  blockDisposable: boolean;
+  /**
+   * Only accept business addresses: a free provider (`free_provider`, e.g. gmail.com) blocks
+   * (default off). Script URL `?business_email=1`, attribute `data-business-email="1"`.
+   */
+  blockFree: boolean;
 }
 export interface PhoneRules {
-  /** ISO 3166-1 alpha-2 codes; empty = all allowed. */
+  /**
+   * ISO 3166-1 alpha-2 codes (`UK` is read as `GB`; other values are dropped); empty = all
+   * allowed. Sent to the API with each phone field as `allowed_countries`: a number written
+   * without a country code is tried in every one of them (script URL `?country_code=NL,BE`).
+   */
   allowedCountries: string[];
+  /**
+   * Optional: a fixed country for every phone field that names none itself, sent as the field's
+   * explicit `country` — it LOCKS the number to that country, like `data-formguard-country`.
+   * Not set by `country_code` (a list never locks to its first entry). Leave empty for a site
+   * whose visitors use several countries.
+   */
+  defaultCountry: string;
   blockVoip: boolean;
   /** Block premium-rate numbers (default on). */
   blockPremiumRate: boolean;

@@ -41,7 +41,7 @@ continue with step 2.
 | Forms | empty (all forms with checkable fields) | Rows of *CSS selector* + *On/Off*, e.g. `#login` → Off to skip a form |
 | Block suspected email typos | on | A provider typo such as `gmial.com` blocks until the visitor accepts the suggestion or edits the address. Off: the suggestion is shown as a hint |
 | Block parked email domains | off | |
-| Allowed phone countries | all | Two-letter codes, e.g. `US, CA`. Applied in the browser; the server SDKs do not enforce it |
+| Allowed phone countries | all | Two-letter codes, e.g. `US, CA`. Sent to the API with the number, so a server that verifies the token sees `country_not_allowed` |
 | Block premium-rate numbers | on | |
 | Block VoIP numbers | off | |
 | Block unreachable websites / parked domains (URL) | off | |

@@ -230,3 +230,18 @@ test('KeyStore: external cache is read first and written after a fetch', async (
   assert.ok((await new KeyStore({ fetch: f2, cache }).keySet()).get('k1'));
   assert.equal(calls2.length, 0);
 });
+
+test('phone country: token `c` (spec §6, 2026-12-08) exposed as `country`', () => {
+  const withC = (i, c) => {
+    const p = payload();
+    p.f = p.f.map((e, j) => (j === i ? { ...e, c } : e));
+    return sign(p);
+  };
+  let r = verifier().verify(withC(1, 'NL'), fields());
+  assert.equal(r.field('tel').country, 'NL');
+  assert.equal(r.field('your-email').country, null);
+  assert.equal(verifier().verify(sign(payload()), fields()).field('tel').country, null);
+  for (const bad of ['nl', 'NLD', 31, null]) assert.equal(verifier().verify(withC(1, bad), fields()).field('tel').country, null);
+  r = verifier().verify(withC(0, 'NL'), fields());
+  assert.equal(r.field('your-email').country, null);
+});

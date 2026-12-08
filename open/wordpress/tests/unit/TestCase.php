@@ -73,7 +73,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 	}
 
 	/**
-	 * @param array<int,array{0:string,1:string,2:string,3:string,4?:array}> $fields n, t, value, status, reasons
+	 * @param array<int,array{0:string,1:string,2:string,3:string,4?:array,5?:string}> $fields n, t, value, status, reasons, phone country `c`
 	 */
 	protected function token( array $fields, array $override = array() ) {
 		$f = array();
@@ -87,6 +87,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 			);
 			if ( 'email' === $x[1] && \FormGuard\Sdk\Email::canonicalize( $x[2] ) ) {
 				$e['d'] = \FormGuard\Sdk\Email::canonicalize( $x[2] )['domain']; // the domain the API checked (v2 §6)
+			}
+			if ( isset( $x[5] ) ) {
+				$e['c'] = $x[5]; // the phone number's country (v2 §6, 2026-12-08)
 			}
 			$f[] = $e;
 		}

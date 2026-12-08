@@ -227,10 +227,13 @@ final class IntegrationsTest extends TestCase {
 				'email'      => array( 'blockTypo' => false, 'blockParked' => true ),
 				'url'        => array( 'blockParked' => true ),
 				'blockRisky' => true,
-				'phone'      => array( 'allowedCountries' => array( 'NL', 'BE' ) ),
+				'phone'      => array( 'allowedCountries' => array( 'NL', 'BE' ) ), // never a defaultCountry (review H1)
 			),
 			(array) $c['rules']
 		);
+		$this->settings( array( 'business_email' => 1, 'accept_disposable' => 1 ) );
+		$r = (array) \FormGuard\WP\Frontend::config()['rules'];
+		$this->assertSame( array( 'blockTypo' => false, 'blockParked' => true, 'blockFree' => true, 'blockDisposable' => false ), $r['email'] );
 		$this->assertArrayNotHasKey( 'siteKey', $c, 'no site key: the API knows the site by its domain' );
 		$this->assertSame( 'https://shop.example.com/wp-content/plugins/formguard/assets/js/', $c['chunkBase'], 'language chunks load from the plugin\'s own copy' );
 		$this->assertSame( 'https://api.formguard.org', $c['api'] );
