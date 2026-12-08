@@ -159,7 +159,7 @@ Add `?formguard-debug` to the page address to see which fields FormGuard detects
 * Junk such as "n/a" in a real phone field is checked again; only quantity and age boxes (fewer than 6 digits) are skipped. Digits in other scripts (Arabic, Persian, full-width) are checked.
 * Phone numbers typed without a country code are checked against the most likely country, worked out from your site and the visitor, instead of being rejected.
 * Typo suggestions for every email domain, with a "use my address anyway" option; forwarding and privacy relay addresses are never treated as disposable.
-* Field recognition in 47 languages; quantity, age and postcode fields are no longer taken for phone numbers.
+* Field recognition in 46 languages; quantity, age and postcode fields are no longer taken for phone numbers.
 * Messages stay readable in one-line newsletter forms and dark designs, keep their screen-reader link in Contact Form 7, and submits are also stopped on sites that delay scripts.
 * Optional strict setting, off by default: refuse submissions that arrive without a valid FormGuard result. By default such submissions are still accepted; broken, forged or mismatched results are now logged, and submissions without any result are counted on the settings screen.
 * The settings screen warns when the site is not on a public host name (localhost, an IP address, .test, .local), where the API checks nothing, says when it cannot download the verification keys instead of "Switched on", and shows when the keys were downloaded and when a result was last verified.

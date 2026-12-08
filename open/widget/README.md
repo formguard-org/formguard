@@ -253,9 +253,9 @@ A field is checked when it is an `<input>` and, in order:
    6–20 digits (any script's digits); URL: no whitespace, a dot, at most 2048 characters, no `@`. Anything else is not
    sent and never blocks. (Fields typed by `type=url`, a mapping or `data-formguard` are sent as
    typed.)
-6. **labels in 47 languages**: a text field with none of the hints above on a page that is not
+6. **labels in 46 languages**: a text field with none of the hints above on a page that is not
    declared English (or with a non-ASCII label) loads the lazy `formguard.labels.min.js` chunk
-   (about 5 KB gzip): label words for phone, email, website and name fields in 47 languages,
+   (about 5 KB gzip): label words for phone, email, website and name fields in 46 languages,
    Latin and non-Latin (Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, CJK, Korean, …),
    with their own exclusions (a fax number is not a phone, a company name or user name is not a
    name). Sources per language are in `src/lazy/labels.ts`. A name field is recognised only to
@@ -450,7 +450,7 @@ MIT (`LICENSE`). No third-party code is bundled.
 ### NOTICE: third-party data
 
 - **Label table** (`src/lazy/labels.ts`, built into the lazy chunk `formguard.labels.min.js`
-  and `esm/chunks/labels-*.js`): field-label words in 47 languages, mostly from the English
+  and `esm/chunks/labels-*.js`): field-label words in 46 languages, mostly from the English
   Wiktionary translation tables (https://en.wiktionary.org), licensed **CC BY-SA 4.0**
   (https://creativecommons.org/licenses/by-sa/4.0/), normalised and stemmed by FormGuard. The
   table is therefore shared under CC BY-SA 4.0 as well; the attribution is kept in the chunk's
