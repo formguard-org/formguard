@@ -16,7 +16,7 @@ export interface Canonical {
   /** ASCII domain as sent to the API (§2 step 3, before the gmail rewrite). */
   domain: string;
   canonical: string;
-  /** Lower-cased NFC local part before +tag / dot removal (used by local checks). */
+  /** Lower-cased NFC local part before +tag / dot removal. */
   local: string;
 }
 
@@ -71,4 +71,9 @@ export async function emailHash(raw: string): Promise<string | null> {
 /** §3. */
 export function valueHash(raw: string): Promise<string> {
   return sha256Hex(pyTrim(raw));
+}
+
+/** §1/§4: a phone or URL value containing `@` (email-like, URL userinfo) is never sent. */
+export function sendableValue(raw: string): boolean {
+  return !raw.includes('@');
 }

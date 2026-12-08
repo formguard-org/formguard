@@ -1,11 +1,17 @@
-// Offline verification of FormGuard verdict tokens (protocol v1 §6).
+// Local verification of FormGuard verdict tokens (spec §6, token v2).
 //
 //   token = base64url(payload_json) "." base64url(ed25519_signature(payload_json))
 //
 // Ported from open/server-sdk/php/src/Token/Verifier.php (decode(), verify(), bindField()),
 // KeySet.php, FieldVerdict.php, VerifyResult.php and Base64Url.php. Same reasons, same order.
+//
+// Token v2 payload: {"v": 2, "kid", "sd", "sk"?, "iat", "exp", "f": [...]}. A verifier is
+// configured with the site's domain (`sd`, already a site domain, must equal normalizeSite() of
+// it) and optionally a site key (then `sk` must equal it). Only `v` 2 is accepted. An email entry
+// binds both the hash and the checked domain `d` (spec §2 step 3) to the submitted value.
 import { createPublicKey, timingSafeEqual, verify as edVerify, type KeyObject } from 'node:crypto';
-import { emailHash, pyStrip, valueHash } from './email.js';
+import { canonicalEmail, pyStrip, sha256Hex, valueHash } from './email.js';
+import { normalizeSite } from './site.js';
 
 export const MAX_TOKEN_LENGTH = 16384;
 
@@ -89,16 +95,18 @@ export class KeySet {
   }
 }
 
-export type Binding = 'bound' | 'missing' | 'hash_mismatch' | 'unhashable' | 'empty';
+export type Binding = 'bound' | 'missing' | 'type_mismatch' | 'hash_mismatch' | 'domain_mismatch' | 'unhashable' | 'empty';
 
 /** Outcome of binding one submitted field to the token. */
 export interface FieldVerdict {
   name: string;
   type: string;
   /**
-   * bound: entry found, hash matches · missing: no entry with this name · hash_mismatch: value
-   * changed after the check · unhashable: email cannot be hashed, binding skipped (local checks
-   * decide) · empty: nothing submitted, nothing to bind
+   * bound: entry found, hash (and for email the checked domain `d`) matches · missing: no entry
+   * with this name · type_mismatch: the entry was checked as another type (`t`) than the field
+   * you declared · hash_mismatch: value changed after the check · domain_mismatch: email hash
+   * matches but the API checked another domain · unhashable: email cannot be hashed (spec §2), a
+   * syntax error that always blocks · empty: nothing submitted, nothing to bind
    */
   binding: Binding;
   /** API status from the token (valid|invalid|risky|unknown) when bound. */
@@ -111,23 +119,28 @@ export interface FieldVerdict {
 
 /** True when this field blocks acceptance of the token. */
 export function isProblem(fv: FieldVerdict): boolean {
-  if (fv.binding === 'missing' || fv.binding === 'hash_mismatch') return true;
+  if (fv.binding === 'missing' || fv.binding === 'type_mismatch' || fv.binding === 'hash_mismatch'
+    || fv.binding === 'domain_mismatch' || fv.binding === 'unhashable') return true;
   return fv.binding === 'bound' && !fv.statusAccepted;
 }
 
 /** Token-level reasons: the token is unusable, the caller falls back to its fail_mode. */
 export const TOKEN_REASONS = [
-  'malformed', 'unknown_kid', 'bad_signature', 'bad_version', 'not_yet_valid', 'expired', 'site_key_mismatch',
+  'malformed', 'unknown_kid', 'bad_signature', 'bad_version', 'not_yet_valid', 'expired', 'site_mismatch',
+  'site_key_mismatch',
 ] as const;
 /** Field-level reasons: token authentic, but a field is not covered or not accepted. */
-export const FIELD_REASONS = ['field_missing', 'hash_mismatch', 'status_rejected'] as const;
+export const FIELD_REASONS = [
+  'field_missing', 'type_mismatch', 'hash_mismatch', 'domain_mismatch', 'unhashable', 'status_rejected',
+] as const;
 
 export type TokenReason = (typeof TOKEN_REASONS)[number] | (typeof FIELD_REASONS)[number] | 'ok';
 
 export interface TokenPayload {
   v: number;
   kid: string;
-  sk: string;
+  sd: string;
+  sk?: string;
   iat: number;
   exp: number;
   f: unknown[];
@@ -163,6 +176,8 @@ export interface SubmittedField {
 }
 
 export interface VerifierOptions {
+  /** Your site key, only if you use one: then the token's `sk` must equal it. */
+  siteKey?: string | null;
   /** Allowed clock skew in seconds (default 60, §6). */
   skewSeconds?: number;
   /** Unix time in seconds (tests). */
@@ -179,16 +194,21 @@ function safeEqual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+/** `new Verifier(keys, 'example.com')`, or with a site key: `new Verifier(keys, 'example.com', { siteKey })`. */
 export class Verifier {
   private readonly skew: number;
   private readonly clock: () => number;
+  private readonly site: string;
+  private readonly siteKey: string | null;
 
-  constructor(private readonly keys: KeySet, private readonly siteKey: string, opts: VerifierOptions = {}) {
+  constructor(private readonly keys: KeySet, site: string, opts: VerifierOptions = {}) {
+    this.site = normalizeSite(site);
+    this.siteKey = opts.siteKey || null;
     this.skew = opts.skewSeconds ?? 60;
     this.clock = opts.clock ?? (() => Math.floor(Date.now() / 1000));
   }
 
-  /** Check signature, version, time window and site key. Does not look at fields. */
+  /** Check signature, version, time window, site and site key. Does not look at fields. */
   decode(token: string): VerifyResult {
     if (typeof token !== 'string' || token.length > MAX_TOKEN_LENGTH || token.split('.').length !== 2) {
       return new VerifyResult(false, 'malformed');
@@ -215,12 +235,17 @@ export class Verifier {
     if (!ok) return new VerifyResult(false, 'bad_signature');
     // From here on the payload is authentic.
     const p = payload as TokenPayload;
-    if (p.v !== 1) return new VerifyResult(false, 'bad_version', p);
+    if (p.v !== 2) return new VerifyResult(false, 'bad_version', p);
     if (!Number.isInteger(p.iat) || !Number.isInteger(p.exp)) return new VerifyResult(false, 'malformed', p);
     const now = Math.floor(this.clock());
     if (p.iat > now + this.skew) return new VerifyResult(false, 'not_yet_valid', p);
     if (now >= p.exp + this.skew) return new VerifyResult(false, 'expired', p);
-    if (typeof p.sk !== 'string' || !safeEqual(this.siteKey, p.sk)) return new VerifyResult(false, 'site_key_mismatch', p);
+    if (!this.site || typeof p.sd !== 'string' || !safeEqual(this.site, p.sd)) {
+      return new VerifyResult(false, 'site_mismatch', p);
+    }
+    if (this.siteKey !== null && (typeof p.sk !== 'string' || !safeEqual(this.siteKey, p.sk))) {
+      return new VerifyResult(false, 'site_key_mismatch', p);
+    }
     if (!Array.isArray(p.f)) return new VerifyResult(false, 'malformed', p);
     return new VerifyResult(true, 'ok', p);
   }
@@ -245,12 +270,17 @@ export class Verifier {
       const fv = bindField(entries, name, String(field.type), String(field.value ?? ''), accept);
       verdicts[name] = fv;
       if (reason === 'ok' && isProblem(fv)) {
-        reason = fv.binding === 'bound' ? 'status_rejected' : fv.binding === 'missing' ? 'field_missing' : 'hash_mismatch';
+        reason = FIELD_REASON[fv.binding as keyof typeof FIELD_REASON];
       }
     }
     return new VerifyResult(reason === 'ok', reason, base.payload, verdicts);
   }
 }
+
+const FIELD_REASON = {
+  bound: 'status_rejected', missing: 'field_missing', type_mismatch: 'type_mismatch', hash_mismatch: 'hash_mismatch',
+  domain_mismatch: 'domain_mismatch', unhashable: 'unhashable',
+} as const;
 
 function verdict(name: string, type: string, binding: Binding): FieldVerdict {
   return { name, type, binding, status: null, reasons: [], statusAccepted: true };
@@ -258,19 +288,42 @@ function verdict(name: string, type: string, binding: Binding): FieldVerdict {
 
 function bindField(entries: unknown[], name: string, type: string, value: string, accept: Set<string>): FieldVerdict {
   if (pyStrip(value) === '') return verdict(name, type, 'empty');
-  const hash = type === 'email' ? emailHash(value) : valueHash(value);
-  // Email not hashable: a syntax error (local checks reject it) — binding skipped.
-  if (hash === null) return verdict(name, type, 'unhashable');
+  let hash: string;
+  let domain: string | null = null;
+  if (type === 'email') {
+    const c = canonicalEmail(value);
+    if (c === null) {
+      // Not hashable (spec §2): never sent to the API, a syntax error in every mode.
+      return { ...verdict(name, type, 'unhashable'), reasons: ['syntax'], statusAccepted: false };
+    }
+    hash = sha256Hex(c.canonical);
+    domain = c.domain;
+  } else {
+    hash = valueHash(value);
+  }
   let sameName = false;
+  let sameType = false;
+  let sameHash = false;
   for (const e of entries) {
     if (!isObject(e) || e.n !== name) continue;
     sameName = true;
+    // The type the API checked (`t`) must be the type the site declared for this field (spec
+    // §6): a verdict for an email does not cover a phone or URL field, whatever its hash.
+    if (e.t !== type) continue;
+    sameType = true;
     if (typeof e.h !== 'string' || !safeEqual(e.h.toLowerCase(), hash)) continue;
+    // The token binds the domain the API checked (`d`, spec §2 step 3): googlemail.com and
+    // gmail.com addresses share a hash but are different domains.
+    if (domain !== null && (typeof e.d !== 'string' || !safeEqual(e.d.toLowerCase(), domain))) {
+      sameHash = true;
+      continue;
+    }
     const fv = verdict(name, type, 'bound');
     fv.status = typeof e.s === 'string' ? e.s : 'unknown';
     fv.reasons = Array.isArray(e.r) ? e.r.filter((x): x is string => typeof x === 'string') : [];
     fv.statusAccepted = accept.has(fv.status);
     return fv;
   }
-  return verdict(name, type, sameName ? 'hash_mismatch' : 'missing');
+  return verdict(name, type,
+    sameHash ? 'domain_mismatch' : sameType ? 'hash_mismatch' : sameName ? 'type_mismatch' : 'missing');
 }

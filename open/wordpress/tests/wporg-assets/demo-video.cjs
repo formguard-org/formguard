@@ -1,5 +1,5 @@
 // 30-second demo video (product ask P-06), recorded with Playwright on the scratch WordPress:
-// a visitor types jan@gmial.com in a Contact Form 7 form, FormGuard suggests jan@gmail.com,
+// a visitor types john@gmial.com in a Contact Form 7 form, FormGuard suggests john@gmail.com,
 // one click fixes it, the form is sent; then the admin opens the FormGuard log.
 // Usage: BASE=http://127.0.0.1:PORT OUT=/dir NODE_PATH=open/widget/node_modules node demo-video.cjs
 // Writes OUT/formguard-demo.webm (1280x800). Test data only.
@@ -29,25 +29,25 @@ const SIZE = { width: 1280, height: 800 };
     await page.locator('form.wpcf7-form').evaluate((f) => f.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(1500);
     await page.click('input[name="your-name"]');
-    await page.type('input[name="your-name"]', 'Jan de Vries', { delay: 90 });
+    await page.type('input[name="your-name"]', 'John Smith', { delay: 90 });
     await page.click('input[name="your-email"]');
-    await page.type('input[name="your-email"]', 'jan@gmial.com', { delay: 120 });
+    await page.type('input[name="your-email"]', 'john@gmial.com', { delay: 120 });
     await page.press('input[name="your-email"]', 'Tab');
     const fix = page.locator('.fg-msg button');
     await fix.waitFor({ timeout: 10000 });
-    await page.waitForTimeout(3000); // let the viewer read "Did you mean jan@gmail.com?"
+    await page.waitForTimeout(3000); // let the viewer read "Did you mean john@gmail.com?"
     await fix.hover();
     await page.waitForTimeout(700);
     await fix.click();
     await page.waitForTimeout(2000);
     await page.click('textarea[name="your-message"]');
-    await page.type('textarea[name="your-message"]', 'Do you ship to Utrecht?', { delay: 60 });
+    await page.type('textarea[name="your-message"]', 'Do you ship to Leeds?', { delay: 60 });
     await page.waitForTimeout(600);
     await page.click('form.wpcf7-form [type=submit]');
     await page.waitForSelector('form.wpcf7-form.sent', { timeout: 20000 });
     await page.locator('.wpcf7-response-output').evaluate((e) => e.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(3500);
-    if ((await page.inputValue('input[name="your-email"]').catch(() => '')) === 'jan@gmial.com') throw new Error('fix was not applied');
+    if ((await page.inputValue('input[name="your-email"]').catch(() => '')) === 'john@gmial.com') throw new Error('fix was not applied');
     await page.goto(`${BASE}/wp-admin/options-general.php?page=formguard&tab=log`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(5000);
     await page.mouse.wheel(0, 250);

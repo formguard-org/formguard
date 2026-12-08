@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Assemble the FormGuard WordPress plugin from the rest of the open/ tree:
 #   open/server-sdk/php/src/            -> formguard/lib/sdk/
-#   open/lists/*.txt, domain_typos.json -> formguard/lists/
 #   open/widget/dist/formguard*.min.js  -> formguard/assets/js/   (placeholder if not built yet)
 # and optionally zip it:  ./build.sh --zip   -> dist/formguard-<version>.zip
 # The copied files are build output (see .gitignore); edit the sources, then rebuild.
@@ -18,22 +17,38 @@ rm -rf "$PLUGIN/lib/sdk"
 mkdir -p "$PLUGIN/lib/sdk"
 cp -R "$OPEN/server-sdk/php/src/." "$PLUGIN/lib/sdk/"
 cp "$OPEN/server-sdk/php/LICENSE" "$PLUGIN/lib/sdk/LICENSE-MIT.txt"
+# Not shipped: the plugin fetches keys.json with wp_remote_get() and caches it in a transient
+# (includes/Keys.php), and calls the Verifier itself (includes/Engine.php). KeyStore (cURL +
+# file cache) and the FormGuard facade ($_SERVER) are for non-WordPress sites and would only
+# trip the wordpress.org Plugin Check.
+rm -f "$PLUGIN/lib/sdk/Token/KeyStore.php" "$PLUGIN/lib/sdk/FormGuard.php"
 
-# 2. Lists (a missing file just means an empty list at runtime)
-mkdir -p "$PLUGIN/lists"
-rm -f "$PLUGIN/lists/"*.txt "$PLUGIN/lists/"*.json
-for f in disposable_domains.txt free_providers.txt role_prefixes.txt top_domains.txt domain_typos.json; do
-  if [ -f "$OPEN/lists/$f" ]; then
-    cp "$OPEN/lists/$f" "$PLUGIN/lists/$f"
-  else
-    echo "warning: open/lists/$f missing - plugin ships without it" >&2
-  fi
-done
+# 2. No lists: the plugin does no checking of its own (v2 contract §5); every verdict comes
+#    from the API. Remove a lists/ directory left by an older build.
+rm -rf "$PLUGIN/lists"
 
 # 3. Browser script: core bundle plus its lazy chunks (formguard.<chunk>.min.js)
+#    A bundle older than any widget source (or its build script / generated messages) is stale,
+#    and a zip never ships the placeholder: rebuild the widget when its dependencies are
+#    installed, else stop -- an old or missing script can never be packaged.
+BUNDLE="$OPEN/widget/dist/formguard.min.js"
+stale() {
+  [ -f "$BUNDLE" ] || return 1
+  [ -n "$(find "$OPEN/widget/src" "$OPEN/widget/build.mjs" "$OPEN/widget/package.json" -type f -newer "$BUNDLE" 2>/dev/null | head -1)" ]
+}
+if stale || { [ ! -f "$BUNDLE" ] && [ "${1:-}" = "--zip" ]; }; then
+  if [ -d "$OPEN/widget/node_modules" ] && command -v npm >/dev/null; then
+    echo "widget: dist missing or older than the sources - rebuilding (npm run build)" >&2
+    (cd "$OPEN/widget" && npm run build >&2)
+  fi
+  if stale || [ ! -f "$BUNDLE" ]; then
+    echo "error: open/widget/dist is missing or older than the widget sources; run: cd open/widget && npm ci && npm run build" >&2
+    exit 1
+  fi
+fi
 mkdir -p "$PLUGIN/assets/js"
 rm -f "$PLUGIN/assets/js/"formguard*.js
-if [ -f "$OPEN/widget/dist/formguard.min.js" ]; then
+if [ -f "$BUNDLE" ]; then
   cp "$OPEN/widget/dist/"formguard*.min.js "$PLUGIN/assets/js/"
   echo "widget: copied $(ls "$OPEN/widget/dist/"formguard*.min.js | wc -l) file(s)"
 else

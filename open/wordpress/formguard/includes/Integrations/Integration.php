@@ -60,27 +60,6 @@ abstract class Integration {
 	}
 
 	/**
-	 * A name field's value as one string: the parts of a first/middle/last name field are
-	 * joined with spaces, so the name is judged as a whole (a lone initial is not "too short").
-	 * Name fields are checked locally only (Engine::check_name()) and never sent anywhere.
-	 *
-	 * @param mixed $value String, or array of name parts.
-	 * @return string
-	 */
-	protected static function name_value( $value ) {
-		if ( is_array( $value ) ) {
-			$parts = array();
-			foreach ( $value as $part ) {
-				if ( is_string( $part ) && '' !== trim( $part ) ) {
-					$parts[] = trim( $part );
-				}
-			}
-			return implode( ' ', $parts );
-		}
-		return is_scalar( $value ) ? (string) $value : '';
-	}
-
-	/**
 	 * The raw submitted value at a $_POST path, or $fallback when it is absent or not a string.
 	 *
 	 * The raw value is needed because the verdict token binds a hash of exactly what the

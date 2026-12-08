@@ -32,8 +32,10 @@ final class MessagesTest extends TestCase {
 		$this->assertSame( $want, Messages::defaults() );
 		$this->assertSame( array_keys( $want ), Messages::KEYS );
 		$this->assertSame( Messages::KEYS, Options::MESSAGE_KEYS );
-		// Every key has a settings label.
-		$this->assertEqualsCanonicalizing( Messages::KEYS, array_keys( MessageLabels::key_labels() ) );
+		// Every key a visitor can see has a settings label; the free-provider text is never
+		// shown (a free provider never blocks).
+		$this->assertEqualsCanonicalizing( array_values( array_diff( Messages::KEYS, array( 'email_free' ) ) ), array_keys( MessageLabels::key_labels() ) );
+		$this->assertNotContains( 'email_role', Messages::KEYS, 'the API reports no role address' );
 	}
 
 	public function testReasonMapAndPriority() {
@@ -42,9 +44,12 @@ final class MessagesTest extends TestCase {
 		$this->assertSame( 'retry', Messages::key_for( 'email', 'unverified' ) );
 		$this->assertSame( 'generic', Messages::key_for( 'email', 'new_code' ) );
 		$this->assertSame( 'email_gibberish', Messages::key_for( 'email', 'typo_suspected', false ) );
-		$this->assertSame( array( 'typo_suspected', 'blocklisted', 'no_mx', 'disposable' ), Messages::order( array( 'disposable', 'no_mx', 'blocklisted', 'typo_suspected' ), true ) );
+		$this->assertSame( array( 'typo_suspected', 'no_mx', 'disposable' ), Messages::order( array( 'disposable', 'no_mx', 'typo_suspected' ), true ) );
+		$this->assertSame( 'generic', Messages::key_for( 'email', 'blocklisted' ), 'no block-list since v2' );
+		$this->assertNotContains( 'email_blocked', Messages::KEYS );
 		$this->assertSame( array( 'disposable', 'typo_suspected' ), Messages::order( array( 'typo_suspected', 'disposable' ), false ) );
-		$this->assertSame( array( 'role_account', 'zz', 'yy' ), Messages::order( array( 'zz', 'role_account', 'yy' ), true ) );
+		$this->assertSame( array( 'free_provider', 'zz', 'yy' ), Messages::order( array( 'zz', 'free_provider', 'yy' ), true ) );
+		$this->assertSame( 'generic', Messages::key_for( 'email', 'role_account' ), 'v1 reason, no message since the API stopped reporting it' );
 	}
 
 	public function testCustomTextsAndOldKeyNames() {
@@ -89,5 +94,10 @@ final class MessagesTest extends TestCase {
 			$out[ $k ] = substr( $b, $t['off'], $t['len'] );
 		}
 		return $out;
+	}
+
+	public function testLanguageSettingMatchesTheSpecLanguages() {
+		$spec = json_decode( file_get_contents( __DIR__ . '/../../../spec/messages.json' ), true );
+		$this->assertSame( $spec['languages'], \FormGuard\WP\Options::LANGUAGES );
 	}
 }

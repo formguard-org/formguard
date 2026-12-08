@@ -6,7 +6,6 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-FIXTURE_LISTS = Path(__file__).parent / "fixtures" / "lists"
 
 
 def b64(b: bytes) -> str:
@@ -34,3 +33,4 @@ def key() -> Key:
 @pytest.fixture
 def new_key():
     return Key
+

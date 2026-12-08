@@ -11,13 +11,13 @@ Django is not a dependency of this package; this module only touches the form AP
         email = forms.EmailField()
         phone = forms.CharField(required=False)
 
-Settings (all optional except the site key)::
+Settings (all optional except the site)::
 
     FORMGUARD = {
-        "SITE_KEY": "fg_pub_...",
+        "SITE": "example.com",         # your domain
+        "SITE_KEY": None,              # only if you use one
         "FAIL_MODE": "open",           # or "closed"
-        "RULES": {"block_role": True},
-        "ALLOWED_COUNTRIES": ["NL", "BE"],
+        "RULES": {"block_parked": True},
         "API_BASE": "https://api.formguard.org",
     }
 """
@@ -90,6 +90,7 @@ class FormGuardMixin:
     decision is kept on ``self.formguard_decision``."""
 
     formguard_fields: Dict[str, str] = {}
+    formguard_site: Optional[str] = None
     formguard_site_key: Optional[str] = None
     formguard_options: Dict[str, Any] = {}
     formguard_decision: Optional[Decision] = None
@@ -97,23 +98,27 @@ class FormGuardMixin:
     def clean(self) -> Any:  # type: ignore[override]
         cleaned = super().clean()  # type: ignore[misc]
         cfg = _settings()
-        site_key = self.formguard_site_key or cfg.get("SITE_KEY") or ""
+        site = self.formguard_site or cfg.get("SITE") or ""
+        site_key = self.formguard_site_key or cfg.get("SITE_KEY") or None
         data = self.data  # type: ignore[attr-defined]
         fields = []
         for name, ftype in self.formguard_fields.items():
             raw = data.get(self.add_prefix(name), "")  # type: ignore[attr-defined]
             fields.append({"name": name, "type": ftype, "value": "" if raw is None else str(raw)})
         options: Dict[str, Any] = {
+            "site_key": site_key,
+            "api_base": cfg.get("API_BASE"),
             "keys": default_store(),
             "fail_mode": cfg.get("FAIL_MODE", "open"),
             "rules": cfg.get("RULES"),
-            "allowed_countries": cfg.get("ALLOWED_COUNTRIES"),
             "lang": _active_language(),
         }
         options.update(self.formguard_options)
-        decision = verify(str(data.get(TOKEN_FIELD, "") or ""), fields, site_key, **options)
+        decision = verify(str(data.get(TOKEN_FIELD, "") or ""), fields, site, **options)
         self.formguard_decision = decision
         for f in decision.fields:
             if not f.accepted:
                 self.add_error(f.name, f.message)  # type: ignore[attr-defined]
+        if decision.message:
+            self.add_error(None, decision.message)  # type: ignore[attr-defined]
         return cleaned

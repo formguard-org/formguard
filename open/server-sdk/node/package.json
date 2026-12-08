@@ -1,7 +1,7 @@
 {
   "name": "formguard-verify",
   "version": "0.1.0",
-  "description": "FormGuard server-side verifier: offline verdict-token verification (Ed25519), email canonicalisation/hash and local field checks (protocol v1). Zero runtime dependencies.",
+  "description": "FormGuard server-side verifier. The FormGuard API checks email, phone and URL fields; this SDK only verifies the signed result (Ed25519 token) on your server, bound to the submitted values. Zero runtime dependencies.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -52,7 +52,6 @@
     "formguard",
     "form-validation",
     "email-validation",
-    "disposable-email",
     "ed25519",
     "token-verification",
     "express",

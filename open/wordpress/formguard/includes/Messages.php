@@ -24,11 +24,9 @@ class Messages {
 		'email_typo',
 		'email_syntax',
 		'email_disposable',
-		'email_role',
 		'email_free',
 		'email_gibberish',
 		'email_domain',
-		'email_blocked',
 		'phone_invalid',
 		'phone_country',
 		'phone_type',
@@ -36,8 +34,6 @@ class Messages {
 		'url_unreachable',
 		'url_parked',
 		'url_private',
-		'name_invalid',
-		'name_url',
 		'retry',
 		'generic',
 	);
@@ -54,10 +50,7 @@ class Messages {
 			'null_mx'          => 'email_domain',
 			'parked_domain'    => 'email_domain',
 			'disposable'       => 'email_disposable',
-			'role_account'     => 'email_role',
 			'free_provider'    => 'email_free',
-			'gibberish'        => 'email_gibberish',
-			'blocklisted'      => 'email_blocked',
 		),
 		'phone' => array(
 			'unparseable'         => 'phone_invalid',
@@ -75,12 +68,6 @@ class Messages {
 			'unreachable'        => 'url_unreachable',
 			'parked_domain'      => 'url_parked',
 			'private_address'    => 'url_private',
-		),
-		'name'  => array(
-			'gibberish'    => 'name_invalid',
-			'profanity'    => 'name_invalid',
-			'too_short'    => 'name_invalid',
-			'contains_url' => 'name_url',
 		),
 		'any'   => array(
 			'unverified' => 'retry',
@@ -111,7 +98,6 @@ class Messages {
 	 */
 	const PRIORITY = array(
 		'typo_suspected',
-		'blocklisted',
 		'syntax',
 		'unsupported_scheme',
 		'unparseable',
@@ -128,11 +114,7 @@ class Messages {
 		'unreachable',
 		'voip',
 		'premium_rate',
-		'contains_url',
-		'role_account',
 		'free_provider',
-		'gibberish',
-		'profanity',
 		'unverified',
 	);
 
@@ -147,11 +129,9 @@ class Messages {
 			'email_typo'       => __( 'Did you mean {suggestion}?', 'formguard' ),
 			'email_syntax'     => __( 'Please enter an email address like name@example.com.', 'formguard' ),
 			'email_disposable' => __( 'This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you.', 'formguard' ),
-			'email_role'       => __( 'Please use your own email address, not a shared one like info@.', 'formguard' ),
 			'email_free'       => __( 'This form needs a work email address. Please use the one from your company.', 'formguard' ),
 			'email_gibberish'  => __( 'Please double-check this email address.', 'formguard' ),
 			'email_domain'     => __( 'This address can’t receive email. Please check the part after the @.', 'formguard' ),
-			'email_blocked'    => __( 'Sorry, this form doesn’t accept addresses from this email provider. Please use another address.', 'formguard' ),
 			'phone_invalid'    => __( 'Please check this phone number. From abroad? Start with your country code, e.g. +44.', 'formguard' ),
 			'phone_country'    => __( 'Sorry, this form doesn’t accept phone numbers from this country.', 'formguard' ),
 			'phone_type'       => __( 'Please enter a mobile or landline number.', 'formguard' ),
@@ -159,8 +139,6 @@ class Messages {
 			'url_unreachable'  => __( 'This website could not be reached. Please check the address.', 'formguard' ),
 			'url_parked'       => __( 'This website doesn’t seem to be in use. Please check the address.', 'formguard' ),
 			'url_private'      => __( 'Please enter a public web address.', 'formguard' ),
-			'name_invalid'     => __( 'Please enter your full name.', 'formguard' ),
-			'name_url'         => __( 'Please leave links out of the name field.', 'formguard' ),
 			'retry'            => __( 'We couldn’t check this field yet. Please wait a moment and submit again.', 'formguard' ),
 			'generic'          => __( 'Please check this field.', 'formguard' ),
 		);
@@ -169,7 +147,7 @@ class Messages {
 	/**
 	 * Message key for a field type + reason code.
 	 *
-	 * @param string $type           email|phone|url|name.
+	 * @param string $type           email|phone|url.
 	 * @param string $reason         Reason code.
 	 * @param bool   $has_suggestion Whether a suggested value exists (typo).
 	 * @return string

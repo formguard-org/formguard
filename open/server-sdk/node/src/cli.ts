@@ -3,8 +3,8 @@
 //
 //   formguard-verify vectors [path/to/vectors.json]
 //       Run every protocol v1 vector (§2–3) and print one line per vector; exit 1 on a mismatch.
-//   formguard-verify token --keys keys.json --site-key fg_pub_x --token T [--now unix]
-//                          [--field name:type:value ...]
+//   formguard-verify token --keys keys.json --site example.com [--site-key K] --token T
+//                          [--now unix] [--field name:type:value ...]
 //       Verify a token offline and print the low-level result as JSON.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,13 +32,14 @@ function vectors(path: string): number {
 }
 
 function token(args: string[]): number {
-  let keys = '', site = '', tok = '', now: number | undefined;
+  let keys = '', site = '', siteKey = '', tok = '', now: number | undefined;
   const fields: SubmittedField[] = [];
   for (let i = 0; i < args.length; i += 2) {
     const v = args[i + 1] ?? '';
     switch (args[i]) {
       case '--keys': keys = readFileSync(v, 'utf8'); break;
-      case '--site-key': site = v; break;
+      case '--site': site = v; break;
+      case '--site-key': siteKey = v; break;
       case '--token': tok = v; break;
       case '--now': now = Number(v); break;
       case '--field': {
@@ -49,7 +50,7 @@ function token(args: string[]): number {
       default: throw new Error('unknown option ' + args[i]);
     }
   }
-  const verifier = new Verifier(KeySet.fromJson(keys), site, now === undefined ? {} : { clock: () => now! });
+  const verifier = new Verifier(KeySet.fromJson(keys), site, { siteKey: siteKey || null, ...(now === undefined ? {} : { clock: () => now! }) });
   const r = verifier.verify(tok, fields);
   const out = { accepted: r.accepted, reason: r.reason, fields: Object.fromEntries(Object.entries(r.fields).map(([k, f]) => [k, f.binding])) };
   console.log(JSON.stringify(out));
@@ -63,6 +64,6 @@ if (cmd === 'vectors') {
 } else if (cmd === 'token') {
   process.exitCode = token(rest);
 } else {
-  console.error('usage: formguard-verify vectors [vectors.json] | token --keys F --site-key K --token T [--now N] [--field n:t:v]');
+  console.error('usage: formguard-verify vectors [vectors.json] | token --keys F --site D [--site-key K] --token T [--now N] [--field n:t:v]');
   process.exitCode = 2;
 }

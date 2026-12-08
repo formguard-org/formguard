@@ -1,7 +1,14 @@
 <?php
 /**
- * Talks to the FormGuard API: site registration (only after the admin clicks "Connect")
- * and the public verification keys. No API call ever happens during a normal page load.
+ * Downloads the FormGuard API's public verification keys (only once an administrator has
+ * clicked "Switch on free protection"). The public keys are downloaded once a day; that
+ * request carries no visitor data.
+ *
+ * The keys are cached in a transient for 48 hours and refreshed in the background by
+ * wp-cron (the daily event, and a one-off event when the cache is a day old or a token names
+ * a key this site does not have yet). A form submission never waits on a key download while
+ * a cached key set exists; only the very first download, before anything is cached, may
+ * happen inline. Without keys a submission is accepted (fail open).
  *
  * @package FormGuard
  */
@@ -19,44 +26,105 @@ class Keys {
 
 	const TRANSIENT    = 'formguard_keys';
 	const REFRESH_LOCK = 'formguard_keys_lock';
+	const REFRESH_HOOK = 'formguard_refresh_keys';
 
 	/**
-	 * Current key set. Uses the 24 h transient; fetches only when it is empty, or when
-	 * $refresh is true (unknown kid) and no refresh happened in the last 10 minutes.
+	 * How long the cached keys are kept (seconds): two days, so one missed daily refresh
+	 * does not empty the cache.
+	 */
+	const TTL = 2 * DAY_IN_SECONDS;
+
+	/**
+	 * Age (seconds) after which a background refresh is scheduled.
+	 */
+	const STALE_AFTER = DAY_IN_SECONDS;
+
+	/**
+	 * Current key set. Serves the cache; a stale cache, or $refresh (a token named an unknown
+	 * key), schedules a background refresh instead of downloading now. Only when nothing is
+	 * cached at all are the keys downloaded inline, at most once per 10 minutes.
 	 *
-	 * @param bool $refresh Force a refresh.
+	 * @param bool $refresh A token named a key that is not in the cache.
 	 * @return KeySet
 	 */
 	public static function keyset( $refresh = false ) {
-		$cached = get_transient( self::TRANSIENT );
-		if ( is_array( $cached ) && $cached && ! $refresh ) {
-			return new KeySet( $cached );
+		$cached = self::cached();
+		if ( ! Options::connected() ) {
+			return new KeySet( $cached ? $cached['keys'] : array() );
 		}
-		if ( '' === (string) Options::get( 'site_key' ) ) {
-			return new KeySet( is_array( $cached ) ? $cached : array() );
+		if ( $cached ) {
+			if ( $refresh || time() - $cached['at'] >= self::STALE_AFTER ) {
+				self::schedule_refresh();
+			}
+			return new KeySet( $cached['keys'] );
 		}
 		if ( get_transient( self::REFRESH_LOCK ) ) {
-			return new KeySet( is_array( $cached ) ? $cached : array() );
+			return new KeySet();
 		}
 		set_transient( self::REFRESH_LOCK, 1, 10 * MINUTE_IN_SECONDS );
 		$fresh = self::fetch();
-		if ( null === $fresh ) {
-			return new KeySet( is_array( $cached ) ? $cached : array() );
-		}
-		return $fresh;
+		return null === $fresh ? new KeySet() : $fresh;
 	}
 
 	/**
-	 * Fetch keys.json and cache it for 24 h. Called by the daily cron and on unknown kid.
+	 * The cached keys and when they were downloaded, or null when nothing usable is cached.
+	 * Also reads the older cache format (a plain kid => key array, treated as stale).
 	 *
-	 * @return KeySet|null null on failure
+	 * @return array{keys: array, at: int}|null
+	 */
+	public static function cached() {
+		$c = get_transient( self::TRANSIENT );
+		if ( ! is_array( $c ) || ! $c ) {
+			return null;
+		}
+		if ( isset( $c['keys'] ) && is_array( $c['keys'] ) ) {
+			return $c['keys'] ? array(
+				'keys' => $c['keys'],
+				'at'   => (int) ( $c['at'] ?? 0 ),
+			) : null;
+		}
+		return array(
+			'keys' => $c,
+			'at'   => 0,
+		);
+	}
+
+	/**
+	 * Ask wp-cron for a one-off background refresh, unless one is queued or a download
+	 * happened in the last 10 minutes.
+	 */
+	public static function schedule_refresh() {
+		if ( get_transient( self::REFRESH_LOCK ) || wp_next_scheduled( self::REFRESH_HOOK ) ) {
+			return;
+		}
+		wp_schedule_single_event( time(), self::REFRESH_HOOK );
+	}
+
+	/**
+	 * Background refresh (the one-off wp-cron event).
+	 */
+	public static function refresh() {
+		if ( ! Options::connected() || get_transient( self::REFRESH_LOCK ) ) {
+			return;
+		}
+		set_transient( self::REFRESH_LOCK, 1, 10 * MINUTE_IN_SECONDS );
+		self::fetch();
+	}
+
+	/**
+	 * Download keys.json and cache it for 48 h. Called on the switch-on click, by wp-cron,
+	 * and inline only when nothing is cached yet.
+	 *
+	 * @return KeySet|null null on failure (the cache is left as it was)
 	 */
 	public static function fetch() {
 		$res = wp_remote_get(
 			Options::api_base() . '/v1/keys.json',
 			array(
-				'timeout' => 5,
-				'headers' => array( 'Accept' => 'application/json' ),
+				'timeout'    => 5,
+				// A neutral user agent: WordPress's default one would send this site's address.
+				'user-agent' => 'FormGuard-WordPress/' . FORMGUARD_VERSION,
+				'headers'    => array( 'Accept' => 'application/json' ),
 			)
 		);
 		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
@@ -66,44 +134,14 @@ class Keys {
 		if ( $set->isEmpty() ) {
 			return null;
 		}
-		set_transient( self::TRANSIENT, $set->toArray(), DAY_IN_SECONDS );
-		return $set;
-	}
-
-	/**
-	 * Register this site (POST /v1/sites). Only called from the admin's "Connect" click.
-	 *
-	 * @return string|\WP_Error site key
-	 */
-	public static function register_site() {
-		$domain = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-		if ( '' === $domain ) {
-			return new \WP_Error( 'formguard_domain', __( 'Could not determine this site\'s domain.', 'formguard' ) );
-		}
-		$res = wp_remote_post(
-			Options::api_base() . '/v1/sites',
+		set_transient(
+			self::TRANSIENT,
 			array(
-				'timeout' => 10,
-				'headers' => array(
-					'Content-Type' => 'application/json',
-					'Accept'       => 'application/json',
-				),
-				'body'    => wp_json_encode( array( 'domain' => $domain ) ),
-			)
+				'at'   => time(),
+				'keys' => $set->toArray(),
+			),
+			self::TTL
 		);
-		if ( is_wp_error( $res ) ) {
-			return $res;
-		}
-		$code = (int) wp_remote_retrieve_response_code( $res );
-		$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
-		$key  = is_array( $body ) && isset( $body['site_key'] ) ? (string) $body['site_key'] : '';
-		if ( $code < 200 || $code >= 300 || ! preg_match( '/^fg_pub_[A-Za-z0-9_-]{4,128}$/', $key ) ) {
-			return new \WP_Error(
-				'formguard_register',
-				/* translators: %d: HTTP status code */
-				sprintf( __( 'The FormGuard API did not return a site key (HTTP %d). Please try again later.', 'formguard' ), $code )
-			);
-		}
-		return $key;
+		return $set;
 	}
 }

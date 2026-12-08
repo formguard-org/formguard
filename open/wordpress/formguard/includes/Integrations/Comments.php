@@ -1,6 +1,6 @@
 <?php
 /**
- * WordPress comments: author name (local name checks), email and website. WordPress core reports comment errors
+ * WordPress comments: author email and website. WordPress core reports comment errors
  * with wp_die() and a back link (that is how its own "please fill the required fields"
  * error works); the visitor's text stays in the browser history.
  *
@@ -58,14 +58,12 @@ class Comments extends Integration {
 		}
 		$post_id = (string) ( $data['comment_post_ID'] ?? '' );
 		$list    = array();
-		if ( ! empty( $data['comment_author'] ) ) {
-			$list[] = new Field( 'author', 'name', (string) $data['comment_author'] );
-		}
 		if ( ! empty( $data['comment_author_email'] ) ) {
-			$list[] = new Field( 'email', 'email', (string) $data['comment_author_email'] );
+			// preprocess_comment data is slashed (wp_new_comment): o'brien@… must be hashed as typed.
+			$list[] = new Field( 'email', 'email', wp_unslash( (string) $data['comment_author_email'] ) );
 		}
 		if ( ! empty( $data['comment_author_url'] ) ) {
-			$list[] = new Field( 'url', 'url', (string) $data['comment_author_url'] );
+			$list[] = new Field( 'url', 'url', wp_unslash( (string) $data['comment_author_url'] ) );
 		}
 		foreach ( $this->check( $post_id, $list ) as $outcome ) {
 			if ( $outcome->blocks() ) {

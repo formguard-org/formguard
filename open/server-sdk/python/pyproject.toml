@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "formguard-verify"
 version = "0.1.0"
-description = "FormGuard server-side verifier: offline verdict-token verification (Ed25519), email canonicalisation/hash and local field checks (protocol v1)."
+description = "FormGuard server-side verifier. The FormGuard API checks email, phone and URL fields; this SDK only verifies the signed result (Ed25519 token) on your server, bound to the submitted values."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,7 +14,7 @@ dependencies = [
     "cryptography>=3.1",
     "idna>=3.4",
 ]
-keywords = ["formguard", "form validation", "email validation", "disposable email", "ed25519", "django", "flask", "fastapi"]
+keywords = ["formguard", "form validation", "email validation", "ed25519", "django", "flask", "fastapi"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Framework :: Django",
@@ -40,7 +40,7 @@ formguard-verify = "formguard_verify.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-formguard_verify = ["py.typed", "lists/*.txt", "lists/*.json"]
+formguard_verify = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

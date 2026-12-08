@@ -76,6 +76,14 @@ class Outcome {
 	public $message = '';
 
 	/**
+	 * For a submit the browser script stopped and reported (Engine::report): the value is not
+	 * known, only what the verdict token carries: array{hash: string, domain: string}. Else null.
+	 *
+	 * @var array|null
+	 */
+	public $reported = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Field $field Field.

@@ -7,12 +7,13 @@ in one click.
 - Free for every site, including commercial ones. No trial, no credits.
 - The full email address never leaves the browser: the FormGuard API receives the domain and a
   one-way hash. Message, password and payment fields are never read.
-- Get a site key: https://formguard.org/developers
+- No account and no key: FormGuard recognises your site by its address.
+- Install options: https://formguard.org/install/ · this guide:
+  https://formguard.org/docs/google-tag-manager/
 - What data is processed: https://formguard.org/data
 
-> **Status:** not yet in the Community Template Gallery, and the script URL it loads,
-> `https://formguard.org/v1/formguard.min.js`, is not live yet. Until both are, this
-> template will not work on a real site.
+> **Status:** not yet in the Community Template Gallery. Until it is, import `template.tpl` by
+> hand (below); it works the same.
 
 ## Install
 
@@ -21,7 +22,7 @@ From the gallery (once listed):
 1. In Google Tag Manager open your container → **Templates** → **Tag Templates** →
    **Search Gallery**, search for **FormGuard** and click **Add to workspace**.
 2. **Tags** → **New** → **Tag Configuration** → **FormGuard – form field checks**.
-3. Enter your **Site key** (`fg_pub_…`) and choose the settings below.
+3. Nothing has to be filled in: the defaults work. Change the settings below if you want.
 4. **Triggering**: *All Pages*, or only the pages that have forms.
 5. **Save**, check it in **Preview**, then **Submit** to publish the container.
 
@@ -33,21 +34,35 @@ continue with step 2.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Site key | — (required) | Your public, domain-bound key from formguard.org |
 | Mode | Active | *Monitor* never blocks or shows messages; it only reports what it would have blocked |
-| Language | page language | Language of the visitor messages: en, nl, de, fr, es |
+| Language of the messages | Automatic | *Automatic* uses the page language (`<html lang>`), then the visitor's browser languages, then English. Or force one of: en, nl, de, fr, es, it, pt, pl, sv, da, nb, fi, cs |
 | Send browser signals | on | Time zone, screen size and language hints; no cookies, no canvas/audio fingerprinting |
-| Block disposable emails | on | Blocks throw-away mailboxes (confirmed by the API) |
-| Block role addresses | off | Blocks `info@`, `sales@`, `noreply@` … |
-| Block free email providers | off | For forms that need a work address |
-| Allowed phone countries | all | Two-letter codes, e.g. `NL, BE` |
+| Field mapping | empty (automatic detection) | Rows of *CSS selector* + *type* (Email, Phone, URL, Off), e.g. `input[name=e]` → Email, `.no-check` → Off. Overrides automatic detection for the matching fields |
+| Forms | empty (all forms with checkable fields) | Rows of *CSS selector* + *On/Off*, e.g. `#login` → Off to skip a form |
+| Block suspected email typos | on | A provider typo such as `gmial.com` blocks until the visitor accepts the suggestion or edits the address. Off: the suggestion is shown as a hint |
+| Block parked email domains | off | |
+| Allowed phone countries | all | Two-letter codes, e.g. `US, CA`. Applied in the browser; the server SDKs do not enforce it |
+| Block premium-rate numbers | on | |
+| Block VoIP numbers | off | |
+| Block unreachable websites / parked domains (URL) | off | |
+| Block any other risky result | off | A `risky` reason added later that has no rule of its own |
+
+The FormGuard API decides what each field is: an `invalid` result (for example a domain that
+does not exist, or a disposable address) always blocks; these rules only say which `risky`
+results block too. Free providers such as Gmail are never blocked.
+
+**Which fields were detected?** Open a page with `?formguard-debug` added to its URL (for
+example `https://example.com/contact?formguard-debug`). FormGuard then outlines every field it
+found with its type and lists the forms it skipped, so you can see what to put in *Field
+mapping* or *Forms*. Selectors are trimmed; rows with an empty selector are ignored.
 
 If the page already defines `window.formguard` itself, the tag leaves that configuration alone
 and only loads the script.
 
 ## What the tag does
 
-It sets `window.formguard` to the settings above and loads
+It sets `window.formguard` to the settings above (`mode`, `lang`, `signals`, `rules`, and
+`fields` / `forms` when you filled in those tables) and loads
 `https://formguard.org/v1/formguard.min.js`. Those are the only two permissions it asks for
 (*Accesses global variables*: write `formguard`; *Injects scripts*: that one URL). It sets no
 cookies, uses no storage and sends no pixels; the FormGuard script itself then talks to the

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { canonicalEmail, emailHash, valueHash, pyTrim } from '../src/spec';
+import { canonicalEmail, emailHash, valueHash, pyTrim, sendableValue } from '../src/spec';
 
 const vectors = JSON.parse(readFileSync(new URL('../../spec/vectors.json', import.meta.url), 'utf8'));
 
@@ -20,6 +20,7 @@ describe('spec §3 value vectors', () => {
   for (const v of vectors.values) {
     it(JSON.stringify(v.input), async () => {
       expect(await valueHash(v.input)).toBe(v.hash);
+      expect(sendableValue(v.input)).toBe(v.sendable);
     });
   }
 });

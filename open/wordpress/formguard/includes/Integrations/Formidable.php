@@ -1,6 +1,6 @@
 <?php
 /**
- * Formidable Forms: email, phone and url fields, and name fields (local name checks). Errors are added in
+ * Formidable Forms: email, phone and url fields. Errors are added in
  * `frm_validate_field_entry` as $errors['field' . id], which Formidable shows under the
  * field (FrmEntryValidate::validate_field, Formidable 6.x).
  *
@@ -29,7 +29,6 @@ class Formidable extends Integration {
 		'email' => 'email',
 		'phone' => 'phone',
 		'url'   => 'url',
-		'name'  => 'name',
 	);
 
 	/**
@@ -100,7 +99,7 @@ class Formidable extends Integration {
 			return $errors;
 		}
 		$type = self::TYPES[ strtolower( (string) ( $posted_field->type ?? '' ) ) ] ?? null;
-		if ( 'name' !== $type && ! is_scalar( $value ) ) {
+		if ( ! is_scalar( $value ) ) {
 			return $errors;
 		}
 		$id  = (string) ( $args['id'] ?? ( $posted_field->id ?? '' ) );
@@ -111,15 +110,7 @@ class Formidable extends Integration {
 			return $errors; // Formidable already reported a problem (required, its own format check).
 		}
 		$name = 'item_meta[' . $id . ']';
-		if ( 'name' === $type ) {
-			// The name field posts array( first, middle, last ); checked locally only.
-			$out = $this->check( (string) ( $posted_field->form_id ?? '' ), array( new Field( $name, 'name', self::name_value( $value ), $key ) ) );
-			if ( isset( $out[ $key ] ) && $out[ $key ]->blocks() ) {
-				$errors[ $key ] = esc_html( $out[ $key ]->message );
-			}
-			return $errors;
-		}
-		$out = $this->check( (string) ( $posted_field->form_id ?? '' ), array( new Field( $name, $type, self::posted( array( 'item_meta', $id ), (string) $value ), $key ) ) );
+		$out  = $this->check( (string) ( $posted_field->form_id ?? '' ), array( new Field( $name, $type, self::posted( array( 'item_meta', $id ), (string) $value ), $key ) ) );
 		if ( isset( $out[ $key ] ) && $out[ $key ]->blocks() ) {
 			$errors[ $key ] = esc_html( $out[ $key ]->message );
 		}

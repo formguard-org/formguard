@@ -1,19 +1,23 @@
-// High-level server-side decision for one form submission: local checks + verdict token
-// (protocol v1 §6) + site rules (Policy) + fail_mode.
+// High-level decision for one form submission from the verdict token (spec §6, token v2,
+// open/spec/README.md §6 and §7): the SDK does no checking of its own. Every verdict comes from the
+// API via the token; site rules (Policy) and failMode decide what blocks.
 //
-// Per-field logic ported from open/wordpress/formguard/includes/Engine.php check_field() and
-// verify() (without the WordPress-only allow/block lists and monitor mode).
-import { checkEmail, checkPhone, checkUrl, CheckResult } from './checks.js';
-import { pyStrip } from './email.js';
+// Ported from open/server-sdk/python/src/formguard_verify/verify.py (verify(), verify_form(),
+// _decide()); same API shape as the PHP SDK (open/server-sdk/php/src/FormGuard.php).
+import { emailHash, pyStrip } from './email.js';
 import { KeyStore } from './keystore.js';
-import { Lists } from './lists.js';
 import { messageFor, orderReasons } from './messages.js';
 import { Policy, type PolicyRules } from './policy.js';
+import { normalizeSite } from './site.js';
 import { KeySet, Verifier, VerifyResult, type Binding, type SubmittedField, type TokenReason } from './token.js';
 
 export type FailMode = 'open' | 'closed';
+export const TOKEN_FIELD = 'formguard_token';
+const TYPES = ['email', 'phone', 'url'];
 
 export interface VerifyOptions {
+  /** Your site key, only if you use one (the token's `sk` must then equal it). */
+  siteKey?: string | null;
   /**
    * Public keys: a KeyStore (fetches {api}/v1/keys.json, caches 24 h, refetches once on an
    * unknown kid), a KeySet, or a keys.json document (string or object). Default: a shared
@@ -22,17 +26,13 @@ export interface VerifyOptions {
   keys?: KeyStore | KeySet | string | Record<string, unknown>;
   /** Used for the default KeyStore. */
   apiBase?: string;
-  /** No usable token for a field: `open` (default) = local checks decide; `closed` = block it. */
+  /** A field without a usable verdict: `open` (default) = it passes; `closed` = it blocks. */
   failMode?: FailMode;
-  /** Site rules (Policy); camelCase or snake_case names. */
+  /** Site rules (Policy) applied to the API's reasons; camelCase or snake_case names. */
   rules?: PolicyRules | Record<string, unknown>;
-  /** ISO alpha-2 codes for the coarse local phone rule; empty = all. */
-  allowedCountries?: string[];
-  /** Lists for local checks (default: bundled). */
-  lists?: Lists;
   /** Visitor message overrides by key (see MESSAGES). */
   messages?: Record<string, string>;
-  /** Language of the visitor message: en (default), nl, de, fr, es; `nl-BE` style codes work. */
+  /** Language of the visitor messages (`nl-BE` style codes work; default en). */
   lang?: string;
   skewSeconds?: number;
   /** Unix seconds (tests). */
@@ -44,16 +44,14 @@ export interface FieldOutcome {
   type: string;
   /** False when the field blocks the submission. */
   accepted: boolean;
-  /** Blocking reasons in message order (open/spec/messages.json; typo first). Empty when accepted. */
+  /** Blocking reasons in message order (open/spec/messages.json). Empty when accepted. */
   blocking: string[];
-  /** valid | invalid | risky | unknown — the API status when bound, else the local one. */
+  /** valid | invalid | risky | unknown — the API status from the token (unknown without one). */
   status: string;
-  /** All reasons (local + API). */
+  /** The API's reason codes for this field. */
   reasons: string[];
-  /** Corrected full value for typo_suspected (e.g. john@gmail.com). */
-  suggestion: string | null;
-  /** Where the verdict came from. */
-  source: 'local' | 'api' | 'empty';
+  /** api: verdict from the token · none: no usable verdict · empty: nothing submitted. */
+  source: 'api' | 'none' | 'empty';
   /** Token binding for this field, null when there was no usable token. */
   binding: Binding | null;
   /** Visitor message for blocking[0], null when accepted. */
@@ -62,11 +60,17 @@ export interface FieldOutcome {
 
 export interface Decision {
   accepted: boolean;
-  /** One entry per blocking reason. */
+  /** !accepted */
+  blocked: boolean;
+  /** One entry per blocking reason (field '' = the whole form). */
   reasons: { field: string; reason: string }[];
   fields: FieldOutcome[];
   /** By name. */
   field(name: string): FieldOutcome | undefined;
+  /** Field name -> visitor message, for the blocking fields. */
+  errors: Record<string, string>;
+  /** Form-level visitor message when the form is blocked without a field to show it on (failMode closed, no usable token). */
+  message: string | null;
   token: { present: boolean; valid: boolean; reason: TokenReason | 'absent' };
 }
 
@@ -85,120 +89,154 @@ function storeFor(opts: VerifyOptions): KeyStore {
   return s;
 }
 
-/** Run the local check for a field type. */
-export function localCheck(type: string, value: string, opts: VerifyOptions = {}): CheckResult {
-  switch (type) {
-    case 'email':
-      return checkEmail(value, opts.lists ?? Lists.bundled());
-    case 'phone':
-      return checkPhone(value, opts.allowedCountries ?? []);
-    case 'url':
-      return checkUrl(value);
+const ALL = ['valid', 'invalid', 'risky', 'unknown']; // the Policy decides on statuses, not the verifier
+
+async function verifyToken(tok: string, fields: SubmittedField[], site: string, opts: VerifyOptions): Promise<VerifyResult> {
+  const store = storeFor(opts);
+  const vopts = { siteKey: opts.siteKey, skewSeconds: opts.skewSeconds, clock: opts.clock };
+  let result = new Verifier(await store.keySet(), site, vopts).verify(tok, fields, ALL);
+  if (result.reason === 'unknown_kid') {
+    const fresh = await store.refresh();
+    if (fresh) result = new Verifier(fresh, site, vopts).verify(tok, fields, ALL);
   }
-  return new CheckResult(type);
+  return result;
 }
 
 /**
- * Verify a submission: `token` is the `formguard_token` form value ('' or null when absent),
- * `fields` the protected fields as submitted, `siteKey` your public site key.
- * Never throws for bad input or an unreachable API.
+ * Verify a submission against its verdict token: `token` is the `formguard_token` form value
+ * ('' or null when absent), `fields` the protected fields as submitted (type email|phone|url),
+ * `site` your domain (`example.com`). Never throws for bad input or an unreachable API.
  */
-export async function verify(token: string | null | undefined, fields: SubmittedField[], siteKey: string,
+export async function verify(token: string | null | undefined, fields: SubmittedField[], site: string,
   opts: VerifyOptions = {}): Promise<Decision> {
-  let result: VerifyResult | null = null;
   const tok = typeof token === 'string' ? token.trim() : '';
-  if (tok !== '' && siteKey && fields.length) {
-    const store = storeFor(opts);
-    const vopts = { skewSeconds: opts.skewSeconds, clock: opts.clock };
-    // The Policy decides on statuses, not the verifier.
-    const all = ['valid', 'invalid', 'risky', 'unknown'];
-    result = new Verifier(await store.keySet(), siteKey, vopts).verify(tok, fields, all);
-    if (result.reason === 'unknown_kid') {
-      const fresh = await store.refresh();
-      if (fresh) result = new Verifier(fresh, siteKey, vopts).verify(tok, fields, all);
-    }
-  }
-  return decide(fields, result, { ...opts, failMode: siteKey ? opts.failMode : 'open' }, tok !== '');
+  const result = tok !== '' && normalizeSite(site) ? await verifyToken(tok, fields, site, opts) : null;
+  return decide(fields, result, opts, tok !== '');
 }
 
 /** Synchronous variant with a known KeySet (no fetching). */
-export function verifySync(token: string | null | undefined, fields: SubmittedField[], siteKey: string,
+export function verifySync(token: string | null | undefined, fields: SubmittedField[], site: string,
   keys: KeySet, opts: Omit<VerifyOptions, 'keys'> = {}): Decision {
   const tok = typeof token === 'string' ? token.trim() : '';
-  const result = tok !== '' && siteKey
-    ? new Verifier(keys, siteKey, { skewSeconds: opts.skewSeconds, clock: opts.clock })
-      .verify(tok, fields, ['valid', 'invalid', 'risky', 'unknown'])
+  const result = tok !== '' && normalizeSite(site)
+    ? new Verifier(keys, site, { siteKey: opts.siteKey, skewSeconds: opts.skewSeconds, clock: opts.clock }).verify(tok, fields, ALL)
     : null;
-  return decide(fields, result, { ...opts, failMode: siteKey ? opts.failMode : 'open' }, tok !== '');
+  return decide(fields, result, opts, tok !== '');
 }
 
-/** Local checks only (no token, no API): what `verify` does with fail_mode `open` and no token. */
-export function checkFields(fields: SubmittedField[], opts: Omit<VerifyOptions, 'keys' | 'failMode'> = {}): Decision {
-  return decide(fields, null, { ...opts, failMode: 'open' }, false);
+export interface VerifyFormOptions extends VerifyOptions {
+  /** Your site's domain, e.g. `example.com` (required). */
+  site: string;
+  /**
+   * Field name -> `email` | `phone` | `url`: the fields that must carry a verdict. Default: the
+   * fields named in the (authentic) token; list yours so none can be left out and each is bound
+   * to your type (spec §6 `type_mismatch`).
+   */
+  fields?: Record<string, string>;
+  /** Default: the `formguard_token` field. */
+  token?: string;
+  /** The visitor's Accept-Language header, for the message language (or pass `lang`). */
+  acceptLanguage?: string | null;
+}
+
+/**
+ * One call per form submission: `await verifyForm(req.body, { site: 'example.com' })`.
+ * `form`: the submitted fields (object, FormData or URLSearchParams).
+ */
+export async function verifyForm(form: unknown, opts: VerifyFormOptions): Promise<Decision> {
+  if (!opts || !normalizeSite(opts.site)) throw new TypeError("formguard: verifyForm() needs your site's domain, e.g. { site: 'example.com' }");
+  const values = formValues(form);
+  const token = (opts.token ?? values.get(TOKEN_FIELD) ?? '').trim();
+  let types = opts.fields;
+  if (!types) {
+    types = {};
+    if (token !== '') {
+      const r = await verifyToken(token, [], opts.site, opts);
+      if (r.tokenValid() && r.payload) {
+        for (const e of r.payload.f) {
+          const x = e as { n?: unknown; t?: unknown };
+          if (typeof x?.n === 'string' && typeof x.t === 'string' && TYPES.includes(x.t) && !(x.n in types)) types[x.n] = x.t;
+        }
+      }
+    }
+  }
+  const fields: SubmittedField[] = Object.entries(types)
+    .filter(([, t]) => TYPES.includes(t))
+    .map(([name, type]) => ({ name, type, value: values.get(name) ?? '' }));
+  const lang = opts.lang ?? ((opts.acceptLanguage ?? '').split(',')[0].split(';')[0].trim() || 'en');
+  return verify(token, fields, opts.site, { ...opts, lang });
+}
+
+function formValues(form: unknown): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!form || typeof form !== 'object') return out;
+  const entries = typeof (form as { entries?: unknown }).entries === 'function' && !Array.isArray(form)
+    ? [...(form as { entries(): Iterable<[string, unknown]> }).entries()]
+    : Object.entries(form as Record<string, unknown>);
+  for (const [k, v] of entries) if (typeof v === 'string' && !out.has(k)) out.set(k, v);
+  return out;
 }
 
 function decide(fields: SubmittedField[], result: VerifyResult | null, opts: VerifyOptions, present: boolean): Decision {
   const policy = new Policy(opts.rules ?? {});
-  const outcomes = fields.map((f) => decideField(f, result, policy, opts));
+  const failMode = opts.failMode ?? 'open';
+  const outcomes = fields.map((f) => decideField(f, result, policy, failMode, opts));
   const reasons = outcomes.flatMap((o) => o.blocking.map((reason) => ({ field: o.name, reason })));
+  const valid = result !== null && result.tokenValid();
+  let message: string | null = null;
+  if (failMode === 'closed' && !valid && !fields.some((f) => pyStrip(String(f.value ?? '')) !== '')) {
+    // Nothing to show a message on, but the form has no usable token: block it as a whole.
+    reasons.push({ field: '', reason: 'unverified' });
+    message = messageFor('email', 'unverified', null, opts.messages, opts.lang);
+  }
   const byName = new Map(outcomes.map((o) => [o.name, o]));
   return {
-    accepted: outcomes.every((o) => o.accepted),
+    accepted: reasons.length === 0,
+    blocked: reasons.length > 0,
     reasons,
     fields: outcomes,
     field: (name: string) => byName.get(name),
-    token: {
-      present,
-      valid: result !== null && result.tokenValid(),
-      reason: result === null ? 'absent' : result.reason,
-    },
+    errors: Object.fromEntries(outcomes.filter((o) => !o.accepted).map((o) => [o.name, o.message ?? ''])),
+    message,
+    token: { present, valid, reason: result === null ? 'absent' : result.reason },
   };
 }
 
-function decideField(f: SubmittedField, result: VerifyResult | null, policy: Policy, opts: VerifyOptions): FieldOutcome {
+function decideField(f: SubmittedField, result: VerifyResult | null, policy: Policy, failMode: FailMode,
+  opts: VerifyOptions): FieldOutcome {
   const name = String(f.name);
   const type = String(f.type);
   const value = pyStrip(String(f.value ?? ''));
   const o: FieldOutcome = {
-    name, type, accepted: true, blocking: [], status: 'valid', reasons: [], suggestion: null,
-    source: 'empty', binding: null, message: null,
+    name, type, accepted: true, blocking: [], status: 'unknown', reasons: [], source: 'none', binding: null, message: null,
   };
-  if (value === '') return o; // Required-ness is the form's job.
-
-  const local = localCheck(type, value, opts);
-  o.source = 'local';
-  o.status = local.status;
-  o.reasons = [...local.reasons];
-  let blocking = policy.blocking(type, local.reasons, null, local.details);
-  let suggestion = local.suggestion;
+  if (value === '') return { ...o, source: 'empty', status: 'valid' }; // Required-ness is the form's job.
 
   const fv = result ? result.field(name) : null;
   o.binding = fv ? fv.binding : null;
-  if (result && result.tokenValid() && fv && fv.binding === 'bound') {
+  let blocking: string[] = [];
+  const tokenValid = !!result && result.tokenValid();
+  const unhashable = type === 'email' && emailHash(value) === null;
+  if (unhashable && tokenValid) {
+    // Not hashable (spec §2), with a valid token for the form: the browser script ran and could
+    // not have sent it — a syntax error (spec §6, as the WordPress plugin). Without a valid token
+    // (API unreachable, script blocked) it falls through to failMode: nothing is checked locally
+    // (fail open, review L2).
+    o.status = 'invalid';
+    blocking = ['syntax'];
+    o.reasons = ['syntax'];
+  } else if (!unhashable && tokenValid && fv && fv.binding === 'bound') {
     o.source = 'api';
     o.status = fv.status ?? 'unknown';
-    o.reasons = [...new Set([...o.reasons, ...fv.reasons])];
-    blocking = [...new Set([...blocking, ...policy.blocking(type, fv.reasons, fv.status)])];
-  } else if (opts.failMode === 'closed' && !blocking.length && !(fv && fv.binding === 'unhashable')) {
-    // Fail closed: no usable verdict for this field. The visitor can resubmit once the
-    // browser script has checked the field.
+    o.reasons = [...fv.reasons];
+    blocking = policy.blocking(type, fv.reasons, fv.status);
+  } else if (failMode === 'closed') {
+    // No usable verdict: the visitor can resubmit once the browser script has checked the field.
     blocking = ['unverified'];
-    o.reasons.push('unverified');
-    o.status = 'unknown';
+    o.reasons = [...blocking];
   }
-
-  // Message order shared by every client (open/spec/messages.json): a typo with a suggestion
-  // first, because its message carries the fix.
-  blocking = orderReasons(blocking, !!suggestion);
-  if (suggestion && type === 'email') {
-    const at = value.lastIndexOf('@');
-    suggestion = value.slice(0, at < 0 ? 0 : at) + '@' + suggestion;
-  }
-  o.suggestion = suggestion;
-  o.blocking = blocking;
-  o.accepted = blocking.length === 0;
-  if (!o.accepted) {
-    o.message = messageFor(type, blocking[0], blocking[0] === 'typo_suspected' ? suggestion : null, opts.messages, opts.lang);
-  }
+  o.blocking = orderReasons(blocking, false);
+  o.accepted = o.blocking.length === 0;
+  if (!o.accepted) o.message = messageFor(type, o.blocking[0], null, opts.messages, opts.lang);
   return o;
 }

@@ -5,6 +5,8 @@
 //   open/server-sdk/python/src/formguard_verify/messages.py  Python SDK module
 //   open/wordpress/formguard/includes/Messages.php        WordPress plugin (English in __() calls)
 //   open/wordpress/formguard/languages/formguard-<locale>.po/.mo  plugin translations
+//     (the visitor messages, plus the plugin's welcome/connect admin strings from
+//     open/wordpress/i18n/admin.json, which are checked against their PHP source)
 // (The PHP SDK has no visitor-message layer; the plugin is its message front end.)
 //
 //   node open/spec/gen_messages.mjs           write the files
@@ -22,8 +24,16 @@ const SRC = join(HERE, 'messages.json');
 const HEADER = 'GENERATED — edit open/spec/messages.json, then run `node open/spec/gen_messages.mjs`.';
 
 // WordPress locale for each language file (the plugin maps other variants, e.g. de_AT, to these).
-const WP_LOCALES = { nl: 'nl_NL', de: 'de_DE', fr: 'fr_FR', es: 'es_ES' };
-const PLURALS = { nl: 'nplurals=2; plural=(n != 1);', de: 'nplurals=2; plural=(n != 1);', fr: 'nplurals=2; plural=(n > 1);', es: 'nplurals=2; plural=(n != 1);' };
+const WP_LOCALES = {
+  nl: 'nl_NL', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT', pt: 'pt_PT',
+  pl: 'pl_PL', sv: 'sv_SE', da: 'da_DK', nb: 'nb_NO', fi: 'fi', cs: 'cs_CZ',
+};
+const TWO = 'nplurals=2; plural=(n != 1);';
+const PLURALS = {
+  nl: TWO, de: TWO, fr: 'nplurals=2; plural=(n > 1);', es: TWO, it: TWO, pt: TWO, sv: TWO, da: TWO, nb: TWO, fi: TWO,
+  pl: 'nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);',
+  cs: 'nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;',
+};
 
 // ------------------------------------------------------------------ load + validate
 
@@ -54,10 +64,10 @@ export function load(path = SRC) {
   for (const [a, b] of Object.entries(aliases)) if (keys.includes(a) || !keys.includes(b)) errors.push(`aliases: ${a} -> ${b}`);
   const priority = j.priority.order;
   if (new Set(priority).size !== priority.length) errors.push('priority: duplicate code');
-  // Every reason code of protocol v1 §5 must have a message and a rank.
+  // Every reason code of protocol §5 must have a message and a rank.
   const readme = readFileSync(join(HERE, 'README.md'), 'utf8');
   const sec = readme.slice(readme.indexOf('## 5.'), readme.indexOf('## 6.'));
-  for (const row of sec.matchAll(/^\| (email|phone|url|name)[^|]*\| (.+) \|$/gm)) {
+  for (const row of sec.matchAll(/^\| (email|phone|url)[^|]*\| (.+) \|$/gm)) {
     for (const code of row[2].matchAll(/`([a-z_]+)`/g)) {
       if (!reasons[row[1]]?.[code[1]]) errors.push(`reasons.${row[1]}: spec code ${code[1]} has no message`);
       if (!priority.includes(code[1])) errors.push(`priority: spec code ${code[1]} missing`);
@@ -65,7 +75,34 @@ export function load(path = SRC) {
   }
   for (const t of Object.values(reasons)) for (const code of Object.keys(t)) if (!priority.includes(code)) errors.push(`priority: ${code} missing`);
   if (errors.length) throw new Error('open/spec/messages.json:\n  ' + errors.join('\n  '));
-  return { langs, keys, messages: j.messages, reasons, fallback: j.fallback, without, priority, aliases };
+  return { langs, keys, messages: j.messages, reasons, fallback: j.fallback, without, priority, aliases, admin: loadAdmin(langs) };
+}
+
+// ------------------------------------------------------------------ WordPress admin strings
+
+const ADMIN_SRC = join(OPEN, 'wordpress', 'i18n', 'admin.json');
+
+/** Translated admin strings of the WordPress plugin; each English text must still be in its PHP file. */
+export function loadAdmin(langs, path = ADMIN_SRC) {
+  if (!existsSync(path)) return [];
+  const list = JSON.parse(readFileSync(path, 'utf8')).strings || [];
+  const errors = [];
+  const ph = (s) => (s.match(/%(\d+\$)?[sd]/g) || []).sort().join(',');
+  const seen = new Set();
+  for (const a of list) {
+    if (seen.has(a.en)) errors.push(`duplicate: ${a.en}`);
+    seen.add(a.en);
+    const file = join(OPEN, 'wordpress', 'formguard', a.ref || '');
+    const src = existsSync(file) ? readFileSync(file, 'utf8').replace(/\\'/g, "'") : '';
+    if (!src.includes(a.en)) errors.push(`${a.ref}: text not found (stale translation?): ${a.en}`);
+    for (const l of langs.filter((x) => WP_LOCALES[x])) {
+      if (typeof a[l] !== 'string' || !a[l].trim()) errors.push(`${a.en}: missing ${l}`);
+      else if (ph(a[l]) !== ph(a.en)) errors.push(`${a.en} (${l}): placeholders differ`);
+    }
+    if (ph(a.en) && !a.translators) errors.push(`${a.en}: has a placeholder but no "translators" note`);
+  }
+  if (errors.length) throw new Error('open/wordpress/i18n/admin.json:\n  ' + errors.join('\n  '));
+  return list;
 }
 
 // ------------------------------------------------------------------ JS / TS / Python literals
@@ -349,7 +386,7 @@ ${defaults}
 	/**
 	 * Message key for a field type + reason code.
 	 *
-	 * @param string $type           email|phone|url|name.
+	 * @param string $type           email|phone|url.
 	 * @param string $reason         Reason code.
 	 * @param bool   $has_suggestion Whether a suggested value exists (typo).
 	 * @return string
@@ -466,8 +503,9 @@ function poHeader(lang) {
 export function po(d, lang) {
   const out = [
     `# ${HEADER}`,
-    `# FormGuard visitor messages, ${WP_LOCALES[lang]}. Only the visitor messages are translated here;`,
-    '# admin screens stay English until a full translation lands.',
+    '# Admin strings: edit open/wordpress/i18n/admin.json, then run the same command.',
+    `# FormGuard, ${WP_LOCALES[lang]}: the visitor messages and the welcome/connect admin strings;`,
+    '# other admin screens stay English until a full translation lands.',
     'msgid ""',
     'msgstr ""',
     ...poHeader(lang).split('\n').filter(Boolean).map((l) => poStr(l + '\n')),
@@ -478,12 +516,17 @@ export function po(d, lang) {
     if (m.translators) out.push(`#. translators: ${m.translators}`);
     out.push(`#: includes/Messages.php (${k})`, `msgid ${poStr(m.en)}`, `msgstr ${poStr(m[lang])}`);
   }
+  for (const a of d.admin || []) {
+    out.push('');
+    if (a.translators) out.push(`#. translators: ${a.translators}`);
+    out.push(`#: ${a.ref}`, `msgid ${poStr(a.en)}`, `msgstr ${poStr(a[lang])}`);
+  }
   return out.join('\n') + '\n';
 }
 
 /** GNU .mo (little endian, no hash table): what WordPress' MO / WP_Translation_File_MO read. */
 export function mo(d, lang) {
-  const entries = [['', poHeader(lang)], ...d.keys.map((k) => [d.messages[k].en, d.messages[k][lang]])]
+  const entries = [['', poHeader(lang)], ...d.keys.map((k) => [d.messages[k].en, d.messages[k][lang]]), ...(d.admin || []).map((a) => [a.en, a[lang]])]
     .map(([a, b]) => [Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8')])
     .sort((x, y) => Buffer.compare(x[0], y[0]));
   const n = entries.length;

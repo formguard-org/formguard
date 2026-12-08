@@ -11,11 +11,20 @@ export function messageKey(type: FieldType, reason: string, hasSuggestion = true
   return (!hasSuggestion && WITHOUT_SUGGESTION[key]) || key;
 }
 
-/** Pick the language from config or <html lang>, falling back to English. */
+/**
+ * The visitor's language: a configured code wins; `auto` (or empty) tries <html lang>, then the
+ * browser's navigator.languages, then English. Only built-in languages are picked.
+ */
 export function pickLang(configured: string): string {
-  const raw = (configured || document.documentElement.lang || navigator.language || 'en').toLowerCase();
-  const base = raw.split(/[-_]/)[0];
-  return LANGUAGES.includes(base) ? base : 'en';
+  const tries = configured && configured !== 'auto'
+    ? [configured]
+    : [document.documentElement.lang, ...(navigator.languages || []), navigator.language];
+  for (const raw of tries) {
+    const base = String(raw || '').toLowerCase().split(/[-_]/)[0];
+    const code = base === 'no' || base === 'nn' ? 'nb' : base; // Norwegian: Bokmål texts
+    if (LANGUAGES.includes(code)) return code;
+  }
+  return 'en';
 }
 
 /** Copy override texts into `out`; old key names (ALIASES) only fill keys not set explicitly. */

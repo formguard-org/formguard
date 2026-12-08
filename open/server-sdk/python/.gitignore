@@ -1,4 +1,2 @@
-# Copied from open/lists/ by scripts/sync_lists.py (build step); not committed.
-src/formguard_verify/lists/
 build/
 *.egg-info/

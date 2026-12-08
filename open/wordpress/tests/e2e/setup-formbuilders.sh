@@ -31,7 +31,9 @@ NF_PAGE="$(page 'FG Ninja' '[ninja_form id=1]')"
 # Formidable creates "Contact Us" (id 1: name, last, email, subject, message) on activation.
 FRM_PAGE="$(page 'FG Formidable' '[formidable id=1]')"
 # Forminator: build its own "Contact Form" template (name, email, phone, message) via its API.
-FMN_FORM="$(wp post list --post_type=forminator_forms --title='FG Forminator' --field=ID --posts_per_page=1 | head -1)"
+# Forminator stores the title as the slug "fg-forminator", so look it up by name; reuse the form
+# already on the page when there is one (re-runs must not create a second form).
+FMN_FORM="$(wp post list --post_type=forminator_forms --name=fg-forminator --field=ID --posts_per_page=1 --orderby=ID --order=ASC | head -1)"
 if [ -z "$FMN_FORM" ]; then
   FMN_FORM="$(wp eval '
     $t = new Forminator_Template_Contact_Form();
@@ -41,4 +43,6 @@ if [ -z "$FMN_FORM" ]; then
     echo is_wp_error( $id ) ? "" : (int) $id;')"
 fi
 FMN_PAGE="$(page 'FG Forminator' "[forminator_form id=\"$FMN_FORM\"]")"
+# The page embeds the form it was created with: report that one.
+FMN_FORM="$(wp post get "$FMN_PAGE" --field=post_content | sed -n 's/.*forminator_form id="\([0-9]*\)".*/\1/p')"
 echo "FF_PAGE=$FF_PAGE FMN_PAGE=$FMN_PAGE NF_PAGE=$NF_PAGE FRM_PAGE=$FRM_PAGE FMN_FORM=$FMN_FORM"

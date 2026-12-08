@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { classify, formSkipped, phoneCountry } from '../src/detect';
+import { classify, formSkipped, phoneCountry, shapedLike } from '../src/detect';
 
 function field(html: string, formAttrs = ''): HTMLInputElement {
   document.body.innerHTML = `<form ${formAttrs}>${html}</form>`;
@@ -25,19 +25,64 @@ describe('field classification', () => {
     ['<input data-t name="telefoonnummer">', 'phone'],
     ['<input data-t name="mobile">', 'phone'],
     ['<input data-t name="hotel">', null],
+    // whole words only (trust review N3): a stem inside another word is not a hint
+    ['<input data-t name="position">', null],
+    ['<label for="f">Position</label><input data-t id="f" name="field_9">', null],
+    ['<input data-t name="job-position">', null],
+    ['<input data-t name="job_position">', null],
+    ['<input data-t name="acquisition-channel">', null],
+    ['<input data-t name="cancellation-reason">', null],
+    ['<input data-t name="excellent">', null],
+    ['<input data-t name="miscellaneous">', null],
+    ['<input data-t name="automobile-make">', null],
+    ['<input data-t name="iphone-model">', null],
+    ['<input data-t name="headphones">', null],
+    ['<input data-t name="voicemail_greeting">', null],
+    ['<input data-t name="webinar">', null],
+    ['<input data-t name="telescope">', null],
+    // compounds and other languages still found
+    ['<input data-t name="useremail">', 'email'],
+    ['<input data-t name="emailaddress">', 'email'],
+    ['<input data-t name="email2">', 'email'],
+    ['<label for="f">E-Mail-Adresse</label><input data-t id="f" name="field_8">', 'email'],
+    ['<label for="f">Correo electrónico</label><input data-t id="f" name="x1">', 'email'],
+    ['<label for="f">E-post</label><input data-t id="f" name="x1">', 'email'],
+    ['<input data-t name="phoneNumber">', 'phone'],
+    ['<input data-t name="phonenumber">', 'phone'],
+    ['<input data-t name="homephone">', 'phone'],
+    ['<input data-t name="mobilephone">', 'phone'],
+    ['<input data-t name="cellphone">', 'phone'],
+    ['<input data-t name="telnr">', 'phone'],
+    ['<input data-t name="handynummer">', 'phone'],
+    ['<input data-t name="Mobilnummer">', 'phone'],
+    ['<label for="f">Teléfono</label><input data-t id="f" name="x1">', 'phone'],
+    ['<label for="f">Téléphone portable</label><input data-t id="f" name="x1">', 'phone'],
+    ['<label for="f">Telefon</label><input data-t id="f" name="x1">', 'phone'],
+    ['<input data-t name="fax">', null],
+    ['<input data-t name="companywebsite">', 'url'],
+    ['<input data-t name="web-address">', 'url'],
+    ['<input data-t name="sitio-web">', 'url'],
+    ['<label for="f">Webadres</label><input data-t id="f" name="x1">', 'url'],
+    ['<input data-t name="homepage">', 'url'],
     ['<input data-t type="url" name="x">', 'url'],
     ['<input data-t name="website">', 'url'],
     ['<input data-t name="your-url">', 'url'],
-    ['<input data-t autocomplete="name" name="x">', 'name'],
-    ['<input data-t autocomplete="given-name" name="x">', 'name'],
-    ['<input data-t name="your-name">', 'name'],
-    ['<input data-t name="billing_first_name">', 'name'],
-    ['<input data-t name="lastName">', 'name'],
-    ['<input data-t name="voornaam">', 'name'],
+    // personal names are not detected (open/spec/README.md §7)
+    ['<input data-t autocomplete="name" name="x">', null],
+    ['<input data-t autocomplete="given-name" name="x">', null],
+    ['<input data-t name="your-name">', null],
+    ['<input data-t name="billing_first_name">', null],
+    ['<input data-t name="lastName">', null],
+    ['<input data-t name="voornaam">', null],
     ['<input data-t name="username">', null],
-    ['<input data-t name="company_name">', null],
     ['<input data-t name="subject">', null],
-    ['<input data-t autocomplete="organization" name="name">', null],
+    ['<input data-t name="x" data-formguard="name">', null],
+    // company / organisation fields are not detected either (the API does not verify them)
+    ['<input data-t name="company_name">', null],
+    ['<input data-t autocomplete="organization" name="x">', null],
+    ['<input data-t name="company_email">', 'email'],
+    ['<input data-t name="company_website">', 'url'],
+    ['<input data-t name="x" data-formguard="company">', null],
     // never touched
     ['<input data-t type="password" name="email">', null],
     ['<input data-t type="hidden" name="email">', null],
@@ -102,5 +147,24 @@ describe('phone default country', () => {
     };
     expect(phoneCountry(el)).toBe('FR');
     delete (window as unknown as Record<string, unknown>).intlTelInputGlobals;
+  });
+});
+
+describe('free text in a field typed only by its label/name (review M4)', () => {
+  it('phone: only digits, spaces and + ( ) - . / with 6–20 digits', () => {
+    for (const ok of ['+31 20 123 4567', '(201) 555-0123', '020/1234567', '06.12.34.56.78', '123456']) expect(shapedLike('phone', ok), ok).toBe(true);
+    for (const bad of ['iPhone 15', 'Sales Manager', 'Samsung Galaxy S24', '12345', '1'.repeat(21), '+31 20 123 4567 ext 5', '０６１２３４５６７８']) {
+      expect(shapedLike('phone', bad), bad).toBe(false);
+    }
+  });
+  it('URL: a plausible host, no whitespace, at most 2048 characters, no @ (review 4 R6)', () => {
+    const ok = ['example.org', 'https://www.example.org/about', 'shop.example/x?y=1', 'Example.com', 'WWW.EXAMPLE.COM', 'http://example.org:8080/a#b',
+      'my-shop.co.uk', 'bücher.de', 'https://xn--bcher-kva.de/', 'пример.рф', 'example.org?x=1'];
+    for (const v of ok) expect(shapedLike('url', v), v).toBe(true);
+    for (const bad of ['Web designer', 'Sales Manager', 'localhost', 'jan@example.org', 'https://user@example.org', 'a.' + 'b'.repeat(2047),
+      'Mr.Smith', 'St.Louis', '3.5', 'v1.2', '1.2.3.4', 'example.', '.example.org', '-a.example', 'a-.example', 'ftp://example.org', 'example.org/a b',
+      'example.c', 'e.g.', 'http://']) {
+      expect(shapedLike('url', bad), bad).toBe(false);
+    }
   });
 });

@@ -1,34 +1,59 @@
-// Orchestration: listens for blur/input/submit, runs local checks, talks to the API,
-// renders messages and keeps the verdict token in sync with the field values.
+// Orchestration: listens for blur/input/submit, sends the detected fields to the API, renders
+// the API's verdicts as messages and keeps the verdict token in sync with the field values.
+// There are no local checks (open/spec/README.md §7): without an API answer a field has no
+// verdict, shows nothing and never blocks (fail open).
 import { postCheck, pageUrl, signals, MAX_FIELDS, VERSION, type ApiField, type ApiResult, type ApiResponse } from './api';
-import { checkEmailLocal, type EmailLists } from './checks/email';
-import { checkNameLocal } from './checks/name';
-import { checkPhoneBasic } from './checks/phone';
-import { checkUrlLocal } from './checks/url';
-import { classify, isVisible, phoneCountry } from './detect';
+import { classify, explain, formSkipReason, isVisible, phoneCountry, setMappings, shapedLike } from './detect';
 import { messageKey, needsChunk, pickLang, resolveMessages } from './i18n';
 import type { ChunkLoader, ChunkName, Chunks, LangMod } from './loader';
-import { pyTrim, sha256Hex, valueHash } from './spec';
+import { canonicalEmail, pyTrim, sendableValue, sha256Hex, valueHash } from './spec';
 import type { BlockDetail, Config, FieldType, Messages, ResultDetail, Verdict } from './types';
 import { clear, show } from './ui';
 import { makeVerdict, blockingReasons, primaryReason } from './verdict';
 
 export const TOKEN_NAME = 'formguard_token';
 const DEBOUNCE_MS = 300;
+/** The debug view's container; DOM changes inside it do not trigger a re-scan. */
+export const DEBUG_ID = 'formguard-debug';
+
+/**
+ * API requests are grouped per form; fields outside any <form> share the document's group
+ * (they reach the API too, but have no token input and no submit to block).
+ */
+type Group = HTMLFormElement | Document;
 
 interface FieldState {
   type: FieldType;
   /** The trimmed value (and phone country) the state below refers to. */
   value: string;
   ctx: string;
-  local: string[] | null;
-  suggestion: string | null;
-  details?: Record<string, unknown>;
   /** Spec binding hash: email_hash for email, value_hash otherwise (null: not hashable). */
   bind: string | null;
   api: ApiField | null;
   pending: Promise<void> | null;
+  /** The API's verdict for this value, or null (not answered yet, not sendable, API down). */
   verdict: Verdict | null;
+  /**
+   * The site's allow-list could not be asked for this value (error, non-200, timeout): the
+   * field shows nothing and does not block in the browser (the site's server still decides).
+   * Not cached: cleared on the next submit attempt, which asks again.
+   */
+  allowUnknown?: boolean;
+}
+
+/** Longest value sent per type (longer ones are not sent: the API would reject the request). */
+const MAX_LEN: Record<FieldType, number> = { email: 254, phone: 64, url: 2048 };
+/** API limit for a field name (the check API: 1–128 characters, no control characters). */
+const MAX_NAME = 128;
+
+/**
+ * The field name as the API accepts it: control characters removed, at most 128 characters
+ * (code points, as the API counts them). One odd name must not make the whole request a 400.
+ */
+export function apiName(raw: string, fallback: string): string {
+  // eslint-disable-next-line no-control-regex
+  const clean = Array.from(raw.replace(/[\x00-\x1f\x7f]/g, '')).slice(0, MAX_NAME).join('');
+  return clean || fallback;
 }
 
 interface FormState {
@@ -47,11 +72,18 @@ export class Controller {
   cfg: Config;
   private msgs: Messages;
   private fields = new WeakMap<HTMLInputElement, FieldState>();
-  private forms = new WeakMap<HTMLFormElement, FormState>();
+  private forms = new WeakMap<Group, FormState>();
+  /** Debug view refresh (loaded with ?formguard-debug / data-debug). */
+  private dbg: (() => void) | null = null;
   /** API results by binding hash: a value seen before shows its result immediately. */
   private cache = new Map<string, ApiResult>();
   private chunks = new Map<ChunkName, Promise<unknown>>();
   private releasing = new WeakSet<HTMLFormElement>();
+  /** Answers of `allow.url` per binding hash. */
+  private asked = new Map<string, boolean>();
+  private asking = new Map<string, Promise<boolean | null>>();
+  /** Tokens already reported (config `report`). */
+  private reported = new Set<string>();
   private observer: MutationObserver | null = null;
   private scanTimer: ReturnType<typeof setTimeout> | undefined;
   private listeners: [EventTarget, string, EventListener][] = [];
@@ -64,6 +96,7 @@ export class Controller {
 
   constructor(cfg: Config, private loader: ChunkLoader) {
     this.cfg = cfg;
+    setMappings(cfg.fields, cfg.forms);
     const lang = pickLang(cfg.lang);
     this.msgs = resolveMessages(lang, cfg.messages);
     // Non-English texts are a small chunk, loaded at once (English until it arrives or if it
@@ -83,7 +116,7 @@ export class Controller {
   }
 
   private get apiOn(): boolean {
-    return !!(this.cfg.siteKey && this.cfg.api);
+    return !!this.cfg.api; // no key needed: the API identifies the site by Origin
   }
 
   // ---------------------------------------------------------------- lifecycle
@@ -122,10 +155,20 @@ export class Controller {
     on(document, 'pointerup', up);
     on(document, 'pointercancel', up);
     if (typeof MutationObserver === 'function' && document.documentElement) {
-      this.observer = new MutationObserver(() => this.scheduleScan());
+      this.observer = new MutationObserver((recs) => {
+        if (!recs.every((r) => (r.target as Element).closest?.('#' + DEBUG_ID))) this.scheduleScan();
+      });
       this.observer.observe(document.documentElement, { childList: true, subtree: true });
     }
     this.scan();
+    if (this.cfg.debug || /[?&]formguard-debug(?:[=&]|$)/.test(location.search)) {
+      this.chunk('debug')
+        .then((m) => {
+          this.dbg = () => m.render({ explain, formSkipReason, cfg: this.cfg, lang: pickLang(this.cfg.lang) });
+          this.dbg();
+        })
+        .catch(() => undefined);
+    }
   }
 
   stop(): void {
@@ -142,15 +185,10 @@ export class Controller {
 
   /** Find checkable fields, add the token input to their forms and preload the chunks they need. */
   scan(root: ParentNode = document): void {
-    const types = new Set<FieldType>();
     for (const el of Array.from(root.querySelectorAll('input'))) {
-      const t = classify(el);
-      if (!t) continue;
-      types.add(t);
-      if (el.form && this.apiOn && t !== 'name') this.tokenInput(el.form);
+      if (el.form && this.apiOn && classify(el)) this.tokenInput(el.form);
     }
-    if (types.has('email')) this.chunk('email').catch(() => undefined);
-    if (types.has('phone')) this.chunk('phone').catch(() => undefined);
+    if (this.dbg) this.dbg();
   }
 
   private chunk<K extends ChunkName>(name: K): Promise<Chunks[K]> {
@@ -176,7 +214,7 @@ export class Controller {
     const f = this.fieldOf(t);
     if (!f || !isVisible(f.el)) return;
     this.checkField(f.el, f.type).then(() => {
-      if (f.el.form && this.apiOn) this.scheduleApi(f.el.form);
+      if (this.apiOn) this.scheduleApi(f.el.form || document);
     });
   }
 
@@ -191,7 +229,7 @@ export class Controller {
     }
   }
 
-  /** Run (or reuse) the local checks for a field and render the result. */
+  /** Prepare (or reuse) a field's API payload and render its verdict, if the API gave one. */
   checkField(el: HTMLInputElement, type: FieldType): Promise<void> {
     const value = pyTrim(el.value);
     // Phone verdicts also depend on the default country (intl-tel-input dropdowns change it).
@@ -202,14 +240,14 @@ export class Controller {
       this.render(el, st);
       return Promise.resolve();
     }
-    st = { type, value, ctx, local: null, suggestion: null, bind: null, api: null, pending: null, verdict: null };
+    st = { type, value, ctx, bind: null, api: null, pending: null, verdict: null };
     this.fields.set(el, st);
     if (!value) {
       clear(el);
       return Promise.resolve();
     }
     const s = st;
-    s.pending = this.runLocal(el, s)
+    s.pending = this.prepare(el, s)
       .catch(() => undefined)
       .then(() => {
         s.pending = null;
@@ -218,52 +256,87 @@ export class Controller {
     return s.pending;
   }
 
-  private async runLocal(el: HTMLInputElement, st: FieldState): Promise<void> {
-    const name = el.name || el.id;
-    if (st.type === 'email') {
-      let lists: EmailLists | null = null;
-      try {
-        lists = await this.chunk('email');
-      } catch {
-        /* chunk unavailable: syntax + gibberish only; the API still checks the rest */
-      }
-      const r = checkEmailLocal(st.value, lists);
-      st.local = r.reasons;
-      st.suggestion = r.suggestion;
-      if (!r.canon) return; // syntax error or not hashable: nothing is sent (spec §2, §7)
-      const domain = r.canon.domain.replace(/\.$/, '');
-      st.bind = await sha256Hex(r.canon.canonical);
-      if (st.bind && name) {
-        st.api = {
-          name, type: 'email', domain, hash: st.bind,
-          flags: { role: r.reasons.includes('role_account'), gibberish: r.reasons.includes('gibberish') },
-        };
-      }
-    } else if (st.type === 'phone') {
-      const basic = checkPhoneBasic(st.value);
-      st.local = basic.reasons;
-      const country = st.ctx || null;
-      if (!basic.reasons.length) {
-        try {
-          const p = await this.chunk('phone');
-          const r = p.checkPhone(st.value, country, this.cfg.rules.phone.allowedCountries);
-          st.local = r.reasons;
-          st.details = r.e164 ? { e164: r.e164, region: r.region } : undefined;
-        } catch {
-          /* chunk unavailable: basic check only */
-        }
-      }
-      if (st.local.some((x) => x === 'unparseable')) return;
-      st.bind = await valueHash(st.value);
-      if (name) st.api = { name, type: 'phone', value: st.value, ...(country ? { country } : {}) };
-    } else if (st.type === 'url') {
-      st.local = checkUrlLocal(st.value);
-      if (st.local.length) return;
-      st.bind = await valueHash(st.value);
-      if (name) st.api = { name, type: 'url', value: st.value };
+  /** The API payload and binding hash for a field's value (spec §2/§3). No checks. */
+  private async prepare(el: HTMLInputElement, st: FieldState): Promise<void> {
+    const name = apiName(el.name || el.id || '', st.type); // unnamed fields (SPAs) are still sent
+    const { type, value } = st;
+    if (value.length > MAX_LEN[type]) return;
+    // A text field recognised only by its label, name or placeholder ("Phone model", "Web
+    // designer") may hold free text: its value is sent only when it is shaped like the type.
+    if (type !== 'email' && explain(el)[1] === 'label/name' && !shapedLike(type, value)) return;
+    if (type === 'email') {
+      // Only the domain and the hash leave the browser; an address that is not hashable
+      // (no @, no domain, IDNA failure) is not sent and gets no verdict.
+      const c = canonicalEmail(value);
+      if (!c) return;
+      st.bind = await sha256Hex(c.canonical);
+      st.api = { name, type, domain: c.domain, hash: st.bind };
     } else {
-      st.local = checkNameLocal(st.value); // names are local only, never sent
+      // Never send an email address in a phone or URL field (spec §2, §6): a value
+      // with an `@` (an address typed in the wrong field, `mailto:`, URL userinfo `user@host`)
+      // is not sent, gets no verdict and shows no message. The API rejects such values too.
+      if (!sendableValue(value)) return;
+      st.bind = await valueHash(value);
+      // The country hint must be two letters (API limit); anything else is left out.
+      const country = type === 'phone' && /^[A-Za-z]{2}$/.test(st.ctx) ? st.ctx : '';
+      st.api = { name, type, value, ...(country ? { country } : {}) };
     }
+  }
+
+  /** On the site's allow-list (`allow`): the value's binding hash, or its email domain or a parent. */
+  private allowed(st: FieldState): boolean {
+    const { domains, hashes } = this.cfg.allow;
+    if (st.bind && hashes.includes(st.bind)) return true;
+    let d = st.type === 'email' && st.api && st.api.domain ? st.api.domain : '';
+    while (d) {
+      if (domains.includes(d)) return true;
+      const i = d.indexOf('.');
+      d = i < 0 ? '' : d.slice(i + 1);
+    }
+    return false;
+  }
+
+  /**
+   * Ask `allow.url` whether a binding hash is allowed. Resolves true/false for a clear answer
+   * (cached per hash), or null when there is none: network error, non-200 (rate limit, a
+   * security plugin guarding the REST API), malformed body or timeout. Null is not cached.
+   */
+  private askAllowed(hash: string): Promise<boolean | null> {
+    let p = this.asking.get(hash);
+    if (!p) {
+      p = this.fetchAllowed(hash).then((ans) => {
+        this.asking.delete(hash);
+        if (ans !== null) this.asked.set(hash, ans);
+        return ans;
+      });
+      this.asking.set(hash, p);
+    }
+    return p;
+  }
+
+  private fetchAllowed(hash: string): Promise<boolean | null> {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<null>((resolve) => {
+      timer = setTimeout(() => {
+        if (ctl) ctl.abort();
+        resolve(null);
+      }, this.cfg.timeout);
+    });
+    const req = Promise.resolve()
+      .then(() => fetch(this.cfg.allow.url, {
+        method: 'POST',
+        body: JSON.stringify({ hash }),
+        credentials: 'same-origin',
+        signal: ctl ? ctl.signal : undefined,
+      }))
+      .then((r) => (r.status === 200 ? r.json() : null))
+      .then((j) => (j && typeof j.allowed === 'boolean' ? (j.allowed as boolean) : null))
+      .catch(() => null);
+    return Promise.race([req, timeout]).then((ans) => {
+      clearTimeout(timer);
+      return ans;
+    });
   }
 
   private apiResultFor(st: FieldState): ApiResult | null {
@@ -271,10 +344,31 @@ export class Controller {
   }
 
   private render(el: HTMLInputElement, st: FieldState): void {
-    if (!st.local) return;
-    const v = makeVerdict(st.type, st.local, st.suggestion, this.apiResultFor(st), this.cfg, st.details);
+    const api = this.apiResultFor(st);
+    let v = api ? makeVerdict(st.type, api, this.cfg) : null;
+    const listed = !!v && this.allowed(st);
+    if (v && v.blocking && !listed && st.bind && this.cfg.allow.url && !this.asked.has(st.bind) && !st.allowUnknown) {
+      // About to block: ask the site's allow-list first, so no message flickers. The field stays
+      // pending (a submit waits for it, at most `timeout`). No clear answer (error, non-200,
+      // timeout) = unknown: fail open in the browser (no message, no block); the site's server
+      // still applies its allow-list and rules to the submission.
+      const s = st;
+      s.pending = this.askAllowed(st.bind).then((ans) => {
+        if (ans === null) s.allowUnknown = true;
+        s.pending = null;
+        if (this.fields.get(el) === s) this.render(el, s);
+      });
+      return;
+    }
+    if (v && (listed || (st.bind && this.asked.get(st.bind)))) {
+      v.allowed = true;
+      v.blocking = false;
+    } else if (v && v.blocking && st.allowUnknown && st.bind && !this.asked.has(st.bind)) {
+      v = null;
+    }
     const prev = st.verdict;
     st.verdict = v;
+    if (!v) return clear(el);
     this.paint(el, st.type, v);
     if (!prev || JSON.stringify(prev) !== JSON.stringify(v)) {
       const detail: ResultDetail = { field: el, form: el.form, type: st.type, verdict: v };
@@ -284,13 +378,13 @@ export class Controller {
   }
 
   private paint(el: HTMLInputElement, type: FieldType, v: Verdict, now = false): void {
-    if (this.cfg.mode === 'monitor') return clear(el); // monitor mode never changes the page
+    if (this.cfg.mode === 'monitor' || v.allowed) return clear(el); // monitor mode never changes the page
     if (this.pointerDown && !now) {
       this.queued.set(el, () => this.paint(el, type, v));
       return;
     }
     this.queued.delete(el);
-    const blocking = blockingReasons(v, type, this.cfg, v.source === 'api' ? v.status : undefined);
+    const blocking = blockingReasons(v, type, this.cfg);
     const suggest = v.suggestion && v.reasons.includes('typo_suspected') ? v.suggestion : null;
     const local = pyTrim(el.value).slice(0, pyTrim(el.value).lastIndexOf('@'));
     const sugg = suggest
@@ -317,12 +411,12 @@ export class Controller {
     el.dispatchEvent(new Event('change', { bubbles: true }));
     el.focus();
     const type = classify(el);
-    if (type) this.checkField(el, type).then(() => el.form && this.apiOn && this.scheduleApi(el.form));
+    if (type) this.checkField(el, type).then(() => this.apiOn && this.scheduleApi(el.form || document));
   }
 
   // ---------------------------------------------------------------- API + token
 
-  private formState(form: HTMLFormElement): FormState {
+  private formState(form: Group): FormState {
     let s = this.forms.get(form);
     if (!s) {
       s = { sig: '', token: '', exp: 0, failedSig: '', inflight: null, inflightSig: '', timer: undefined, holding: false };
@@ -343,12 +437,13 @@ export class Controller {
     return i;
   }
 
-  /** Checked fields of a form that are visible and filled in. */
-  private formFields(form: HTMLFormElement): { el: HTMLInputElement; type: FieldType }[] {
+  /** Checked fields of a form (or outside any form) that are visible and filled in. */
+  private formFields(form: Group): { el: HTMLInputElement; type: FieldType }[] {
     // classify() applies the form-level rules (login/search/off) and per-field overrides.
     const out: { el: HTMLInputElement; type: FieldType }[] = [];
-    for (const el of Array.from(form.elements)) {
-      if (!(el instanceof HTMLInputElement)) continue;
+    const els = form instanceof HTMLFormElement ? form.elements : form.querySelectorAll('input');
+    for (const el of Array.from(els)) {
+      if (!(el instanceof HTMLInputElement) || (form === document && el.form)) continue;
       const type = classify(el);
       if (type && pyTrim(el.value) && isVisible(el)) out.push({ el, type });
     }
@@ -359,25 +454,29 @@ export class Controller {
    * API payload fields + their signature for the current values. Returns null if a field's
    * check is missing or still running, except for `skip` (the field the visitor is typing in).
    */
-  private apiFields(form: HTMLFormElement, skip?: Element | null): { fields: ApiField[]; sig: string } | null {
+  private apiFields(form: Group, skip?: Element | null): { fields: ApiField[]; sig: string } | null {
     const fields: ApiField[] = [];
     const sigParts: string[] = [];
+    const names = new Set<string>();
     for (const { el, type } of this.formFields(form)) {
-      if (type === 'name') continue;
       const st = this.fields.get(el);
-      if (!st || st.value !== pyTrim(el.value) || st.pending) {
+      // A state prepared for another type (a data-formguard attribute or mapping changed) is
+      // stale too: the API signs the type it was sent (token `t`), and the site's verifier
+      // requires it to be the type of the field (spec §6), so only the current type is sent.
+      if (!st || st.value !== pyTrim(el.value) || st.type !== type || st.pending) {
         if (el === skip) continue;
         return null;
       }
-      if (!st.api || !st.bind) continue;
+      if (!st.api || !st.bind || names.has(st.api.name)) continue;
       if (fields.length >= MAX_FIELDS) break;
+      names.add(st.api.name);
       fields.push(st.api);
       sigParts.push(st.api.name + '|' + type + '|' + st.bind + '|' + (st.api.country || ''));
     }
     return { fields, sig: sigParts.sort().join('\n') };
   }
 
-  private scheduleApi(form: HTMLFormElement): void {
+  private scheduleApi(form: Group): void {
     const fs = this.formState(form);
     clearTimeout(fs.timer);
     fs.timer = setTimeout(() => {
@@ -386,15 +485,15 @@ export class Controller {
   }
 
   /** Keep the hidden token input consistent with the current values (clear it when stale). */
-  private syncToken(form: HTMLFormElement): void {
-    if (!this.apiOn) return;
+  private syncToken(form: Group): void {
+    if (!this.apiOn || !(form instanceof HTMLFormElement)) return;
     const fs = this.formState(form);
     const cur = this.apiFields(form);
     const valid = !!cur && cur.sig === fs.sig && !!fs.token && Date.now() < fs.exp;
     this.tokenInput(form).value = valid ? fs.token : '';
   }
 
-  private tokenCurrent(form: HTMLFormElement): boolean {
+  private tokenCurrent(form: Group): boolean {
     if (!this.apiOn) return true;
     const cur = this.apiFields(form);
     if (!cur) return false;
@@ -405,7 +504,7 @@ export class Controller {
   }
 
   /** Make sure the form carries a token for its current values (one request for all fields). */
-  async ensureToken(form: HTMLFormElement): Promise<void> {
+  async ensureToken(form: Group): Promise<void> {
     if (!this.apiOn) return;
     const fs = this.formState(form);
     clearTimeout(fs.timer);
@@ -417,9 +516,11 @@ export class Controller {
     if (!cur) return;
     if (!cur.fields.length || this.tokenCurrent(form)) return this.syncToken(form);
     if (fs.inflight && fs.inflightSig === cur.sig) return fs.inflight;
+    // No site_key unless one is configured: the API identifies the site by the Origin header.
+    const page = pageUrl();
     const body = {
-      site_key: this.cfg.siteKey,
-      page: pageUrl(),
+      ...(this.cfg.siteKey ? { site_key: this.cfg.siteKey } : {}),
+      ...(page ? { page } : {}),
       fields: cur.fields,
       client: { v: VERSION, ...(this.cfg.mode === 'monitor' ? { mode: 'monitor' } : {}), ...(this.cfg.signals ? { fp: signals() } : {}) },
     };
@@ -432,7 +533,7 @@ export class Controller {
     return fs.inflight;
   }
 
-  private applyResponse(form: HTMLFormElement, sig: string, sent: ApiField[], res: ApiResponse | null): void {
+  private applyResponse(form: Group, sig: string, sent: ApiField[], res: ApiResponse | null): void {
     const fs = this.formState(form);
     if (!res) {
       fs.failedSig = sig; // fail open: local verdicts only, no token
@@ -461,7 +562,7 @@ export class Controller {
     }
   }
 
-  private stateByApi(form: HTMLFormElement, f: ApiField): FieldState | undefined {
+  private stateByApi(form: Group, f: ApiField): FieldState | undefined {
     for (const { el } of this.formFields(form)) {
       const st = this.fields.get(el);
       if (st && st.api === f) return st;
@@ -478,13 +579,17 @@ export class Controller {
     this.onAttempt(e, btn.form, btn);
   }
 
-  /** Verdicts for the form's fields, if every field has a settled verdict for its current value. */
+  /**
+   * The API's verdicts for the form's fields, if every field is prepared for its current value
+   * (whether the API answered for them is tokenCurrent's question). Fields without a verdict are
+   * left out: they never block.
+   */
   private settled(form: HTMLFormElement): ResultDetail[] | null {
     const out: ResultDetail[] = [];
     for (const { el, type } of this.formFields(form)) {
       const st = this.fields.get(el);
-      if (!st || st.value !== pyTrim(el.value) || st.pending || !st.verdict) return null;
-      out.push({ field: el, form, type, verdict: st.verdict });
+      if (!st || st.value !== pyTrim(el.value) || st.pending) return null;
+      if (st.verdict) out.push({ field: el, form, type, verdict: st.verdict });
     }
     return out;
   }
@@ -501,13 +606,21 @@ export class Controller {
     // An API failure is retried on every submit attempt: the API may be back by now (a
     // fail-closed site asks the visitor to submit again, which must then carry a token).
     fs.failedSig = '';
+    // So is an allow-list question that got no clear answer (not cached): ask again now.
+    for (const { el } of this.formFields(form)) {
+      const st = this.fields.get(el);
+      if (st && st.allowUnknown && !st.pending) {
+        st.allowUnknown = false;
+        if (st.value === pyTrim(el.value)) this.render(el, st);
+      }
+    }
     const results = this.settled(form);
     if (results && this.tokenCurrent(form)) {
       this.syncToken(form);
       if (this.decide(form, results)) stop();
       return;
     }
-    // Something is not settled (value changed since blur, chunk or API still loading): hold the
+    // Something is not settled (value changed since blur, API still answering): hold the
     // submit for at most the API timeout, then decide with what we have (fail open).
     stop();
     fs.holding = true;
@@ -535,15 +648,37 @@ export class Controller {
   private decide(form: HTMLFormElement, results: ResultDetail[]): boolean {
     // Monitor mode reports what active mode would have blocked, and never blocks.
     const monitor = this.cfg.mode === 'monitor';
-    const bad = results.filter((r) => (monitor ? r.verdict.status === 'invalid' : r.verdict.blocking));
+    const bad = results.filter((r) => !r.verdict.allowed && (monitor ? blockingReasons(r.verdict, r.type, this.cfg).length > 0 : r.verdict.blocking));
     if (!bad.length) return false;
     const detail: BlockDetail = { form, fields: bad, monitor };
     form.dispatchEvent(new CustomEvent('formguard:block', { bubbles: true, detail }));
     this.safe(() => this.cfg.on.block && this.cfg.on.block(detail));
     if (monitor) return false;
+    this.report(form, bad);
     for (const r of bad) this.paint(r.field, r.type, r.verdict, true);
     bad[0].field.focus();
     return true;
+  }
+
+  /**
+   * Tell the site about a submit stopped here (config `report`, a same-origin URL): such a
+   * submit never reaches the site's server, so its log would not show it. Sends only the
+   * verdict token the form already carries, the form's id and the blocked field names; the site
+   * verifies the token itself. Fire-and-forget, once per token; never delays the visitor.
+   */
+  private report(form: HTMLFormElement, bad: ResultDetail[]): void {
+    const token = this.tokenInput(form).value;
+    if (!this.cfg.report || !token || this.reported.has(token)) return;
+    this.reported.add(token);
+    const fields = bad.map((r) => this.fields.get(r.field)?.api?.name).filter(Boolean);
+    const body = JSON.stringify({ token, form: form.id || form.getAttribute('name') || '', fields });
+    try {
+      if (!(navigator.sendBeacon && navigator.sendBeacon(this.cfg.report, body))) {
+        fetch(this.cfg.report, { method: 'POST', body, keepalive: true, credentials: 'same-origin' }).catch(() => undefined);
+      }
+    } catch {
+      /* reporting is best effort */
+    }
   }
 
   /** Re-dispatch a held submit so other scripts (AJAX form plugins) see a normal attempt. */
@@ -567,7 +702,7 @@ export class Controller {
 
   // ---------------------------------------------------------------- public
 
-  /** Check a form or a single field now (local checks + API). */
+  /** Check a form or a single field now (through the API). */
   async check(target: HTMLFormElement | HTMLInputElement): Promise<ResultDetail[]> {
     const form = target instanceof HTMLFormElement ? target : null;
     const fields = form
@@ -577,8 +712,9 @@ export class Controller {
         return t && pyTrim(target.value) ? [{ el: target as HTMLInputElement, type: t }] : [];
       })();
     await Promise.all(fields.map(({ el, type }) => this.checkField(el, type)));
-    const f = form || (target as HTMLInputElement).form;
-    if (f && this.apiOn) await this.ensureToken(f);
+    if (this.apiOn) await this.ensureToken(form || (target as HTMLInputElement).form || document);
+    // A field about to block may still be asking the site's allow-list (allow.url).
+    await Promise.all(fields.map(({ el, type }) => this.checkField(el, type)));
     const out: ResultDetail[] = [];
     for (const { el, type } of fields) {
       const st = this.fields.get(el);

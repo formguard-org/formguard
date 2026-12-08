@@ -20,8 +20,19 @@ describe('bundle size', () => {
     expect(core).not.toContain('kpnmail'); // free providers / typo map
     expect(core).not.toContain('countryCallingCodes'); // libphonenumber metadata
     expect(core).not.toContain('Bedoelde je'); // non-English messages are lazy chunks
+    expect(core).not.toContain('Skipped forms'); // the debug view is a lazy chunk
   });
   it('every non-English language has its chunk', () => {
-    for (const l of ['nl', 'de', 'fr', 'es']) expect(sizes[`formguard.lang-${l}.min.js`], l).toBeTruthy();
+    const spec = JSON.parse(readFileSync(new URL('../../spec/messages.json', import.meta.url), 'utf8'));
+    for (const l of spec.languages.filter((x: string) => x !== 'en')) expect(sizes[`formguard.lang-${l}.min.js`], l).toBeTruthy();
+  });
+  it('the debug view has its chunk', () => expect(sizes['formguard.debug.min.js']).toBeTruthy());
+  it('no local check code: no email-list or phone chunk (open/spec/README.md §7)', () => {
+    expect(Object.keys(sizes).filter((f) => /email|phone/.test(f))).toEqual([]);
+  });
+  it('the core defaults to the API and, without a script URL, to the formguard.org/v1/ chunks', () => {
+    const core = readFileSync(new URL('../dist/formguard.min.js', import.meta.url), 'utf8');
+    expect(core).toContain('https://api.formguard.org');
+    expect(core).toContain('https://formguard.org/v1/');
   });
 });

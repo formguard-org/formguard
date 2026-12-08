@@ -1,9 +1,10 @@
 <?php
 /**
  * WooCommerce: classic checkout (fields of type email/tel/url, errors with
- * array( 'id' => field key ) so WooCommerce shows them inline at the field), the Checkout
- * block / Store API (error notice; the block has no per-field hook for extensions), and the
- * My Account registration form (woocommerce_registration_errors).
+ * array( 'id' => field key ) so WooCommerce shows them inline at the field) and the My Account
+ * registration form (woocommerce_registration_errors). The Checkout block is not checked yet:
+ * its Store API request carries no verdict token, and the plugin blocks nothing without a
+ * verdict from the API (no local checks, no block-list).
  *
  * @package FormGuard
  */
@@ -44,7 +45,6 @@ class WooCommerce extends Integration {
 	public function register() {
 		add_action( 'woocommerce_after_checkout_validation', array( $this, 'checkout' ), 20, 2 );
 		add_filter( 'woocommerce_registration_errors', array( $this, 'registration' ), 20, 3 );
-		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'store_api' ), 20, 2 );
 		add_action( 'woocommerce_before_checkout_form', array( Frontend::class, 'need' ) );
 		add_action( 'woocommerce_register_form_start', array( Frontend::class, 'need' ) );
 	}
@@ -91,34 +91,5 @@ class WooCommerce extends Integration {
 			$errors->add( 'formguard_email', esc_html( $out['email']->message ) );
 		}
 		return $errors;
-	}
-
-	/**
-	 * Checkout block (Store API). No token reaches this JSON request, so fail_mode applies.
-	 *
-	 * @param \WC_Order        $order   Order.
-	 * @param \WP_REST_Request $request Request.
-	 * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException When a field blocks.
-	 */
-	public function store_api( $order, $request ) {
-		unset( $request );
-		if ( ! is_object( $order ) || ! class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
-			return;
-		}
-		$list = array();
-		foreach ( array(
-			'billing_email'  => array( 'email', 'get_billing_email' ),
-			'billing_phone'  => array( 'phone', 'get_billing_phone' ),
-			'shipping_phone' => array( 'phone', 'get_shipping_phone' ),
-		) as $key => $spec ) {
-			if ( method_exists( $order, $spec[1] ) ) {
-				$list[] = new Field( $key, $spec[0], (string) $order->{$spec[1]}() );
-			}
-		}
-		foreach ( $this->check( 'checkout-block', $list ) as $outcome ) {
-			if ( $outcome->blocks() ) {
-				throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'formguard_invalid_field', esc_html( $outcome->message ), 400 );
-			}
-		}
 	}
 }

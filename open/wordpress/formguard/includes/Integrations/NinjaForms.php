@@ -1,7 +1,6 @@
 <?php
 /**
- * Ninja Forms: email and phone fields (Ninja Forms has no URL field type), and first/last
- * name fields (local name checks). Errors are set
+ * Ninja Forms: email and phone fields (Ninja Forms has no URL field type). Errors are set
  * in `ninja_forms_submit_data` as $form_data['errors']['fields'][ field id ], which Ninja
  * Forms returns as that field's error and shows under it (NF_AJAX_Controllers_Submission,
  * Ninja Forms 3.x).
@@ -33,10 +32,8 @@ class NinjaForms extends Integration {
 	 * @var string[]
 	 */
 	const TYPES = array(
-		'email'     => 'email',
-		'phone'     => 'phone',
-		'firstname' => 'name',
-		'lastname'  => 'name',
+		'email' => 'email',
+		'phone' => 'phone',
 	);
 
 	/**

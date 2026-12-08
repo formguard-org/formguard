@@ -1,11 +1,11 @@
-// ESM / npm entry:  import { init } from 'formguard';  init({ siteKey: 'fg_pub_…' });
+// ESM / npm entry:  import { init } from 'formguard';  init();  (no key needed)
 import { create, type FormGuard } from './core';
 import { loadChunk } from '#loader';
 import type { PartialConfig } from './types';
 
 export type { FormGuard } from './core';
 export type * from './types';
-export { canonicalEmail, emailHash, valueHash } from './spec';
+export { canonicalEmail, emailHash, sendableValue, valueHash } from './spec';
 export { TOKEN_NAME } from './controller';
 
 /** Start FormGuard on the current document. Call once. */

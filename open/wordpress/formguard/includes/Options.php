@@ -18,8 +18,49 @@ class Options {
 	const ALLOW_HASHES   = 'formguard_allow_hashes';
 	const ACTIVATED_AT   = 'formguard_activated_at';
 	const NOTICE_PENDING = 'formguard_monitor_notice';
+	const ACTIVE_NOTICE  = 'formguard_active_notice';
+	const ENABLED        = 'formguard_enabled';
+	const CONNECTED_AT   = 'formguard_connected_at';
+	const WELCOME        = 'formguard_welcome_redirect';
+	const CONNECT_SNOOZE = 'formguard_connect_snooze';
 	const MONITOR_DAYS   = 7;
 	const DEFAULT_API    = 'https://api.formguard.org';
+
+	/**
+	 * Visitor-message languages of the browser script (open/spec/messages.json `languages`).
+	 *
+	 * @var string[]
+	 */
+	/**
+	 * Site rules (spec §5 table) => default. The names are the PHP SDK Policy's.
+	 */
+	const RULES = array(
+		'block_typos'        => 1,
+		'block_premium_rate' => 1,
+		'block_parked'       => 0,
+		'block_voip'         => 0,
+		'block_unreachable'  => 0,
+		'block_risky'        => 0,
+	);
+
+	/**
+	 * Settings of earlier versions that no longer exist; dropped whenever the settings are saved.
+	 * Role accounts and "random typing" (the API does not inspect the part before the @), the
+	 * site key (keyless since v2), and the site's own block-list of email domains (the plugin
+	 * does no checks of its own: without a verdict from the API nothing is blocked).
+	 *
+	 * @var string[]
+	 */
+	const OBSOLETE = array( 'site_key', 'block_disposable', 'block_free', 'block_role', 'block_gibberish', 'block_domains' );
+
+	const LANGUAGES = array( 'en', 'nl', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'sv', 'da', 'nb', 'fi', 'cs' );
+
+	/**
+	 * Field types a selector can be mapped to.
+	 *
+	 * @var string[]
+	 */
+	const FIELD_TYPES = array( 'email', 'phone', 'url', 'off' );
 
 	/**
 	 * Integration ids => labels (labels are translated at render time).
@@ -55,18 +96,10 @@ class Options {
 	 * @return array
 	 */
 	public static function defaults() {
-		return array(
-			'site_key'          => '',
+		// Site rules (self::RULES: the spec §5 blocking table, same names and defaults as the
+		// PHP SDK Policy and the browser script; API status "invalid" always blocks), then the rest.
+		return self::RULES + array(
 			'mode'              => 'auto', // auto = monitor for MONITOR_DAYS after activation, then active.
-			'fail_mode'         => 'open',
-			'block_disposable'  => 1,
-			'block_role'        => 0,
-			'block_free'        => 0,
-			'block_typos'       => 1,
-			'block_voip'        => 0,
-			'block_risky'       => 0,
-			'block_name_url'    => 1,
-			'block_name_risky'  => 0,
 			'signals'           => 1,
 			'allowed_countries' => '',
 			'integrations'      => array_fill_keys( self::INTEGRATIONS, 1 ),
@@ -75,8 +108,10 @@ class Options {
 			'log_valid'         => 0,
 			'messages'          => array_fill_keys( self::MESSAGE_KEYS, '' ),
 			'excluded_forms'    => '',
-			'allow_domains'     => '',
-			'block_domains'     => '',
+			'allow_domains'     => '', // Only lets submissions through; there is no block-list.
+			'field_map'         => '', // Lines of "css selector = email|phone|url|off".
+			'form_skip'         => '', // Lines of css selectors of forms not to check.
+			'language'          => 'auto', // auto = site language, then the visitor's browser.
 		);
 	}
 
@@ -118,7 +153,10 @@ class Options {
 	 * @param array $changes Partial settings.
 	 */
 	public static function update( array $changes ) {
-		$all            = array_merge( self::all(), $changes );
+		$all = array_merge( self::all(), $changes );
+		foreach ( self::OBSOLETE as $key ) {
+			unset( $all[ $key ] );
+		}
 		self::$internal = true;
 		update_option( self::KEY, $all );
 		self::$internal = false;
@@ -130,6 +168,100 @@ class Options {
 	 */
 	public static function flush() {
 		self::$cache = null;
+	}
+
+	/**
+	 * Has an administrator switched FormGuard on ("Switch on free protection")? That click is
+	 * the consent to using the FormGuard API. Until then the plugin performs no form checks at
+	 * all: no script, no server-side blocking, nothing sent. There is no site key: the API
+	 * knows the site by its domain.
+	 *
+	 * @return bool
+	 */
+	public static function connected() {
+		return (bool) get_option( self::ENABLED, false );
+	}
+
+	/**
+	 * This site's domain as the API identifies it: the spec §4.1 site domain of home_url()'s host
+	 * (lowercase, IDNA A-label, ONE leading "www." removed only when a dot remains), computed by
+	 * the bundled SDK (FormGuard\Sdk\Site, docs/v2-keyless.md §6: the same normalisation
+	 * everywhere). Verdict tokens carry it as `sd`.
+	 *
+	 * @return string
+	 */
+	public static function site_domain() {
+		$raw  = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$host = \FormGuard\Sdk\Site::domain( $raw );
+		if ( null === $host ) {
+			$host = strtolower( $raw );
+		}
+		/**
+		 * Filters the site domain the plugin expects in verdict tokens (`sd`, spec §4.1).
+		 *
+		 * @param string $host Domain.
+		 */
+		return (string) apply_filters( 'formguard_site_domain', $host );
+	}
+
+	/**
+	 * Field mapping for the browser script: css selector => email|phone|url|off.
+	 *
+	 * @param string|null $text Lines (default: the setting).
+	 * @return array
+	 */
+	public static function field_map( $text = null ) {
+		$out = array();
+		foreach ( preg_split( '/\R/', null === $text ? (string) self::get( 'field_map' ) : (string) $text ) as $line ) {
+			$line = trim( $line );
+			$eq   = strrpos( $line, '=' );
+			if ( self::comment( $line ) || false === $eq ) {
+				continue;
+			}
+			$selector = trim( substr( $line, 0, $eq ) );
+			$type     = strtolower( trim( substr( $line, $eq + 1 ) ) );
+			if ( '' !== $selector && strlen( $selector ) <= 200 && in_array( $type, self::FIELD_TYPES, true ) ) {
+				$out[ $selector ] = $type;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Forms the browser script skips: css selector => 'off'.
+	 *
+	 * @param string|null $text Lines (default: the setting).
+	 * @return array
+	 */
+	public static function form_skip( $text = null ) {
+		$out = array();
+		foreach ( preg_split( '/\R/', null === $text ? (string) self::get( 'form_skip' ) : (string) $text ) as $line ) {
+			$line = trim( $line );
+			if ( ! self::comment( $line ) && strlen( $line ) <= 200 ) {
+				$out[ $line ] = 'off';
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Empty line or a comment ("# …"); "#id" is a css selector, not a comment.
+	 *
+	 * @param string $line Trimmed line.
+	 * @return bool
+	 */
+	private static function comment( $line ) {
+		return '' === $line || (bool) preg_match( '/^#(\s|$)/', $line );
+	}
+
+	/**
+	 * Visitor language setting: 'auto' or a code from LANGUAGES.
+	 *
+	 * @return string
+	 */
+	public static function language() {
+		$l = (string) self::get( 'language' );
+		return in_array( $l, self::LANGUAGES, true ) ? $l : 'auto';
 	}
 
 	/**
@@ -157,12 +289,17 @@ class Options {
 	}
 
 	/**
-	 * End of the initial monitor period (unix time).
+	 * End of the initial monitor period (unix time). The period starts when the site is first
+	 * connected (protection starts then); sites connected before that was recorded count from
+	 * activation. Not connected yet: it would start now.
 	 *
 	 * @return int
 	 */
 	public static function monitor_until() {
-		$at = (int) get_option( self::ACTIVATED_AT, 0 );
+		$at = (int) get_option( self::CONNECTED_AT, 0 );
+		if ( $at <= 0 && self::connected() ) {
+			$at = (int) get_option( self::ACTIVATED_AT, 0 );
+		}
 		if ( $at <= 0 ) {
 			$at = time();
 		}
@@ -197,6 +334,35 @@ class Options {
 	}
 
 	/**
+	 * The site rules as the PHP SDK Policy takes them (snake_case => bool).
+	 *
+	 * @return array<string,bool>
+	 */
+	public static function rules() {
+		$out = array();
+		foreach ( array_keys( self::RULES ) as $rule ) {
+			$out[ $rule ] = (bool) self::get( $rule );
+		}
+		return $out;
+	}
+
+	/**
+	 * Rules the admin changed from the spec default (for the browser script, which has the
+	 * same defaults built in).
+	 *
+	 * @return array<string,bool>
+	 */
+	public static function changed_rules() {
+		$out = array();
+		foreach ( self::rules() as $rule => $on ) {
+			if ( (bool) self::RULES[ $rule ] !== $on ) {
+				$out[ $rule ] = $on;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Allowed phone countries as ISO alpha-2 codes.
 	 *
 	 * @return string[]
@@ -218,15 +384,6 @@ class Options {
 	 */
 	public static function allow_domains() {
 		return self::lines( (string) self::get( 'allow_domains' ) );
-	}
-
-	/**
-	 * Block-listed email domains.
-	 *
-	 * @return string[]
-	 */
-	public static function block_domains() {
-		return self::lines( (string) self::get( 'block_domains' ) );
 	}
 
 	/**
@@ -321,13 +478,14 @@ class Options {
 			return $input;
 		}
 		$old = self::all();
+		// options.php has already unslashed the input (a second wp_unslash() would eat the
+		// backslashes of CSS selectors such as #a\:b).
 		$in  = is_array( $input ) ? $input : array();
 		$out = $old;
 
-		$out['mode']      = in_array( $in['mode'] ?? '', array( 'auto', 'monitor', 'active' ), true ) ? $in['mode'] : $old['mode'];
-		$out['fail_mode'] = in_array( $in['fail_mode'] ?? '', array( 'open', 'closed' ), true ) ? $in['fail_mode'] : $old['fail_mode'];
+		$out['mode'] = in_array( $in['mode'] ?? '', array( 'auto', 'monitor', 'active' ), true ) ? $in['mode'] : $old['mode'];
 
-		foreach ( array( 'block_disposable', 'block_role', 'block_free', 'block_typos', 'block_voip', 'block_risky', 'block_name_url', 'block_name_risky', 'signals', 'load_everywhere', 'log_valid' ) as $flag ) {
+		foreach ( array_merge( array_keys( self::RULES ), array( 'signals', 'load_everywhere', 'log_valid' ) ) as $flag ) {
 			$out[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
 		}
 
@@ -351,32 +509,42 @@ class Options {
 
 		$messages = array();
 		foreach ( self::MESSAGE_KEYS as $key ) {
-			$messages[ $key ] = sanitize_text_field( wp_unslash( $in['messages'][ $key ] ?? '' ) );
+			$messages[ $key ] = sanitize_text_field( $in['messages'][ $key ] ?? '' );
 		}
 		$out['messages'] = $messages;
 
 		$excluded = array();
-		foreach ( self::lines( sanitize_textarea_field( wp_unslash( $in['excluded_forms'] ?? '' ) ) ) as $line ) {
+		foreach ( self::lines( sanitize_textarea_field( $in['excluded_forms'] ?? '' ) ) as $line ) {
 			if ( preg_match( '/^[a-z0-9_-]+:[a-z0-9_*-]+$/', $line ) ) {
 				$excluded[] = $line;
 			}
 		}
 		$out['excluded_forms'] = implode( "\n", $excluded );
 
-		foreach ( array( 'allow_domains', 'block_domains' ) as $list ) {
-			$domains = array();
-			foreach ( self::lines( sanitize_textarea_field( wp_unslash( $in[ $list ] ?? '' ) ) ) as $d ) {
-				$d = self::clean_domain( $d );
-				if ( '' !== $d ) {
-					$domains[] = $d;
-				}
+		$domains = array();
+		foreach ( self::lines( sanitize_textarea_field( $in['allow_domains'] ?? '' ) ) as $d ) {
+			$d = self::clean_domain( $d );
+			if ( '' !== $d ) {
+				$domains[] = $d;
 			}
-			$out[ $list ] = implode( "\n", array_unique( $domains ) );
 		}
+		$out['allow_domains'] = implode( "\n", array_unique( $domains ) );
 
-		// The site key is only set by the connect action, never from the form.
-		$out['site_key'] = $old['site_key'];
-		self::$cache     = null;
+		$field_map = array();
+		foreach ( self::field_map( sanitize_textarea_field( $in['field_map'] ?? '' ) ) as $sel => $type ) {
+			$field_map[] = $sel . ' = ' . $type;
+		}
+		$out['field_map'] = implode( "\n", $field_map );
+		$out['form_skip'] = implode( "\n", array_keys( self::form_skip( sanitize_textarea_field( $in['form_skip'] ?? '' ) ) ) );
+		$lang             = sanitize_key( $in['language'] ?? 'auto' );
+		$out['language']  = in_array( $lang, self::LANGUAGES, true ) ? $lang : 'auto';
+
+		// Whether FormGuard is on is never set from this form, only by the switch-on action.
+		// Settings of earlier versions that no longer exist are dropped when saving.
+		foreach ( self::OBSOLETE as $key ) {
+			unset( $out[ $key ] );
+		}
+		self::$cache = null;
 		return $out;
 	}
 }

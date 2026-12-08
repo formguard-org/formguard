@@ -1,0 +1,339 @@
+# GENERATED — edit open/spec/messages.json, then run `node open/spec/gen_messages.mjs`.
+# Admin strings: edit open/wordpress/i18n/admin.json, then run the same command.
+# FormGuard, it_IT: the visitor messages and the welcome/connect admin strings;
+# other admin screens stay English until a full translation lands.
+msgid ""
+msgstr ""
+"Project-Id-Version: FormGuard\n"
+"Last-Translator: FormGuard <https://formguard.org>\n"
+"Language-Team: FormGuard <https://formguard.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: it_IT\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: formguard\n"
+
+#. translators: {suggestion} is replaced by the corrected email address, e.g. john@gmail.com. Keep {suggestion} untranslated.
+#: includes/Messages.php (email_typo)
+msgid "Did you mean {suggestion}?"
+msgstr "Intendevi {suggestion}?"
+
+#: includes/Messages.php (email_syntax)
+msgid "Please enter an email address like name@example.com."
+msgstr "Inserisci un indirizzo email come nome@esempio.it."
+
+#: includes/Messages.php (email_disposable)
+msgid "This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you."
+msgstr "Sembra una casella email temporanea. Usa un indirizzo che conserverai, così la nostra risposta ti arriverà."
+
+#: includes/Messages.php (email_free)
+msgid "This form needs a work email address. Please use the one from your company."
+msgstr "Questo modulo richiede un indirizzo email di lavoro. Usa quello della tua azienda."
+
+#: includes/Messages.php (email_gibberish)
+msgid "Please double-check this email address."
+msgstr "Ricontrolla questo indirizzo email."
+
+#: includes/Messages.php (email_domain)
+msgid "This address can’t receive email. Please check the part after the @."
+msgstr "Questo indirizzo non può ricevere email. Controlla la parte dopo la @."
+
+#: includes/Messages.php (phone_invalid)
+msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
+msgstr "Controlla questo numero di telefono. Dall’estero? Inizia con il prefisso del tuo paese, ad es. +41."
+
+#: includes/Messages.php (phone_country)
+msgid "Sorry, this form doesn’t accept phone numbers from this country."
+msgstr "Spiacenti, questo modulo non accetta numeri di telefono di questo paese."
+
+#: includes/Messages.php (phone_type)
+msgid "Please enter a mobile or landline number."
+msgstr "Inserisci un numero di cellulare o di rete fissa."
+
+#: includes/Messages.php (url_invalid)
+msgid "Please enter a web address like example.com."
+msgstr "Inserisci un indirizzo web come esempio.it."
+
+#: includes/Messages.php (url_unreachable)
+msgid "This website could not be reached. Please check the address."
+msgstr "Questo sito web non è raggiungibile. Controlla l’indirizzo."
+
+#: includes/Messages.php (url_parked)
+msgid "This website doesn’t seem to be in use. Please check the address."
+msgstr "Questo sito web non sembra in uso. Controlla l’indirizzo."
+
+#: includes/Messages.php (url_private)
+msgid "Please enter a public web address."
+msgstr "Inserisci un indirizzo web pubblico."
+
+#: includes/Messages.php (retry)
+msgid "We couldn’t check this field yet. Please wait a moment and submit again."
+msgstr "Non siamo ancora riusciti a controllare questo campo. Attendi un momento e invia di nuovo il modulo."
+
+#: includes/Messages.php (generic)
+msgid "Please check this field."
+msgstr "Controlla questo campo."
+
+#: formguard.php
+msgid "Checks email, phone and URL fields in your forms through the free FormGuard API when the visitor leaves a field, and verifies the result on your server. Visitors get a fixable inline message instead of being blocked. Free, no sign-up: one click switches it on."
+msgstr "Controlla i campi email, telefono e URL dei tuoi moduli tramite l’API gratuita di FormGuard quando il visitatore lascia un campo, e verifica il risultato sul tuo server. I visitatori ricevono un messaggio che possono correggere invece di essere bloccati. Gratis, senza registrazione: si attiva con un clic."
+
+#: includes/Admin/Welcome.php
+msgid "Welcome to FormGuard"
+msgstr "Benvenuto in FormGuard"
+
+#: includes/Admin/Welcome.php
+msgid "FormGuard checks the email, phone and web address fields of your forms through the free FormGuard API, and shows visitors a message they can fix. It is free, also for shops and businesses; no account or payment is needed."
+msgstr "FormGuard controlla i campi email, telefono e indirizzo web dei tuoi moduli tramite l’API gratuita di FormGuard e mostra ai visitatori un messaggio che possono correggere. È gratis, anche per negozi e aziende; non servono account né pagamenti."
+
+#: includes/Admin/Welcome.php
+msgid "FormGuard is off until you switch it on."
+msgstr "FormGuard è disattivato finché non attivi la protezione."
+
+#: includes/Admin/Welcome.php
+msgid "Until then it checks no forms and sends nothing anywhere."
+msgstr "Fino ad allora non controlla nessun modulo e non invia nulla."
+
+#: includes/Admin/Welcome.php
+msgid "Not now"
+msgstr "Non ora"
+
+#: includes/Admin/Welcome.php
+msgid "What is sent to the FormGuard API (api.formguard.org):"
+msgstr "Cosa viene inviato all’API di FormGuard (api.formguard.org):"
+
+#. translators: %s: this site's domain
+#: includes/Admin/Welcome.php
+msgid "When you click the button: nothing about you or your visitors. This site downloads FormGuard's public signing keys (then and once a day) and switches the checks on; there is no account and no key. The API recognises this site by its domain (%s)."
+msgstr "Quando fai clic sul pulsante: niente su di te o sui tuoi visitatori. Questo sito scarica le chiavi pubbliche di firma di FormGuard (in quel momento e poi una volta al giorno) e attiva i controlli; non ci sono account né chiavi. L’API riconosce questo sito dal suo dominio (%s)."
+
+#: includes/Admin/Welcome.php
+msgid "When visitors fill in your forms, their browser sends: the domain of the email address and a one-way hash of the address (never the address itself), phone numbers and web addresses typed into the form, the names and types of those fields, the page address and basic browser signals (you can turn the signals off in the settings). Like any web request, it also carries the visitor's IP address and browser headers."
+msgstr "Quando i visitatori compilano i tuoi moduli, il loro browser invia: il dominio dell’indirizzo email e un hash unidirezionale dell’indirizzo (mai l’indirizzo stesso), i numeri di telefono e gli indirizzi web inseriti nel modulo, il nome e il tipo di questi campi, l’indirizzo della pagina e segnali di base del browser (puoi disattivare i segnali nelle impostazioni). Come ogni richiesta web, contiene anche l’indirizzo IP del visitatore e le intestazioni del browser."
+
+#: includes/Admin/Welcome.php
+msgid "Never sent: names, message text, passwords and payment fields."
+msgstr "Mai inviati: nomi, testo dei messaggi, password e campi di pagamento."
+
+#: includes/Admin/Welcome.php
+msgid "Privacy policy"
+msgstr "Informativa sulla privacy"
+
+#: includes/Admin/Welcome.php
+msgid "What data FormGuard handles"
+msgstr "Quali dati gestisce FormGuard"
+
+#: includes/Admin/Welcome.php
+msgid "Terms"
+msgstr "Termini"
+
+#: includes/Admin/Welcome.php
+msgid "Switch on free protection"
+msgstr "Attiva la protezione gratuita"
+
+#: includes/Admin/SettingsPage.php
+msgid "Protection"
+msgstr "Protezione"
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard now asks visitors to fix invalid entries before the form is sent."
+msgstr "Protezione attivata. FormGuard ora chiede ai visitatori di correggere i dati non validi prima dell’invio del modulo."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched off. FormGuard no longer checks your forms and sends nothing to the API."
+msgstr "Protezione disattivata. FormGuard non controlla più i tuoi moduli e non invia nulla all’API."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switching off stops all form checks until you switch FormGuard on again."
+msgstr "Disattivandola si interrompono tutti i controlli dei moduli finché non riattivi la protezione."
+
+#: includes/Admin/SettingsPage.php
+msgid "Until then it checks no forms and sends nothing anywhere. Switching on is free; no account or payment is needed."
+msgstr "Fino ad allora non controlla nessun modulo e non invia nulla. L’attivazione è gratuita; non servono account né pagamenti."
+
+#: includes/Admin/SettingsPage.php
+msgid "You can prepare the settings below now; they take effect once you switch FormGuard on."
+msgstr "Puoi preparare ora le impostazioni qui sotto; avranno effetto quando attivi la protezione."
+
+#: includes/Admin/Notice.php
+msgid "It checks your forms' email, phone and web address fields through the free FormGuard API. Nothing is sent until you click the button; after that, visitors' browsers send the email domain and a one-way hash of the address (never the address itself), phone numbers, web addresses, the page address, the visitor's IP address and basic browser information."
+msgstr "Controlla i campi email, telefono e indirizzo web dei tuoi moduli tramite l’API gratuita di FormGuard. Non viene inviato nulla finché non fai clic sul pulsante; dopo, i browser dei visitatori inviano il dominio email e un hash unidirezionale dell’indirizzo (mai l’indirizzo stesso), i numeri di telefono, gli indirizzi web, l’indirizzo della pagina, l’indirizzo IP del visitatore e informazioni di base sul browser."
+
+#: includes/Admin/Notice.php
+msgid "Details"
+msgstr "Dettagli"
+
+#: includes/Admin/Notice.php
+msgid "Dismiss for 7 days"
+msgstr "Nascondi per 7 giorni"
+
+#. translators: %s: this site's domain
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard checks your forms through the FormGuard API, for %s."
+msgstr "Protezione attivata. FormGuard controlla i tuoi moduli tramite l’API di FormGuard, per %s."
+
+#: includes/Admin/SettingsPage.php
+msgid "Field mapping (browser)"
+msgstr "Mappatura dei campi (browser)"
+
+#: includes/Admin/SettingsPage.php
+msgid "Only if a field is not recognised or should be left alone. One per line as CSS selector = email, phone, url or off, e.g. input[name=contact_mail] = email or #newsletter-email = off. Add ?formguard-debug to a page address to see what is detected."
+msgstr "Solo se un campo non viene riconosciuto o va lasciato stare. Uno per riga come selettore CSS = email, phone, url oppure off, ad es. input[name=contact_mail] = email o #newsletter-email = off. Aggiungi ?formguard-debug all’indirizzo di una pagina per vedere cosa viene rilevato."
+
+#: includes/Admin/SettingsPage.php
+msgid "Skip forms (browser)"
+msgstr "Salta moduli (browser)"
+
+#: includes/Admin/SettingsPage.php
+msgid "CSS selectors of forms the browser script should leave alone, one per line, e.g. #search-form."
+msgstr "Selettori CSS dei moduli che lo script del browser deve lasciare stare, uno per riga, ad es. #search-form."
+
+#: includes/Admin/SettingsPage.php
+msgid "Language"
+msgstr "Lingua"
+
+#: includes/Admin/SettingsPage.php
+msgid "Messages shown in"
+msgstr "Messaggi mostrati in"
+
+#: includes/Admin/SettingsPage.php
+msgid "Automatic: the site language, else the visitor's browser language"
+msgstr "Automatica: la lingua del sito, altrimenti quella del browser del visitatore"
+
+#: includes/Admin/SettingsPage.php
+msgid "Switch off"
+msgstr "Disattiva la protezione"
+
+#. translators: %s: date
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. Until %s FormGuard only logs what it would block; from then on, visitors are asked to fix invalid entries."
+msgstr "Protezione attivata. Fino al %s FormGuard registra soltanto ciò che bloccherebbe; da quel momento ai visitatori verrà chiesto di correggere i dati non validi."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard only logs what it would block (monitor mode) and lets every submission through."
+msgstr "Protezione attivata. FormGuard registra soltanto ciò che bloccherebbe (modalità di monitoraggio) e lascia passare ogni invio."
+
+#: includes/Admin/SettingsPage.php
+msgid "Submissions are accepted without a check: FormGuard never stops a form because of its own outage."
+msgstr "Gli invii vengono accettati senza controllo: FormGuard non blocca mai un modulo per un proprio guasto."
+
+#: includes/Admin/SettingsPage.php
+msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail, a disposable address) are always blocked. The options below decide about doubtful ones."
+msgstr "I valori sicuramente errati (un dominio che non esiste o non può ricevere email, un indirizzo usa e getta) vengono sempre bloccati. Le opzioni qui sotto decidono su quelli dubbi."
+
+#: includes/Admin/SettingsPage.php
+msgid "Also block other doubtful values"
+msgstr "Blocca anche gli altri valori dubbi"
+
+#: includes/Admin/SettingsPage.php
+msgid "They help us tell real browsers from automated scripts; no check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same."
+msgstr "Ci aiutano a distinguere i browser reali dagli script automatici; nessun risultato del controllo dipende da essi. Inviati solo quando la protezione è attiva. I segnali sono: fuso orario, lingua o lingue del browser, larghezza e altezza dello schermo, rapporto pixel, numero di core della CPU, memoria del dispositivo e supporto touch. Nessun fingerprinting canvas o audio. Se lo disattivi, lo script del browser non ne invia nessuno; i controlli funzionano allo stesso modo."
+
+#: includes/Admin/Notice.php
+msgid "FormGuard is in monitor mode."
+msgstr "FormGuard è in modalità di monitoraggio."
+
+#. translators: %s: date
+#: includes/Admin/Notice.php
+msgid "Until %s it checks email, phone and web address fields, logs what it would have blocked, and lets every submission through. After that it starts asking visitors to fix invalid entries. You can review the log and choose the mode at any time."
+msgstr "Fino al %s controlla i campi email, telefono e indirizzo web, registra ciò che avrebbe bloccato e lascia passare ogni invio. Poi inizierà a chiedere ai visitatori di correggere i dati non validi. Puoi consultare il registro e scegliere la modalità in qualsiasi momento."
+
+#: includes/Admin/Notice.php
+msgid "Choose mode"
+msgstr "Scegli la modalità"
+
+#: includes/Admin/Notice.php
+msgid "View log"
+msgstr "Vedi il registro"
+
+#: includes/Admin/Notice.php
+msgid "Dismiss"
+msgstr "Chiudi"
+
+#: includes/Admin/Notice.php
+msgid "FormGuard is now active."
+msgstr "FormGuard ora è attivo."
+
+#: includes/Admin/Notice.php
+msgid "The monitor period has ended: visitors are now asked to fix invalid entries before the form is sent. Every decision is in the log."
+msgstr "Il periodo di monitoraggio è terminato: ora ai visitatori viene chiesto di correggere i dati non validi prima dell’invio del modulo. Ogni decisione è nel registro."
+
+#: includes/Admin/MessageLabels.php
+msgid "Email: probable typo, no suggestion available"
+msgstr "Email: probabile errore di battitura, nessun suggerimento"
+
+#: includes/Admin/LogPage.php
+msgid "Not checked: no answer from the API"
+msgstr "Non controllato: nessuna risposta dall’API"
+
+#: includes/Admin/LogPage.php
+msgid "Rated valid by the API"
+msgstr "Valutato valido dall’API"
+
+#: includes/Admin/LogPage.php
+msgid "Rated invalid by the API"
+msgstr "Valutato non valido dall’API"
+
+#: includes/Admin/LogPage.php
+msgid "Rated doubtful by the API"
+msgstr "Valutato dubbio dall’API"
+
+#: includes/Admin/LogPage.php
+msgid "Not rated by the API"
+msgstr "Non valutato dall’API"
+
+#. translators: 1: form plugin name, 2: form id
+#: includes/Admin/LogPage.php
+msgid "%1$s, form %2$s"
+msgstr "%1$s, modulo %2$s"
+
+#. translators: 1: "WordPress comments", 2: post id
+#: includes/Admin/LogPage.php
+msgid "%1$s, post %2$s"
+msgstr "%1$s, articolo %2$s"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce checkout"
+msgstr "Checkout di WooCommerce"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce Checkout block (not supported)"
+msgstr "Blocco Checkout di WooCommerce (non supportato)"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce registration"
+msgstr "Registrazione WooCommerce"
+
+#: includes/Privacy.php
+msgid "This site uses FormGuard to check the email address, phone number and web address fields of its forms for mistakes, such as a misspelt email provider."
+msgstr "Questo sito usa FormGuard per controllare se ci sono errori nei campi indirizzo email, numero di telefono e indirizzo web dei suoi moduli, come un provider email scritto male."
+
+#: includes/Privacy.php
+msgid "Form fields are checked by the FormGuard check service while you fill them in; this site's server confirms the result when you send the form. A record of checks that found a problem is kept in this site's own database for a limited time: the time, the form, the field name and type, the result, the email domain and a shortened address (for example j***@example.com), a shortened phone number, the host of a web address, and a one-way hash of the value. Full email addresses are not stored in this record."
+msgstr "I campi dei moduli vengono controllati dal servizio di verifica FormGuard mentre li compili; il server di questo sito conferma il risultato quando invii il modulo. Un registro dei controlli che hanno trovato un problema viene conservato per un periodo limitato nel database di questo sito: l’ora, il modulo, il nome e il tipo del campo, il risultato, il dominio email e un indirizzo abbreviato (per esempio j***@example.com), un numero di telefono abbreviato, l’host di un indirizzo web e un hash unidirezionale del valore. Gli indirizzi email completi non vengono salvati in questo registro."
+
+#: includes/Privacy.php
+msgid "When you fill in a form, your browser sends the following to the FormGuard check service (formguard.org): the domain of your email address and a one-way hash of the address (never the address itself), the phone numbers and web addresses you enter, the names and types of those form fields, and the address of the page. Like any request on the web, it also carries your IP address and the usual browser headers (such as browser type, language and the referring page)."
+msgstr "Quando compili un modulo, il tuo browser invia al servizio di verifica FormGuard (formguard.org): il dominio del tuo indirizzo email e un hash unidirezionale dell’indirizzo (mai l’indirizzo stesso), i numeri di telefono e gli indirizzi web che inserisci, il nome e il tipo di questi campi e l’indirizzo della pagina. Come ogni richiesta sul web, contiene anche il tuo indirizzo IP e le consuete intestazioni del browser (come tipo di browser, lingua e pagina di provenienza)."
+
+#: includes/Privacy.php
+msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts; no check result depends on them."
+msgstr "Invia anche segnali di base del browser (fuso orario, lingue, dimensioni dello schermo e dati simili del dispositivo), che aiutano FormGuard a distinguere i browser reali dagli script automatici; nessun risultato del controllo dipende da essi."
+
+#. translators: 1: privacy policy URL, 2: terms URL
+#: includes/Privacy.php
+msgid "Message text is never sent. See the <a href=\"%1$s\">FormGuard privacy policy</a> and <a href=\"%2$s\">terms</a>."
+msgstr "Il testo dei messaggi non viene mai inviato. Vedi l’<a href=\"%1$s\">informativa sulla privacy di FormGuard</a> e i <a href=\"%2$s\">termini</a>."
+
+#: includes/Admin/SettingsPage.php
+msgid "Email, phone and URL fields are found by their type, and for plain text fields by their name or label; no per-form setup is needed."
+msgstr "I campi email, telefono e URL sono riconosciuti dal loro tipo, e i semplici campi di testo dal loro nome o etichetta; non serve alcuna configurazione per modulo."
+
+#: includes/Admin/SettingsPage.php
+msgid "Two-letter country codes, comma separated. Empty = all countries. Applied by the browser script only: a submission without it is not held to this list."
+msgstr "Codici paese di due lettere, separati da virgole. Vuoto = tutti i paesi. Applicato solo dallo script del browser: un invio senza lo script non viene confrontato con questo elenco."
+
+#: includes/Admin/LogPage.php
+msgid "Stopped in the browser"
+msgstr "Fermato nel browser"

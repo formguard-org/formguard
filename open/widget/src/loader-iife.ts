@@ -10,7 +10,8 @@ export const loadChunk: ChunkLoader = (name, base) =>
     const s = document.createElement('script');
     s.src = base + 'formguard.' + name + '.min.js';
     s.async = true;
-    const cur = document.querySelector('script[data-site-key][nonce],script[src*="formguard"][nonce]') as HTMLScriptElement | null;
+    s.referrerPolicy = 'origin'; // never the full page address (its query may hold personal data)
+    const cur = document.querySelector('script[src*="formguard"][nonce]') as HTMLScriptElement | null;
     if (cur && cur.nonce) s.nonce = cur.nonce;
     s.onload = () => {
       const mod = w.__formguardChunks && w.__formguardChunks[name];

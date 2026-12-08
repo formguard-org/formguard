@@ -10,5 +10,3 @@ export function signToken(payload, privateKey) {
   const body = Buffer.from(JSON.stringify(payload), 'utf8');
   return body.toString('base64url') + '.' + sign(null, body, privateKey).toString('base64url');
 }
-
-export const FIXTURE_LISTS = new URL('./fixtures/lists', import.meta.url).pathname;

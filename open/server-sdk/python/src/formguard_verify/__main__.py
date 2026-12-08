@@ -2,8 +2,8 @@
 
     python -m formguard_verify vectors [path/to/vectors.json]
         Run every protocol v1 vector (§2–3), one line per vector; exit 1 on a mismatch.
-    python -m formguard_verify token --keys keys.json --site-key fg_pub_x --token T [--now unix]
-                              [--field name:type:value ...]
+    python -m formguard_verify token --keys keys.json --site example.com [--site-key K] --token T
+                              [--now unix] [--field name:type:value ...]
         Verify a token offline and print the low-level result as JSON.
 """
 from __future__ import annotations
@@ -45,7 +45,7 @@ def _token(a: argparse.Namespace) -> int:
     for spec in a.field or []:
         name, ftype, value = spec.split(":", 2)
         fields.append({"name": name, "type": ftype, "value": value})
-    r = Verifier(keys, a.site_key, clock=clock).verify(a.token, fields)
+    r = Verifier(keys, a.site, site_key=a.site_key, clock=clock).verify(a.token, fields)
     print(json.dumps({"accepted": r.accepted, "reason": r.reason,
                       "fields": {k: f.binding for k, f in r.fields.items()}}))
     return 0
@@ -58,7 +58,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     pv.add_argument("path", nargs="?", default=str(_REPO_VECTORS))
     pt = sub.add_parser("token")
     pt.add_argument("--keys", required=True)
-    pt.add_argument("--site-key", required=True)
+    pt.add_argument("--site", required=True)
+    pt.add_argument("--site-key")
     pt.add_argument("--token", required=True)
     pt.add_argument("--now", type=int)
     pt.add_argument("--field", action="append")

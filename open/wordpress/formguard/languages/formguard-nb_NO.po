@@ -1,0 +1,339 @@
+# GENERATED — edit open/spec/messages.json, then run `node open/spec/gen_messages.mjs`.
+# Admin strings: edit open/wordpress/i18n/admin.json, then run the same command.
+# FormGuard, nb_NO: the visitor messages and the welcome/connect admin strings;
+# other admin screens stay English until a full translation lands.
+msgid ""
+msgstr ""
+"Project-Id-Version: FormGuard\n"
+"Last-Translator: FormGuard <https://formguard.org>\n"
+"Language-Team: FormGuard <https://formguard.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: nb_NO\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: formguard\n"
+
+#. translators: {suggestion} is replaced by the corrected email address, e.g. john@gmail.com. Keep {suggestion} untranslated.
+#: includes/Messages.php (email_typo)
+msgid "Did you mean {suggestion}?"
+msgstr "Mente du {suggestion}?"
+
+#: includes/Messages.php (email_syntax)
+msgid "Please enter an email address like name@example.com."
+msgstr "Skriv inn en e-postadresse som navn@eksempel.no."
+
+#: includes/Messages.php (email_disposable)
+msgid "This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you."
+msgstr "Dette ser ut som en midlertidig innboks. Bruk en adresse du beholder, så svaret vårt når frem til deg."
+
+#: includes/Messages.php (email_free)
+msgid "This form needs a work email address. Please use the one from your company."
+msgstr "Dette skjemaet krever en jobb-e-postadresse. Bruk den fra bedriften din."
+
+#: includes/Messages.php (email_gibberish)
+msgid "Please double-check this email address."
+msgstr "Sjekk denne e-postadressen en gang til."
+
+#: includes/Messages.php (email_domain)
+msgid "This address can’t receive email. Please check the part after the @."
+msgstr "Denne adressen kan ikke motta e-post. Sjekk delen etter @."
+
+#: includes/Messages.php (phone_invalid)
+msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
+msgstr "Sjekk telefonnummeret. Fra utlandet? Begynn med landskoden, f.eks. +46."
+
+#: includes/Messages.php (phone_country)
+msgid "Sorry, this form doesn’t accept phone numbers from this country."
+msgstr "Beklager, dette skjemaet godtar ikke telefonnumre fra dette landet."
+
+#: includes/Messages.php (phone_type)
+msgid "Please enter a mobile or landline number."
+msgstr "Skriv inn et mobil- eller fasttelefonnummer."
+
+#: includes/Messages.php (url_invalid)
+msgid "Please enter a web address like example.com."
+msgstr "Skriv inn en nettadresse som eksempel.no."
+
+#: includes/Messages.php (url_unreachable)
+msgid "This website could not be reached. Please check the address."
+msgstr "Nettstedet kunne ikke nås. Sjekk adressen."
+
+#: includes/Messages.php (url_parked)
+msgid "This website doesn’t seem to be in use. Please check the address."
+msgstr "Nettstedet ser ikke ut til å være i bruk. Sjekk adressen."
+
+#: includes/Messages.php (url_private)
+msgid "Please enter a public web address."
+msgstr "Skriv inn en offentlig nettadresse."
+
+#: includes/Messages.php (retry)
+msgid "We couldn’t check this field yet. Please wait a moment and submit again."
+msgstr "Vi kunne ikke sjekke feltet ennå. Vent litt og send inn på nytt."
+
+#: includes/Messages.php (generic)
+msgid "Please check this field."
+msgstr "Sjekk dette feltet."
+
+#: formguard.php
+msgid "Checks email, phone and URL fields in your forms through the free FormGuard API when the visitor leaves a field, and verifies the result on your server. Visitors get a fixable inline message instead of being blocked. Free, no sign-up: one click switches it on."
+msgstr "Kontrollerer felt for e-post, telefon og URL i skjemaene dine via det gratis FormGuard-API-et når den besøkende forlater et felt, og bekrefter resultatet på serveren din. Besøkende får en melding de kan rette, i stedet for å bli blokkert. Gratis, uten registrering: ett klikk slår det på."
+
+#: includes/Admin/Welcome.php
+msgid "Welcome to FormGuard"
+msgstr "Velkommen til FormGuard"
+
+#: includes/Admin/Welcome.php
+msgid "FormGuard checks the email, phone and web address fields of your forms through the free FormGuard API, and shows visitors a message they can fix. It is free, also for shops and businesses; no account or payment is needed."
+msgstr "FormGuard kontrollerer feltene for e-post, telefon og nettadresse i skjemaene dine via det gratis FormGuard-API-et og viser besøkende en melding de kan rette. Det er gratis, også for butikker og bedrifter; du trenger ingen konto eller betaling."
+
+#: includes/Admin/Welcome.php
+msgid "FormGuard is off until you switch it on."
+msgstr "FormGuard er slått av til du slår det på."
+
+#: includes/Admin/Welcome.php
+msgid "Until then it checks no forms and sends nothing anywhere."
+msgstr "Inntil da kontrollerer det ingen skjemaer og sender ingenting noe sted."
+
+#: includes/Admin/Welcome.php
+msgid "Not now"
+msgstr "Ikke nå"
+
+#: includes/Admin/Welcome.php
+msgid "What is sent to the FormGuard API (api.formguard.org):"
+msgstr "Dette sendes til FormGuard-API-et (api.formguard.org):"
+
+#. translators: %s: this site's domain
+#: includes/Admin/Welcome.php
+msgid "When you click the button: nothing about you or your visitors. This site downloads FormGuard's public signing keys (then and once a day) and switches the checks on; there is no account and no key. The API recognises this site by its domain (%s)."
+msgstr "Når du klikker på knappen: ingenting om deg eller de besøkende. Nettstedet laster ned FormGuards offentlige signeringsnøkler (da og én gang om dagen) og slår på kontrollene; det finnes ingen konto og ingen nøkkel. API-et kjenner igjen nettstedet på domenet (%s)."
+
+#: includes/Admin/Welcome.php
+msgid "When visitors fill in your forms, their browser sends: the domain of the email address and a one-way hash of the address (never the address itself), phone numbers and web addresses typed into the form, the names and types of those fields, the page address and basic browser signals (you can turn the signals off in the settings). Like any web request, it also carries the visitor's IP address and browser headers."
+msgstr "Når besøkende fyller ut skjemaene dine, sender nettleseren deres: domenet til e-postadressen og en enveis-hash av adressen (aldri selve adressen), telefonnumre og nettadresser skrevet inn i skjemaet, navn og type på disse feltene, sidens adresse og grunnleggende nettlesersignaler (du kan slå av signalene i innstillingene). Som enhver nettforespørsel inneholder den også den besøkendes IP-adresse og nettleserens headere."
+
+#: includes/Admin/Welcome.php
+msgid "Never sent: names, message text, passwords and payment fields."
+msgstr "Sendes aldri: navn, meldingstekst, passord og betalingsfelt."
+
+#: includes/Admin/Welcome.php
+msgid "Privacy policy"
+msgstr "Personvernerklæring"
+
+#: includes/Admin/Welcome.php
+msgid "What data FormGuard handles"
+msgstr "Hvilke data FormGuard behandler"
+
+#: includes/Admin/Welcome.php
+msgid "Terms"
+msgstr "Vilkår"
+
+#: includes/Admin/Welcome.php
+msgid "Switch on free protection"
+msgstr "Slå på gratis beskyttelse"
+
+#: includes/Admin/SettingsPage.php
+msgid "Protection"
+msgstr "Beskyttelse"
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard now asks visitors to fix invalid entries before the form is sent."
+msgstr "Slått på. FormGuard ber nå besøkende rette ugyldige opplysninger før skjemaet sendes."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched off. FormGuard no longer checks your forms and sends nothing to the API."
+msgstr "Slått av. FormGuard kontrollerer ikke lenger skjemaene dine og sender ingenting til API-et."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switching off stops all form checks until you switch FormGuard on again."
+msgstr "Når du slår av, stopper alle skjemakontroller til du slår på FormGuard igjen."
+
+#: includes/Admin/SettingsPage.php
+msgid "Until then it checks no forms and sends nothing anywhere. Switching on is free; no account or payment is needed."
+msgstr "Inntil da kontrollerer det ingen skjemaer og sender ingenting noe sted. Det er gratis å slå det på; du trenger ingen konto eller betaling."
+
+#: includes/Admin/SettingsPage.php
+msgid "You can prepare the settings below now; they take effect once you switch FormGuard on."
+msgstr "Du kan forberede innstillingene nedenfor nå; de trer i kraft når du slår på FormGuard."
+
+#: includes/Admin/Notice.php
+msgid "It checks your forms' email, phone and web address fields through the free FormGuard API. Nothing is sent until you click the button; after that, visitors' browsers send the email domain and a one-way hash of the address (never the address itself), phone numbers, web addresses, the page address, the visitor's IP address and basic browser information."
+msgstr "Det kontrollerer feltene for e-post, telefon og nettadresse i skjemaene dine via det gratis FormGuard-API-et. Ingenting sendes før du klikker på knappen; deretter sender de besøkendes nettlesere e-postdomenet og en enveis-hash av adressen (aldri selve adressen), telefonnumre, nettadresser, sidens adresse, den besøkendes IP-adresse og grunnleggende nettleserinformasjon."
+
+#: includes/Admin/Notice.php
+msgid "Details"
+msgstr "Detaljer"
+
+#: includes/Admin/Notice.php
+msgid "Dismiss for 7 days"
+msgstr "Skjul i 7 dager"
+
+#. translators: %s: this site's domain
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard checks your forms through the FormGuard API, for %s."
+msgstr "Slått på. FormGuard kontrollerer skjemaene dine via FormGuard-API-et for %s."
+
+#: includes/Admin/SettingsPage.php
+msgid "Field mapping (browser)"
+msgstr "Felttilordning (nettleser)"
+
+#: includes/Admin/SettingsPage.php
+msgid "Only if a field is not recognised or should be left alone. One per line as CSS selector = email, phone, url or off, e.g. input[name=contact_mail] = email or #newsletter-email = off. Add ?formguard-debug to a page address to see what is detected."
+msgstr "Bare hvis et felt ikke gjenkjennes eller skal stå i fred. Én per linje som CSS-velger = email, phone, url eller off, f.eks. input[name=contact_mail] = email eller #newsletter-email = off. Legg til ?formguard-debug i adressen til en side for å se hva som oppdages."
+
+#: includes/Admin/SettingsPage.php
+msgid "Skip forms (browser)"
+msgstr "Hopp over skjemaer (nettleser)"
+
+#: includes/Admin/SettingsPage.php
+msgid "CSS selectors of forms the browser script should leave alone, one per line, e.g. #search-form."
+msgstr "CSS-velgere for skjemaer som nettleserskriptet skal la være, én per linje, f.eks. #search-form."
+
+#: includes/Admin/SettingsPage.php
+msgid "Language"
+msgstr "Språk"
+
+#: includes/Admin/SettingsPage.php
+msgid "Messages shown in"
+msgstr "Meldinger vises på"
+
+#: includes/Admin/SettingsPage.php
+msgid "Automatic: the site language, else the visitor's browser language"
+msgstr "Automatisk: nettstedets språk, ellers den besøkendes nettleserspråk"
+
+#: includes/Admin/SettingsPage.php
+msgid "Switch off"
+msgstr "Slå av"
+
+#. translators: %s: date
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. Until %s FormGuard only logs what it would block; from then on, visitors are asked to fix invalid entries."
+msgstr "Slått på. Fram til %s logger FormGuard bare hva det ville blokkert; deretter blir besøkende bedt om å rette ugyldige opplysninger."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard only logs what it would block (monitor mode) and lets every submission through."
+msgstr "Slått på. FormGuard logger bare hva det ville blokkert (overvåkingsmodus), og slipper gjennom alle innsendinger."
+
+#: includes/Admin/SettingsPage.php
+msgid "Submissions are accepted without a check: FormGuard never stops a form because of its own outage."
+msgstr "Innsendinger tas imot uten kontroll: FormGuard stopper aldri et skjema på grunn av egen nedetid."
+
+#: includes/Admin/SettingsPage.php
+msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail, a disposable address) are always blocked. The options below decide about doubtful ones."
+msgstr "Verdier som helt sikkert er feil (et domene som ikke finnes eller ikke kan motta e-post, en engangsadresse), blokkeres alltid. Valgene nedenfor avgjør hva som skjer med tvilsomme verdier."
+
+#: includes/Admin/SettingsPage.php
+msgid "Also block other doubtful values"
+msgstr "Blokker også andre tvilsomme verdier"
+
+#: includes/Admin/SettingsPage.php
+msgid "They help us tell real browsers from automated scripts; no check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same."
+msgstr "De hjelper oss med å skille ekte nettlesere fra automatiske skript; ingen kontrollresultater avhenger av dem. Sendes bare mens FormGuard er slått på. Signalene er: tidssone, nettleserspråk, skjermbredde og -høyde, pikselforhold, antall CPU-kjerner, enhetsminne og berøringsstøtte. Ingen canvas- eller lydfingeravtrykk. Slår du dette av, sender nettleserskriptet ingen av dem; kontrollene virker på samme måte."
+
+#: includes/Admin/Notice.php
+msgid "FormGuard is in monitor mode."
+msgstr "FormGuard er i overvåkingsmodus."
+
+#. translators: %s: date
+#: includes/Admin/Notice.php
+msgid "Until %s it checks email, phone and web address fields, logs what it would have blocked, and lets every submission through. After that it starts asking visitors to fix invalid entries. You can review the log and choose the mode at any time."
+msgstr "Fram til %s kontrollerer det felt for e-post, telefon og nettadresse, logger hva det ville ha blokkert, og slipper gjennom alle innsendinger. Deretter begynner det å be besøkende rette ugyldige opplysninger. Du kan når som helst se loggen og velge modus."
+
+#: includes/Admin/Notice.php
+msgid "Choose mode"
+msgstr "Velg modus"
+
+#: includes/Admin/Notice.php
+msgid "View log"
+msgstr "Vis loggen"
+
+#: includes/Admin/Notice.php
+msgid "Dismiss"
+msgstr "Lukk"
+
+#: includes/Admin/Notice.php
+msgid "FormGuard is now active."
+msgstr "FormGuard er nå aktivt."
+
+#: includes/Admin/Notice.php
+msgid "The monitor period has ended: visitors are now asked to fix invalid entries before the form is sent. Every decision is in the log."
+msgstr "Overvåkingsperioden er over: besøkende blir nå bedt om å rette ugyldige opplysninger før skjemaet sendes. Alle avgjørelser står i loggen."
+
+#: includes/Admin/MessageLabels.php
+msgid "Email: probable typo, no suggestion available"
+msgstr "E-post: sannsynlig skrivefeil, ikke noe forslag"
+
+#: includes/Admin/LogPage.php
+msgid "Not checked: no answer from the API"
+msgstr "Ikke kontrollert: ikke noe svar fra API-et"
+
+#: includes/Admin/LogPage.php
+msgid "Rated valid by the API"
+msgstr "Vurdert som gyldig av API-et"
+
+#: includes/Admin/LogPage.php
+msgid "Rated invalid by the API"
+msgstr "Vurdert som ugyldig av API-et"
+
+#: includes/Admin/LogPage.php
+msgid "Rated doubtful by the API"
+msgstr "Vurdert som tvilsom av API-et"
+
+#: includes/Admin/LogPage.php
+msgid "Not rated by the API"
+msgstr "Ikke vurdert av API-et"
+
+#. translators: 1: form plugin name, 2: form id
+#: includes/Admin/LogPage.php
+msgid "%1$s, form %2$s"
+msgstr "%1$s, skjema %2$s"
+
+#. translators: 1: "WordPress comments", 2: post id
+#: includes/Admin/LogPage.php
+msgid "%1$s, post %2$s"
+msgstr "%1$s, innlegg %2$s"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce checkout"
+msgstr "WooCommerce-kassen"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce Checkout block (not supported)"
+msgstr "WooCommerce-kasseblokken (støttes ikke)"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce registration"
+msgstr "WooCommerce-registrering"
+
+#: includes/Privacy.php
+msgid "This site uses FormGuard to check the email address, phone number and web address fields of its forms for mistakes, such as a misspelt email provider."
+msgstr "Dette nettstedet bruker FormGuard til å kontrollere feltene for e-postadresse, telefonnummer og nettadresse i skjemaene sine for feil, for eksempel en feilstavet e-postleverandør."
+
+#: includes/Privacy.php
+msgid "Form fields are checked by the FormGuard check service while you fill them in; this site's server confirms the result when you send the form. A record of checks that found a problem is kept in this site's own database for a limited time: the time, the form, the field name and type, the result, the email domain and a shortened address (for example j***@example.com), a shortened phone number, the host of a web address, and a one-way hash of the value. Full email addresses are not stored in this record."
+msgstr "Skjemafeltene kontrolleres av FormGuards kontrolltjeneste mens du fyller dem ut; serveren til dette nettstedet bekrefter resultatet når du sender skjemaet. En logg over kontroller som fant et problem, lagres en begrenset tid i nettstedets egen database: tidspunkt, skjema, feltets navn og type, resultat, e-postdomenet og en forkortet adresse (for eksempel j***@example.com), et forkortet telefonnummer, verten for en nettadresse og en enveis-hash av verdien. Fullstendige e-postadresser lagres ikke i loggen."
+
+#: includes/Privacy.php
+msgid "When you fill in a form, your browser sends the following to the FormGuard check service (formguard.org): the domain of your email address and a one-way hash of the address (never the address itself), the phone numbers and web addresses you enter, the names and types of those form fields, and the address of the page. Like any request on the web, it also carries your IP address and the usual browser headers (such as browser type, language and the referring page)."
+msgstr "Når du fyller ut et skjema, sender nettleseren din følgende til FormGuards kontrolltjeneste (formguard.org): domenet til e-postadressen din og en enveis-hash av adressen (aldri selve adressen), telefonnumrene og nettadressene du skriver inn, navn og type på disse feltene og sidens adresse. Som enhver forespørsel på nettet inneholder den også IP-adressen din og nettleserens vanlige headere (for eksempel nettlesertype, språk og henvisende side)."
+
+#: includes/Privacy.php
+msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts; no check result depends on them."
+msgstr "Den sender også grunnleggende nettlesersignaler (tidssone, språk, skjermstørrelse og lignende enhetsopplysninger), som hjelper FormGuard med å skille ekte nettlesere fra automatiske skript; ingen kontrollresultater avhenger av dem."
+
+#. translators: 1: privacy policy URL, 2: terms URL
+#: includes/Privacy.php
+msgid "Message text is never sent. See the <a href=\"%1$s\">FormGuard privacy policy</a> and <a href=\"%2$s\">terms</a>."
+msgstr "Meldingstekst sendes aldri. Se FormGuards <a href=\"%1$s\">personvernerklæring</a> og <a href=\"%2$s\">vilkår</a>."
+
+#: includes/Admin/SettingsPage.php
+msgid "Email, phone and URL fields are found by their type, and for plain text fields by their name or label; no per-form setup is needed."
+msgstr "E-post-, telefon- og URL-felt gjenkjennes på typen, og vanlige tekstfelt på navnet eller etiketten; ingenting må settes opp per skjema."
+
+#: includes/Admin/SettingsPage.php
+msgid "Two-letter country codes, comma separated. Empty = all countries. Applied by the browser script only: a submission without it is not held to this list."
+msgstr "Landkoder på to bokstaver, skilt med komma. Tom = alle land. Brukes bare av nettleserskriptet: en innsending uten skriptet holdes ikke opp mot denne listen."
+
+#: includes/Admin/LogPage.php
+msgid "Stopped in the browser"
+msgstr "Stoppet i nettleseren"

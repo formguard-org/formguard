@@ -1,9 +1,9 @@
-"""High-level server-side decision for one form submission: local checks + verdict token
-(protocol v1 §6) + site rules (Policy) + fail_mode.
+"""High-level decision for one form submission from the verdict token (spec §6, token v2,
+open/spec/README.md §6 and §7): the SDK does no checking of its own. Every verdict comes from the
+API via the token; site rules (Policy) and fail_mode decide what blocks.
 
-Per-field logic ported from open/wordpress/formguard/includes/Engine.php check_field() and
-verify() (without the WordPress-only allow/block lists and monitor mode); same API shape as the
-Node SDK (open/server-sdk/node/src/verify.ts).
+Same API shape as the Node SDK (open/server-sdk/node/src/verify.ts) and the PHP SDK
+(open/server-sdk/php/src/FormGuard.php).
 """
 from __future__ import annotations
 
@@ -11,14 +11,16 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Union
 
-from .checks import CheckResult, check_email, check_phone, check_url
+from .hashing import email_hash
 from .keystore import KeyStore
-from .lists import Lists
 from .messages import message_for, order_reasons
 from .policy import Policy
-from .token import BOUND, UNHASHABLE, KeySet, SubmittedField, Verifier, VerifyResult, normalize_field
+from .site import normalize_site
+from .token import BOUND, KeySet, SubmittedField, Verifier, VerifyResult, normalize_field
 
 ALL_STATUSES = ("valid", "invalid", "risky", "unknown")  # the Policy decides, not the verifier
+TOKEN_FIELD = "formguard_token"
+TYPES = ("email", "phone", "url")
 
 
 @dataclass
@@ -28,15 +30,13 @@ class FieldOutcome:
     accepted: bool = True
     """False when the field blocks the submission."""
     blocking: List[str] = field(default_factory=list)
-    """Blocking reasons, most helpful first (typo first). Empty when accepted."""
-    status: str = "valid"
-    """valid | invalid | risky | unknown — the API status when bound, else the local one."""
+    """Blocking reasons in message order. Empty when accepted."""
+    status: str = "unknown"
+    """valid | invalid | risky | unknown — the API status from the token (unknown without one)."""
     reasons: List[str] = field(default_factory=list)
-    """All reasons (local + API)."""
-    suggestion: Optional[str] = None
-    """Corrected full value for typo_suspected (e.g. john@gmail.com)."""
-    source: str = "empty"
-    """local | api | empty"""
+    """The API's reason codes for this field."""
+    source: str = "none"
+    """api (verdict from the token) | none (no usable verdict) | empty (nothing submitted)"""
     binding: Optional[str] = None
     """Token binding for this field; None when there was no usable token."""
     message: Optional[str] = None
@@ -55,17 +55,24 @@ class TokenInfo:
 class Decision:
     accepted: bool
     reasons: List[Dict[str, str]]
-    """One ``{"field": name, "reason": code}`` per blocking reason."""
+    """One ``{"field": name, "reason": code}`` per blocking reason (field '' = the whole form)."""
     fields: List[FieldOutcome]
     token: TokenInfo
     result: Optional[VerifyResult] = None
     """Low-level token result (None without a token)."""
+    message: Optional[str] = None
+    """Form-level visitor message when the form is blocked without a field to show it on
+    (fail_mode closed and no usable token)."""
 
     def field(self, name: str) -> Optional[FieldOutcome]:
         for f in self.fields:
             if f.name == name:
                 return f
         return None
+
+    @property
+    def blocked(self) -> bool:
+        return not self.accepted
 
     @property
     def errors(self) -> Dict[str, str]:
@@ -93,112 +100,145 @@ def _store_for(keys: KeysArg, api_base: Optional[str]) -> KeyStore:
         return s
 
 
-def local_check(field_type: str, value: str, *, lists: Optional[Lists] = None,
-                allowed_countries: Optional[Iterable[str]] = None) -> CheckResult:
-    """Run the local check for a field type."""
-    if field_type == "email":
-        return check_email(value, lists)
-    if field_type == "phone":
-        return check_phone(value, allowed_countries)
-    if field_type == "url":
-        return check_url(value)
-    return CheckResult(field_type)
+def _verify_token(tok: str, flist: List[Any], site: str, store: KeyStore, site_key: Optional[str],
+                  skew_seconds: int, clock: Optional[Callable[[], float]]) -> VerifyResult:
+    vargs: Dict[str, Any] = {"site_key": site_key, "skew_seconds": skew_seconds, "clock": clock}
+    result = Verifier(store.key_set(), site, **vargs).verify(tok, flist, ALL_STATUSES)
+    if result.reason == "unknown_kid":
+        fresh = store.refresh()
+        if fresh is not None:
+            result = Verifier(fresh, site, **vargs).verify(tok, flist, ALL_STATUSES)
+    return result
 
 
-def verify(token: Optional[str], fields: Iterable[SubmittedField], site_key: str, *,
+def verify(token: Optional[str], fields: Iterable[SubmittedField], site: str, *, site_key: Optional[str] = None,
            keys: KeysArg = None, api_base: Optional[str] = None, fail_mode: str = "open",
-           rules: Optional[Mapping[str, object]] = None, allowed_countries: Optional[Iterable[str]] = None,
-           lists: Optional[Lists] = None, messages: Optional[Mapping[str, str]] = None,
+           rules: Optional[Mapping[str, object]] = None, messages: Optional[Mapping[str, str]] = None,
            lang: Optional[str] = "en", skew_seconds: int = 60,
            clock: Optional[Callable[[], float]] = None) -> Decision:
-    """Verify a submission.
+    """Verify a submission against its verdict token.
 
     ``token``: the ``formguard_token`` form value ('' or None when absent); ``fields``: the
     protected fields as submitted (``{"name", "type", "value"}`` dicts or ``(name, type, value)``
-    tuples); ``site_key``: your public site key. ``keys``: a KeyStore (default: a shared store
-    for ``api_base`` that fetches ``/v1/keys.json``, caches 24 h and refetches once on an
-    unknown kid), a KeySet, or a keys.json document. ``fail_mode``: ``open`` (default: no usable
-    token -> local checks decide) or ``closed`` (block with reason ``unverified``).
-    Never raises for bad input or an unreachable API."""
+    tuples, type email|phone|url); ``site``: your site's domain (``example.com``); ``site_key``:
+    optional, only if you use one. ``keys``: a KeyStore (default: a shared store for ``api_base``
+    that fetches ``/v1/keys.json``, caches 24 h and refetches once on an unknown kid), a KeySet,
+    or a keys.json document. ``fail_mode``: ``open`` (default: a field without a verdict passes)
+    or ``closed`` (it blocks with reason ``unverified``). Never raises for bad input or an
+    unreachable API."""
     flist = [normalize_field(f) for f in fields]
     tok = token.strip() if isinstance(token, str) else ""
+    has_site = bool(normalize_site(site))
     result: Optional[VerifyResult] = None
-    if tok and site_key and flist:
-        store = _store_for(keys, api_base)
-        result = Verifier(store.key_set(), site_key, skew_seconds, clock).verify(tok, flist, ALL_STATUSES)
-        if result.reason == "unknown_kid":
-            fresh = store.refresh()
-            if fresh is not None:
-                result = Verifier(fresh, site_key, skew_seconds, clock).verify(tok, flist, ALL_STATUSES)
-    return _decide(flist, result, bool(tok), fail_mode if site_key else "open", rules,
-                   allowed_countries, lists, messages, lang)
+    if tok and has_site:
+        result = _verify_token(tok, flist, site, _store_for(keys, api_base), site_key, skew_seconds, clock)
+    return _decide(flist, result, bool(tok), fail_mode, rules, messages, lang)
 
 
-def check_fields(fields: Iterable[SubmittedField], *, rules: Optional[Mapping[str, object]] = None,
-                 allowed_countries: Optional[Iterable[str]] = None, lists: Optional[Lists] = None,
-                 messages: Optional[Mapping[str, str]] = None, lang: Optional[str] = "en") -> Decision:
-    """Local checks only (no token, no API): what ``verify`` does with fail_mode ``open`` and
-    no token."""
-    return _decide([normalize_field(f) for f in fields], None, False, "open", rules,
-                   allowed_countries, lists, messages, lang)
+def verify_form(form: Mapping[str, Any], site: str, *, fields: Optional[Mapping[str, str]] = None,
+                token: Optional[str] = None, accept_language: Optional[str] = None, lang: Optional[str] = None,
+                **options: Any) -> Decision:
+    """One call per form submission: ``verify_form(request.POST, "example.com")``.
+
+    ``form``: the submitted form (``request.POST``, ``request.form``, a dict); the token is read
+    from its ``formguard_token`` key. ``fields``: ``{field name: "email"|"phone"|"url"}`` — the
+    fields that must carry a verdict. Without it, the fields named in the (authentic) token are
+    verified; list your fields to make sure none can be left out and each is bound to your type
+    (spec §6 ``type_mismatch``). ``accept_language``: the
+    visitor's Accept-Language header, for the message language (or pass ``lang``). Other keyword
+    arguments go to verify()."""
+    if not normalize_site(site):
+        raise ValueError("formguard: verify_form() needs your site's domain, e.g. 'example.com'")
+    if token is None:
+        raw = form.get(TOKEN_FIELD)
+        token = raw if isinstance(raw, str) else ""
+    if fields is None:
+        fields = _token_fields(token, site, options)
+    flist = []
+    for name, ftype in fields.items():
+        if ftype not in TYPES:
+            continue
+        v = form.get(name)
+        flist.append({"name": name, "type": ftype, "value": v if isinstance(v, str) else ""})
+    if lang is None:
+        lang = (accept_language or "en").split(",")[0].split(";")[0].strip() or "en"
+    return verify(token, flist, site, lang=lang, **options)
+
+
+def _token_fields(token: str, site: str, options: Mapping[str, Any]) -> Dict[str, str]:
+    """name -> type of the entries in an authentic, current token for this site."""
+    tok = token.strip()
+    if not tok:
+        return {}
+    store = _store_for(options.get("keys"), options.get("api_base"))
+    r = _verify_token(tok, [], site, store, options.get("site_key"), options.get("skew_seconds", 60),
+                      options.get("clock"))
+    if not r.token_valid() or r.payload is None:
+        return {}
+    out: Dict[str, str] = {}
+    for e in r.payload.get("f") or []:
+        if isinstance(e, dict) and isinstance(e.get("n"), str) and e.get("t") in TYPES:
+            out.setdefault(e["n"], e["t"])
+    return out
 
 
 def _decide(flist: List[Any], result: Optional[VerifyResult], present: bool, fail_mode: str,
-            rules: Optional[Mapping[str, object]], allowed_countries: Optional[Iterable[str]],
-            lists: Optional[Lists], messages: Optional[Mapping[str, str]],
+            rules: Optional[Mapping[str, object]], messages: Optional[Mapping[str, str]],
             lang: Optional[str] = "en") -> Decision:
     policy = Policy(rules)
-    countries = list(allowed_countries or [])
-    outcomes = [_decide_field(n, t, v, result, policy, fail_mode, countries, lists, messages, lang)
-                for n, t, v in flist]
+    outcomes = [_decide_field(n, t, v, result, policy, fail_mode, messages, lang) for n, t, v in flist]
     reasons = [{"field": o.name, "reason": b} for o in outcomes for b in o.blocking]
+    token_valid = result is not None and result.token_valid()
+    message = None
+    if fail_mode == "closed" and not token_valid and not any(v.strip() for _, _, v in flist):
+        # Nothing to show a message on, but the form has no usable token: block it as a whole.
+        reasons.append({"field": "", "reason": "unverified"})
+        message = message_for("email", "unverified", None, messages, lang)
     return Decision(
-        accepted=all(o.accepted for o in outcomes),
+        accepted=not reasons,
         reasons=reasons,
         fields=outcomes,
-        token=TokenInfo(present, result is not None and result.token_valid(),
-                        "absent" if result is None else result.reason),
+        token=TokenInfo(present, token_valid, "absent" if result is None else result.reason),
         result=result,
+        message=message,
     )
 
 
 def _decide_field(name: str, ftype: str, raw: str, result: Optional[VerifyResult], policy: Policy,
-                  fail_mode: str, countries: List[str], lists: Optional[Lists],
-                  messages: Optional[Mapping[str, str]], lang: Optional[str] = "en") -> FieldOutcome:
+                  fail_mode: str, messages: Optional[Mapping[str, str]], lang: Optional[str] = "en") -> FieldOutcome:
     o = FieldOutcome(name, ftype)
     value = raw.strip()
     if not value:
+        o.source, o.status = "empty", "valid"
         return o  # required-ness is the form's job
-
-    local = local_check(ftype, value, lists=lists, allowed_countries=countries)
-    o.source, o.status, o.reasons = "local", local.status, list(local.reasons)
-    blocking = policy.blocking(ftype, local.reasons, None, local.details)
-    suggestion = local.suggestion
 
     fv = result.field(name) if result is not None else None
     o.binding = fv.binding if fv is not None else None
-    if result is not None and result.token_valid() and fv is not None and fv.binding == BOUND:
+    blocking: List[str] = []
+    token_valid = result is not None and result.token_valid()
+    unhashable = ftype == "email" and email_hash(value) is None
+    if unhashable and token_valid:
+        # Not hashable (spec §2), with a valid token for the form: the browser script ran and
+        # could not have sent it — a syntax error (spec §6, as the WordPress plugin). Without a
+        # valid token (API unreachable, script blocked) it falls through to fail_mode: nothing
+        # is checked locally (fail open, review L2).
+        o.source, o.status = "none", "invalid"
+        blocking = ["syntax"]
+        o.reasons = ["syntax"]
+    elif not unhashable and token_valid and fv is not None and fv.binding == BOUND:
         o.source = "api"
         o.status = fv.status or "unknown"
-        o.reasons = list(dict.fromkeys(o.reasons + fv.reasons))
-        blocking = list(dict.fromkeys(blocking + policy.blocking(ftype, fv.reasons, fv.status)))
-    elif fail_mode == "closed" and not blocking and not (fv is not None and fv.binding == UNHASHABLE):
-        # Fail closed: no usable verdict for this field. The visitor can resubmit once the
-        # browser script has checked the field.
+        o.reasons = list(fv.reasons)
+        blocking = policy.blocking(ftype, fv.reasons, fv.status)
+    elif fail_mode == "closed":
+        # No usable verdict for this field: the visitor can resubmit once the browser script
+        # has checked it.
         blocking = ["unverified"]
-        o.reasons.append("unverified")
-        o.status = "unknown"
+        o.reasons = list(blocking)
 
-    # Message order shared by every client (open/spec/messages.json): a typo with a suggestion
-    # first, because its message carries the fix.
-    blocking = order_reasons(blocking, bool(suggestion))
-    if suggestion and ftype == "email":
-        at = value.rfind("@")
-        suggestion = value[:max(at, 0)] + "@" + suggestion
-    o.suggestion = suggestion
+    blocking = order_reasons(blocking, False)
     o.blocking = blocking
     o.accepted = not blocking
     if blocking:
-        o.message = message_for(ftype, blocking[0],
-                                suggestion if blocking[0] == "typo_suspected" else None, messages, lang)
+        o.message = message_for(ftype, blocking[0], None, messages, lang)
     return o

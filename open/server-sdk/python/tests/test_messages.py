@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from formguard_verify import MESSAGES, TRANSLATIONS, check_fields, message_for, message_key, order_reasons
+from formguard_verify import MESSAGES, TRANSLATIONS, message_for, message_key, order_reasons
 
 SPEC_DIR = Path(__file__).resolve().parents[3] / "spec"
 in_repo = pytest.mark.skipif(not (SPEC_DIR / "messages.json").exists(), reason="outside the monorepo")
@@ -37,7 +37,7 @@ def test_texts_and_reason_map_match_the_spec():
 def test_priority():
     assert order_reasons(["disposable", "no_mx", "typo_suspected"], True) == ["typo_suspected", "no_mx", "disposable"]
     assert order_reasons(["typo_suspected", "disposable"], False) == ["disposable", "typo_suspected"]
-    assert order_reasons(["zz", "role_account", "yy", "blocklisted"], True) == ["blocklisted", "role_account", "zz", "yy"]
+    assert order_reasons(["zz", "free_provider", "yy", "no_mx"], True) == ["no_mx", "free_provider", "zz", "yy"]
 
 
 def test_message_for():
@@ -48,9 +48,4 @@ def test_message_for():
     assert message_for("phone", "voip", None, {"phone_voip": "Old key"}) == "Old key"
     assert message_for("phone", "voip", None, {"phone_voip": "Old", "phone_type": "New"}) == "New"
     assert message_for("email", "typo_suspected", "a@gmail.com", {}, "nl-BE") == "Bedoelde je a@gmail.com?"
-    assert message_for("email", "no_mx", None, {}, "it") == MESSAGES["email_domain"]
-
-
-def test_lang_option():
-    d = check_fields([{"name": "email", "type": "email", "value": "x@mailinator.com"}], lang="de")
-    assert d.field("email").message == TRANSLATIONS["de"]["email_disposable"]
+    assert message_for("email", "no_mx", None, {}, "ja") == MESSAGES["email_domain"]

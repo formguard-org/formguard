@@ -1,11 +1,10 @@
 // Build: IIFE snippet + lazy chunks, and the ESM package build.
 //   dist/formguard.min.js              core (IIFE, auto-starts from the <script> tag)
-//   dist/formguard.phone.min.js        lazy: libphonenumber-js (min metadata)
-//   dist/formguard.email.min.js        lazy: email lists (free, role, typo, top) + disposable GCS
-//   dist/formguard.lang-<code>.min.js  lazy: visitor messages for nl, de, fr, es (open/spec/messages.json)
+//   dist/formguard.debug.min.js        lazy: debug view (?formguard-debug / data-debug)
+//   dist/formguard.lang-<code>.min.js  lazy: visitor messages for every non-English language (open/spec/messages.json)
 //   dist/esm/index.js (+ chunks)       ESM for bundlers (npm "formguard"), dynamic import() for chunks
 //   dist/sizes.json                    raw + gzip sizes (checked by test/size.test.ts)
-// Regenerate list data first with `npm run lists` when open/lists changes.
+// No local checks, no bundled lists (open/spec/README.md §7): every verdict comes from the API.
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -37,7 +36,7 @@ rmSync(dist, { recursive: true, force: true });
 
 // IIFE core + chunks (one file each, no splitting).
 await build({ ...common, entryPoints: [join(root, 'src/iife.ts')], format: 'iife', outfile: join(dist, 'formguard.min.js'), banner: { js: banner }, plugins: [loaderPlugin('loader-iife.ts')] });
-for (const name of ['phone', 'email']) {
+for (const name of ['debug']) {
   await build({ ...common, entryPoints: [join(root, `src/lazy/${name}.entry.ts`)], format: 'iife', outfile: join(dist, `formguard.${name}.min.js`), banner: { js: banner } });
 }
 // Language chunks: visitor messages generated from open/spec/messages.json (English is in the core).

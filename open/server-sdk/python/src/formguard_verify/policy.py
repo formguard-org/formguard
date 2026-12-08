@@ -1,47 +1,41 @@
-"""Site rules: which reasons block a submission.
+"""Site rules: which of the API's reasons block a submission — the one blocking table of
+open/spec/README.md §5. The SDK keeps no list of "hard" reasons of its
+own; the decision is driven by the API's status, exactly as the browser script does it
+(open/widget/src/verdict.ts blockingReasons()/riskyRule(), defaults from
+open/widget/src/config.ts defaults()):
 
-Ported from open/server-sdk/php/src/Policy.php (HARD, RULED, DEFAULTS, blocking()). The same
-rules apply to local results and to API verdicts carried in a token, so a site that does not
-block free-mail providers is not overruled by an API verdict.
+- ``invalid`` always blocks, for all its reasons except the informational ``free_provider``
+  (no reason given: ``invalid``);
+- ``risky`` blocks for the reasons whose site rule is on; a risky reason not in the table
+  (added later) blocks only with ``block_risky``; ``free_provider`` never blocks;
+- ``valid`` and ``unknown`` never block.
 
-- hard: the value is unusable (syntax, unparseable, domain_not_found, ...) — always blocks
-- ruled: blocks only when the matching rule is on (disposable, role_account, ...)
-- other API reasons: block when the API status is ``invalid``, or ``risky`` with block_risky
+Unknown rule names (also the v1 ``block_role`` / ``block_gibberish``, removed with their
+reasons) are accepted and ignored.
 """
 from __future__ import annotations
 
 from typing import Dict, Iterable, List, Mapping, Optional
 
-HARD: Dict[str, List[str]] = {
-    "email": ["syntax", "domain_not_found", "no_mx", "null_mx"],
-    "phone": ["unparseable", "invalid_for_region", "too_short", "too_long", "country_not_allowed"],
-    "url": ["syntax", "unsupported_scheme", "domain_not_found", "private_address"],
+# Risky reasons and their rules per field type (spec §5 table).
+RULED: Dict[str, Dict[str, str]] = {
+    "email": {"typo_suspected": "block_typos", "parked_domain": "block_parked"},
+    "phone": {"premium_rate": "block_premium_rate", "voip": "block_voip"},
+    "url": {"unreachable": "block_unreachable", "parked_domain": "block_parked"},
 }
 
-RULED: Dict[str, str] = {
-    "disposable": "block_disposable",
-    "role_account": "block_role",
-    "free_provider": "block_free",
-    "typo_suspected": "block_typos",
-    "voip": "block_voip",
-    "premium_rate": "block_premium_rate",
-    "parked_domain": "block_parked",
-    "gibberish": "block_gibberish",
-    "unreachable": "block_unreachable",
-}
-
+# Spec §5 defaults (the same as the widget's).
 DEFAULTS: Dict[str, bool] = {
-    "block_disposable": True,
-    "block_role": False,
-    "block_free": False,
     "block_typos": True,
-    "block_voip": False,
     "block_premium_rate": True,
     "block_parked": False,
-    "block_gibberish": False,
+    "block_voip": False,
     "block_unreachable": False,
     "block_risky": False,
 }
+
+_ALIASES = {"block_typo": "block_typos"}  # the widget's name (blockTypo)
+INFORMATIONAL = ("free_provider",)
 
 
 def _snake(name: str) -> str:
@@ -54,35 +48,22 @@ class Policy:
         self.rules = dict(DEFAULTS)
         for k, v in {**(rules or {}), **kw}.items():
             k = _snake(k)
+            k = _ALIASES.get(k, k)
             if k in DEFAULTS and v is not None:
                 self.rules[k] = bool(v)
 
     def rule(self, name: str) -> bool:
         return bool(self.rules.get(name))
 
-    def blocking(self, field_type: str, reasons: Iterable[str], api_status: Optional[str] = None,
-                 details: Optional[Mapping[str, str]] = None) -> List[str]:
-        """Reasons that block (empty = accept), given type, reason codes and optional API status."""
-        if api_status == "unknown":
-            return []  # §5: unknown never blocks
+    def blocking(self, field_type: str, reasons: Iterable[str], api_status: Optional[str] = None) -> List[str]:
+        """Reasons that block (empty = accept), from the API's status and reasons for a field."""
         reasons = list(reasons)
-        details = details or {}
-        hard = HARD.get(field_type, [])
-        out: List[str] = []
-        unclassified: List[str] = []
-        for reason in reasons:
-            if reason in hard:
-                out.append(reason)
-            elif reason in RULED:
-                # Edit-distance typo guesses are suggestions only; only typo-map hits block.
-                if reason == "typo_suspected" and details.get("typo_source", "map") != "map":
-                    continue
-                if self.rule(RULED[reason]):
-                    out.append(reason)
-            else:
-                unclassified.append(reason)
-        if api_status == "invalid" or (api_status == "risky" and self.rule("block_risky")):
-            out += unclassified
-            if not out and api_status == "invalid" and not reasons:
-                out.append("invalid")
-        return list(dict.fromkeys(out))
+        if api_status == "invalid":
+            out = [r for r in reasons if r not in INFORMATIONAL]
+            return list(dict.fromkeys(out)) if out else ["invalid"]
+        if api_status == "risky":
+            table = RULED.get(field_type, {})
+            out = [r for r in reasons if r not in INFORMATIONAL
+                   and self.rule(table[r] if r in table else "block_risky")]
+            return list(dict.fromkeys(out))
+        return []  # valid, unknown (§5: never blocks)

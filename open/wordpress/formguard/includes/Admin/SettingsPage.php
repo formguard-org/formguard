@@ -1,7 +1,8 @@
 <?php
 /**
  * Settings → FormGuard. Settings API for the options; admin-post actions (nonce +
- * manage_options) for connect/disconnect and allow-list maintenance.
+ * manage_options) for switching FormGuard on and off and allow-list maintenance. While it is
+ * switched off the page says so and offers the switch-on button (FormGuard checks nothing then).
  *
  * @package FormGuard
  */
@@ -87,6 +88,7 @@ class SettingsPage {
 		$out = Options::sanitize( $input );
 		if ( 'auto' !== $out['mode'] ) {
 			delete_option( Options::NOTICE_PENDING );
+			delete_option( Options::ACTIVE_NOTICE );
 		}
 		return $out;
 	}
@@ -106,7 +108,10 @@ class SettingsPage {
 		printf( '<a href="%s" class="nav-tab %s">%s</a>', esc_url( self::url( array( 'tab' => 'log' ) ) ), 'log' === $tab ? 'nav-tab-active' : '', esc_html__( 'Log', 'formguard' ) );
 		echo '</nav>';
 		self::flash();
-		if ( 'log' === $tab ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen switch.
+		if ( isset( $_GET['welcome'] ) && ! Options::connected() ) {
+			Welcome::render();
+		} elseif ( 'log' === $tab ) {
 			LogPage::render();
 		} else {
 			self::render_settings();
@@ -121,8 +126,8 @@ class SettingsPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only message code.
 		$code     = isset( $_GET['fg_msg'] ) ? sanitize_key( wp_unslash( $_GET['fg_msg'] ) ) : '';
 		$messages = array(
-			'connected'    => array( 'success', __( 'Connected. API checks are now active for this site.', 'formguard' ) ),
-			'disconnected' => array( 'success', __( 'Disconnected. FormGuard now runs local checks only and sends nothing to the API.', 'formguard' ) ),
+			'connected'    => array( 'success', self::switched_on_text() ),
+			'disconnected' => array( 'success', __( 'Switched off. FormGuard no longer checks your forms and sends nothing to the API.', 'formguard' ) ),
 			'cleared'      => array( 'success', __( 'Allowed values cleared.', 'formguard' ) ),
 			'allowed'      => array( 'success', __( 'Added to the allow-list. This value will no longer be blocked.', 'formguard' ) ),
 			'error'        => array( 'error', get_transient( 'formguard_admin_error' ) ),
@@ -133,12 +138,31 @@ class SettingsPage {
 	}
 
 	/**
+	 * The message after the switch-on click: what happens now, given the mode.
+	 *
+	 * @return string
+	 */
+	public static function switched_on_text() {
+		if ( 'monitor' !== Options::effective_mode() ) {
+			return __( 'Switched on. FormGuard now asks visitors to fix invalid entries before the form is sent.', 'formguard' );
+		}
+		if ( 'auto' !== Options::get( 'mode' ) ) {
+			return __( 'Switched on. FormGuard only logs what it would block (monitor mode) and lets every submission through.', 'formguard' );
+		}
+		return sprintf(
+			/* translators: %s: date */
+			__( 'Switched on. Until %s FormGuard only logs what it would block; from then on, visitors are asked to fix invalid entries.', 'formguard' ),
+			wp_date( get_option( 'date_format' ), Options::monitor_until() )
+		);
+	}
+
+	/**
 	 * The settings form.
 	 */
 	private static function render_settings() {
 		$o    = Options::all();
 		$name = Options::KEY;
-		self::render_connection( $o );
+		self::render_connection();
 
 		echo '<form method="post" action="options.php">';
 		settings_fields( self::GROUP );
@@ -163,19 +187,15 @@ class SettingsPage {
 			)
 		) . '</p></fieldset></td></tr>';
 
-		echo '<tr><th scope="row">' . esc_html__( 'If the API cannot be reached', 'formguard' ) . '</th><td><fieldset>';
-		printf( '<label><input type="radio" name="%1$s[fail_mode]" value="open" %2$s> %3$s</label><br>', esc_attr( $name ), checked( $o['fail_mode'], 'open', false ), esc_html__( 'Fail open: run the local checks only and accept (recommended)', 'formguard' ) );
-		printf( '<label><input type="radio" name="%1$s[fail_mode]" value="closed" %2$s> %3$s</label>', esc_attr( $name ), checked( $o['fail_mode'], 'closed', false ), esc_html__( 'Fail closed: ask the visitor to submit again until the field has been checked (only with a site key)', 'formguard' ) );
-		echo '</fieldset></td></tr></table>';
+		echo '<tr><th scope="row">' . esc_html__( 'If the API cannot be reached', 'formguard' ) . '</th><td><p class="description">' . esc_html__( 'Submissions are accepted without a check: FormGuard never stops a form because of its own outage.', 'formguard' ) . '</p></td></tr>';
+		echo '</table>';
 
 		echo '<h2>' . esc_html__( 'Email', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
-		self::checkbox_row( 'block_disposable', __( 'Block disposable addresses', 'formguard' ), $o );
+		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'Values that are certainly wrong (a domain that does not exist or cannot receive mail, a disposable address) are always blocked. The options below decide about doubtful ones.', 'formguard' ) . '</p></td></tr>';
 		self::checkbox_row( 'block_typos', __( 'Block well-known provider typos (e.g. gmial.com) and suggest the fix', 'formguard' ), $o );
-		self::checkbox_row( 'block_role', __( 'Block role accounts (info@, sales@ …)', 'formguard' ), $o );
-		self::checkbox_row( 'block_free', __( 'Block free providers (require a work address)', 'formguard' ), $o );
-		self::checkbox_row( 'block_risky', __( 'Also block values the API rates "risky"', 'formguard' ), $o );
+		self::checkbox_row( 'block_parked', __( 'Block parked domains (email and web addresses)', 'formguard' ), $o );
+		self::checkbox_row( 'block_risky', __( 'Also block other doubtful values', 'formguard' ), $o );
 		self::textarea_row( 'allow_domains', __( 'Always allow these domains', 'formguard' ), $o, __( 'One domain per line. Subdomains are included.', 'formguard' ) );
-		self::textarea_row( 'block_domains', __( 'Always block these domains', 'formguard' ), $o, __( 'One domain per line. Subdomains are included.', 'formguard' ) );
 		$count = count( Options::allow_hashes() );
 		echo '<tr><th scope="row">' . esc_html__( 'Allowed individual values', 'formguard' ) . '</th><td>';
 		/* translators: %d: number of values */
@@ -184,20 +204,18 @@ class SettingsPage {
 
 		echo '<h2>' . esc_html__( 'Phone', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
 		printf(
-			'<tr><th scope="row"><label for="fg-countries">%1$s</label></th><td><input type="text" id="fg-countries" class="regular-text" name="%2$s[allowed_countries]" value="%3$s" placeholder="NL, BE, DE"><p class="description">%4$s</p></td></tr>',
+			'<tr><th scope="row"><label for="fg-countries">%1$s</label></th><td><input type="text" id="fg-countries" class="regular-text" name="%2$s[allowed_countries]" value="%3$s" placeholder="US, GB, DE"><p class="description">%4$s</p></td></tr>',
 			esc_html__( 'Allowed countries', 'formguard' ),
 			esc_attr( $name ),
 			esc_attr( $o['allowed_countries'] ),
-			esc_html__( 'Two-letter country codes, comma separated. Empty = all countries.', 'formguard' )
+			esc_html__( 'Two-letter country codes, comma separated. Empty = all countries. Applied by the browser script only: a submission without it is not held to this list.', 'formguard' )
 		);
-		self::checkbox_row( 'block_voip', __( 'Block VoIP numbers (needs a site key: line type comes from the API)', 'formguard' ), $o );
+		self::checkbox_row( 'block_premium_rate', __( 'Block premium-rate numbers', 'formguard' ), $o );
+		self::checkbox_row( 'block_voip', __( 'Block VoIP numbers (the line type comes from the API)', 'formguard' ), $o );
 		echo '</table>';
 
-		echo '<h2>' . esc_html__( 'Names', 'formguard' ) . '</h2>';
-		echo '<p>' . esc_html__( 'Name fields are checked in the browser and on this server, never by the API: names are not sent anywhere. On the server this covers the name fields of WPForms, Gravity Forms, Fluent Forms, Forminator, Ninja Forms, Formidable and the comment form. Names in scripts other than Latin are never judged too short or random.', 'formguard' ) . '</p>';
-		echo '<table class="form-table" role="presentation">';
-		self::checkbox_row( 'block_name_url', __( 'Block names that contain a link (e.g. "Cheap pills www.example.com")', 'formguard' ), $o );
-		self::checkbox_row( 'block_name_risky', __( 'Also block names that are a single letter, look like random typing, or contain a swear word (off: these are only logged)', 'formguard' ), $o );
+		echo '<h2>' . esc_html__( 'Web address', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		self::checkbox_row( 'block_unreachable', __( 'Block websites that cannot be reached', 'formguard' ), $o );
 		echo '</table>';
 
 		echo '<h2>' . esc_html__( 'Forms', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
@@ -212,14 +230,39 @@ class SettingsPage {
 				esc_html( $info[1] ? __( '(detected)', 'formguard' ) : __( '(not installed)', 'formguard' ) )
 			);
 		}
-		echo '<p class="description">' . esc_html__( 'Email, phone and URL fields are found by their field type; no per-form setup is needed.', 'formguard' ) . '</p></fieldset></td></tr>';
+		echo '<p class="description">' . esc_html__( 'Email, phone and URL fields are found by their type, and for plain text fields by their name or label; no per-form setup is needed.', 'formguard' ) . '</p></fieldset></td></tr>';
 		self::textarea_row( 'excluded_forms', __( 'Skip these forms', 'formguard' ), $o, __( 'One per line as integration:form-id, e.g. cf7:123, wpforms:45, gravityforms:2, fluentforms:3, forminator:12, ninjaforms:1, formidable:4, elementor:a1b2c3, comments:* .', 'formguard' ) );
 		self::checkbox_row( 'load_everywhere', __( 'Load the browser script on every page (only needed for forms rendered in unusual ways)', 'formguard' ), $o );
+		self::textarea_row( 'field_map', __( 'Field mapping (browser)', 'formguard' ), $o, __( 'Only if a field is not recognised or should be left alone. One per line as CSS selector = email, phone, url or off, e.g. input[name=contact_mail] = email or #newsletter-email = off. Add ?formguard-debug to a page address to see what is detected.', 'formguard' ) );
+		self::textarea_row( 'form_skip', __( 'Skip forms (browser)', 'formguard' ), $o, __( 'CSS selectors of forms the browser script should leave alone, one per line, e.g. #search-form.', 'formguard' ) );
 		echo '</table>';
+
+		echo '<h2>' . esc_html__( 'Language', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
+		echo '<tr><th scope="row"><label for="fg-language">' . esc_html__( 'Messages shown in', 'formguard' ) . '</label></th><td><select id="fg-language" name="' . esc_attr( $name ) . '[language]">';
+		$languages = array(
+			'auto' => __( 'Automatic: the site language, else the visitor\'s browser language', 'formguard' ),
+			'en'   => 'English',
+			'nl'   => 'Nederlands',
+			'de'   => 'Deutsch',
+			'fr'   => 'Français',
+			'es'   => 'Español',
+			'it'   => 'Italiano',
+			'pt'   => 'Português',
+			'pl'   => 'Polski',
+			'sv'   => 'Svenska',
+			'da'   => 'Dansk',
+			'nb'   => 'Norsk bokmål',
+			'fi'   => 'Suomi',
+			'cs'   => 'Čeština',
+		);
+		foreach ( $languages as $code => $label ) {
+			printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $code ), selected( Options::language(), $code, false ), esc_html( $label ) );
+		}
+		echo '</select></td></tr></table>';
 
 		echo '<h2>' . esc_html__( 'Browser signals', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
 		self::checkbox_row( 'signals', __( 'Send basic browser signals with each API check', 'formguard' ), $o );
-		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'Only used when the site is connected to the API. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same.', 'formguard' ) . '</p></td></tr>';
+		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'They help us tell real browsers from automated scripts; no check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same.', 'formguard' ) . '</p></td></tr>';
 		echo '</table>';
 
 		echo '<h2>' . esc_html__( 'Log', 'formguard' ) . '</h2><table class="form-table" role="presentation">';
@@ -261,43 +304,32 @@ class SettingsPage {
 	}
 
 	/**
-	 * Connection box.
-	 *
-	 * @param array $o Settings.
+	 * Switch on/off box.
 	 */
-	private static function render_connection( array $o ) {
-		echo '<h2>' . esc_html__( 'API checks', 'formguard' ) . '</h2>';
-		if ( '' !== $o['site_key'] ) {
-			echo '<p>' . esc_html__( 'Connected. Site key:', 'formguard' ) . ' <code>' . esc_html( $o['site_key'] ) . '</code></p>';
+	private static function render_connection() {
+		echo '<h2>' . esc_html__( 'Protection', 'formguard' ) . '</h2>';
+		if ( Options::connected() ) {
+			echo '<p class="formguard-active">' . esc_html(
+				sprintf(
+					/* translators: %s: this site's domain */
+					__( 'Switched on. FormGuard checks your forms through the FormGuard API, for %s.', 'formguard' ),
+					Options::site_domain()
+				)
+			) . '</p>';
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			wp_nonce_field( 'formguard_disconnect' );
 			echo '<input type="hidden" name="action" value="formguard_disconnect">';
-			submit_button( __( 'Disconnect', 'formguard' ), 'secondary', 'submit', false );
+			submit_button( __( 'Switch off', 'formguard' ), 'secondary', 'submit', false );
+			echo ' <span class="description">' . esc_html__( 'Switching off stops all form checks until you switch FormGuard on again.', 'formguard' ) . '</span>';
 			echo '</form>';
 			return;
 		}
-		echo '<p>' . esc_html__( 'FormGuard is working now with local checks in the browser and on this server: email syntax, typos, disposable, role and free-mail lists, phone and URL format. Nothing is sent anywhere.', 'formguard' ) . '</p>';
-		echo '<p>' . esc_html__( 'Connect to the free FormGuard API to also check whether email domains can receive mail, whether phone numbers are valid for their country and their line type, and whether websites exist. No account, no payment.', 'formguard' ) . '</p>';
-		echo '<p><strong>' . esc_html__( 'What is sent when connected:', 'formguard' ) . '</strong> ';
-		echo esc_html(
-			sprintf(
-				/* translators: %s: this site's domain */
-				__( 'when you click Connect, this site\'s domain (%s). Afterwards, from your visitors\' browsers: the domain of the email address and a one-way hash of the address (never the address itself), phone numbers and web addresses typed into your forms, the visitor\'s IP address and, unless you turn them off below, basic browser signals. Message text, passwords and payment fields are never sent; names are checked on this site only.', 'formguard' ),
-				(string) wp_parse_url( home_url(), PHP_URL_HOST )
-			)
-		) . ' ';
-		printf(
-			'<a href="%1$s" target="_blank" rel="noopener">%2$s</a> · <a href="%3$s" target="_blank" rel="noopener">%4$s</a></p>',
-			esc_url( 'https://formguard.org/privacy' ),
-			esc_html__( 'Privacy policy', 'formguard' ),
-			esc_url( 'https://formguard.org/terms' ),
-			esc_html__( 'Terms', 'formguard' )
-		);
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-		wp_nonce_field( 'formguard_connect' );
-		echo '<input type="hidden" name="action" value="formguard_connect">';
-		submit_button( __( 'Connect (free)', 'formguard' ), 'primary', 'submit', false );
-		echo '</form>';
+		echo '<div class="notice notice-warning inline formguard-inactive"><p><strong>' . esc_html__( 'FormGuard is off until you switch it on.', 'formguard' ) . '</strong> ' . esc_html__( 'Until then it checks no forms and sends nothing anywhere. Switching on is free; no account or payment is needed.', 'formguard' ) . '</p></div>';
+		Welcome::disclosure();
+		echo '<p>';
+		Welcome::button();
+		echo '</p>';
+		echo '<p class="description">' . esc_html__( 'You can prepare the settings below now; they take effect once you switch FormGuard on.', 'formguard' ) . '</p>';
 	}
 
 	/**
@@ -381,27 +413,34 @@ class SettingsPage {
 	}
 
 	/**
-	 * Connect: the only place a site key is requested (explicit admin consent).
+	 * Switch on ("Switch on free protection"): the admin's explicit consent to using the API.
+	 * Nothing is registered and no key is requested: the API knows the site by its domain.
 	 */
 	public static function connect() {
 		self::guard( 'formguard_connect' );
-		$key = Keys::register_site();
-		if ( is_wp_error( $key ) ) {
-			set_transient( 'formguard_admin_error', $key->get_error_message(), 5 * MINUTE_IN_SECONDS );
-			self::back( 'error' );
+		update_option( Options::ENABLED, 1, true );
+		// First time on: protection starts now, with the 7-day monitor period and its one notice.
+		if ( ! get_option( Options::CONNECTED_AT ) ) {
+			add_option( Options::CONNECTED_AT, time(), '', false );
+			add_option( Options::NOTICE_PENDING, 1, '', false );
+			add_option( Options::ACTIVE_NOTICE, 1, '', false );
 		}
-		Options::update( array( 'site_key' => $key ) );
+		delete_option( Options::WELCOME );
+		delete_option( Options::CONNECT_SNOOZE );
+		Options::flush();
 		delete_transient( Keys::REFRESH_LOCK );
-		Keys::fetch();
+		Keys::fetch(); // Public verification keys; a failure here is retried later.
 		self::back( 'connected' );
 	}
 
 	/**
-	 * Disconnect: forget the site key and cached keys.
+	 * Switch off: FormGuard is switched off again (no script, no checks, nothing sent). Only
+	 * this site's own state changes; nothing is deleted anywhere else.
 	 */
 	public static function disconnect() {
 		self::guard( 'formguard_disconnect' );
-		Options::update( array( 'site_key' => '' ) );
+		delete_option( Options::ENABLED );
+		Options::flush();
 		delete_transient( Keys::TRANSIENT );
 		self::back( 'disconnected' );
 	}

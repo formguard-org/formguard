@@ -1,14 +1,15 @@
 // Check API client (spec §4/§5). Privacy rule (spec §1): an email field is sent as
-// { domain, hash, flags } only; the full address is never put in a request. Names are never
-// sent. Message/password/payment fields are never read in the first place (detect.ts).
+// { domain, hash } only; the full address is never put in a request. Phone and URL values
+// are sent as typed, except a value containing `@` (an email address or URL userinfo), which is
+// not sent at all (spec §1; controller.ts prepare()). Personal names are not detected, so never sent. Message, password
+// and payment fields are never read in the first place (detect.ts).
 import type { FieldType, Status } from './types';
 
 export interface ApiField {
   name: string;
-  type: Exclude<FieldType, 'name'>;
+  type: FieldType;
   domain?: string;
   hash?: string;
-  flags?: Record<string, boolean>;
   value?: string;
   country?: string;
 }
@@ -31,9 +32,26 @@ export interface ApiResponse {
 export const VERSION = '0.1.0';
 export const MAX_FIELDS = 10;
 
-/** The page URL without query string or fragment (they can carry personal data). */
+/**
+ * The page URL without query string or fragment (they can carry personal data). A path that
+ * holds an `@` (e.g. /users/jan@example.com) is dropped too: no request carries an address.
+ */
 export function pageUrl(): string {
-  return location.origin + location.pathname;
+  return fitPage(location.origin, /@|%40/i.test(location.pathname) ? '/' : location.pathname);
+}
+
+/** API limit for `page` (the check API's maximum length of `page`). */
+export const MAX_PAGE = 2048;
+
+/**
+ * Origin + path, the path cut so the whole fits the API's limit (a too-long page address must
+ * not make the request a 400 and lose every field's check). A cut never ends inside a %XX escape.
+ */
+export function fitPage(origin: string, path: string): string {
+  const room = MAX_PAGE - origin.length;
+  if (room <= 0) return '';
+  if (path.length <= room) return origin + path;
+  return origin + path.slice(0, room).replace(/%[0-9A-Fa-f]?$/, '');
 }
 
 /** A small set of client signals (spec §4 client.fp). No canvas/audio fingerprinting. */
@@ -60,7 +78,7 @@ export function signals(): Record<string, unknown> {
 
 /**
  * POST {api}/v1/check with a hard timeout. Resolves null on timeout, network error, non-2xx
- * or a malformed body: callers then fail open (local verdicts only, no token).
+ * or a malformed body: callers then fail open (no verdicts, no token).
  */
 export async function postCheck(
   api: string,
@@ -84,6 +102,8 @@ export async function postCheck(
         signal: ctl ? ctl.signal : undefined,
         credentials: 'omit',
         keepalive: false,
+        // Never the full page address: its query string can hold personal data (?email=…).
+        referrerPolicy: 'origin',
       });
       if (!r.ok) return null;
       const j = (await r.json()) as ApiResponse;

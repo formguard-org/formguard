@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       FormGuard – Email, Phone & URL Field Validation
  * Plugin URI:        https://formguard.org
- * Description:       Checks email, phone and URL fields in your forms as visitors type and again on the server. Visitors get a fixable inline message instead of being blocked. Free, no account needed to start.
+ * Description:       Checks email, phone and URL fields in your forms through the free FormGuard API when the visitor leaves a field, and verifies the result on your server. Visitors get a fixable inline message instead of being blocked. Free, no sign-up: one click switches it on.
  * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4

@@ -1,9 +1,14 @@
-"""Offline verification of FormGuard verdict tokens (protocol v1 §6).
+"""Local verification of FormGuard verdict tokens (spec §6, token v2).
 
     token = base64url(payload_json) "." base64url(ed25519_signature(payload_json))
 
 Ported from open/server-sdk/php/src/Token/Verifier.php (decode(), verify(), bindField()),
 KeySet.php, FieldVerdict.php, VerifyResult.php and Base64Url.php. Same reasons, same order.
+
+Token v2 payload: ``{"v": 2, "kid", "sd", "sk"?, "iat", "exp", "f": [...]}``. A verifier is
+configured with the site's domain (``sd``, already a site domain, must equal normalize_site() of
+it) and optionally a site key (then ``sk`` must equal it). Only ``v`` 2 is accepted. An email
+entry binds both the hash and the checked domain ``d`` (spec §2 step 3) to the submitted value.
 """
 from __future__ import annotations
 
@@ -19,20 +24,24 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Seque
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from .hashing import email_hash, value_hash
+from .hashing import canonical_email, sha256_hex, value_hash
+from .site import normalize_site
 
 MAX_TOKEN_LENGTH = 16384
 
 TOKEN_REASONS = ("malformed", "unknown_kid", "bad_signature", "bad_version", "not_yet_valid",
-                 "expired", "site_key_mismatch")
+                 "expired", "site_mismatch", "site_key_mismatch")
 """Token-level reasons: the token is unusable, the caller falls back to its fail_mode."""
-FIELD_REASONS = ("field_missing", "hash_mismatch", "status_rejected")
+FIELD_REASONS = ("field_missing", "type_mismatch", "hash_mismatch", "domain_mismatch", "unhashable",
+                 "status_rejected")
 """Field-level reasons: token authentic, but a field is not covered or not accepted."""
 
 BOUND = "bound"                  # entry found, hash matches
 MISSING = "missing"              # no entry with this name
+TYPE_MISMATCH = "type_mismatch"  # entry found, but the API checked it as another type (`t`)
 HASH_MISMATCH = "hash_mismatch"  # entry found, value changed after the check
-UNHASHABLE = "unhashable"        # email cannot be hashed: binding skipped, local checks decide
+DOMAIN_MISMATCH = "domain_mismatch"  # email hash matches, but the API checked another domain (`d`)
+UNHASHABLE = "unhashable"        # email cannot be hashed (spec §2): a syntax error, always blocks
 EMPTY = "empty"                  # nothing submitted: nothing to bind
 
 _B64URL = re.compile(r"[A-Za-z0-9_-]+")
@@ -117,7 +126,7 @@ class FieldVerdict:
     name: str
     type: str
     binding: str
-    """bound | missing | hash_mismatch | unhashable | empty"""
+    """bound | missing | type_mismatch | hash_mismatch | domain_mismatch | unhashable | empty"""
     status: Optional[str] = None
     """API status from the token (valid|invalid|risky|unknown) when bound."""
     reasons: List[str] = field(default_factory=list)
@@ -126,7 +135,7 @@ class FieldVerdict:
 
     def is_problem(self) -> bool:
         """True when this field blocks acceptance of the token."""
-        if self.binding in (MISSING, HASH_MISMATCH):
+        if self.binding in (MISSING, TYPE_MISMATCH, HASH_MISMATCH, DOMAIN_MISMATCH, UNHASHABLE):
             return True
         return self.binding == BOUND and not self.status_accepted
 
@@ -174,15 +183,19 @@ def _safe_equal(a: str, b: str) -> bool:
 
 
 class Verifier:
-    def __init__(self, keys: KeySet, site_key: str, skew_seconds: int = 60,
+    """``Verifier(keys, "example.com")``, or with a site key: ``Verifier(keys, "example.com",
+    site_key="fg_pub_...")``."""
+
+    def __init__(self, keys: KeySet, site: str, *, site_key: Optional[str] = None, skew_seconds: int = 60,
                  clock: Optional[Callable[[], float]] = None) -> None:
         self._keys = keys
-        self._site_key = site_key
+        self._site = normalize_site(site)
+        self._site_key = site_key or None
         self._skew = skew_seconds
         self._clock = clock or time.time
 
     def decode(self, token: str) -> VerifyResult:
-        """Check signature, version, time window and site key. Does not look at fields."""
+        """Check signature, version, time window, site and site key. Does not look at fields."""
         if not isinstance(token, str) or len(token) > MAX_TOKEN_LENGTH or token.count(".") != 1:
             return VerifyResult(False, "malformed")
         p64, s64 = token.split(".")
@@ -204,7 +217,7 @@ class Verifier:
         except InvalidSignature:
             return VerifyResult(False, "bad_signature")
         # From here on the payload is authentic.
-        if not _is_int(payload.get("v"), 1):
+        if not _is_int(payload.get("v"), 2):
             return VerifyResult(False, "bad_version", payload)
         iat, exp = payload.get("iat"), payload.get("exp")
         if not _is_int(iat) or not _is_int(exp):
@@ -214,9 +227,13 @@ class Verifier:
             return VerifyResult(False, "not_yet_valid", payload)
         if now >= exp + self._skew:
             return VerifyResult(False, "expired", payload)
-        sk = payload.get("sk")
-        if not isinstance(sk, str) or not _safe_equal(self._site_key, sk):
-            return VerifyResult(False, "site_key_mismatch", payload)
+        sd = payload.get("sd")
+        if not self._site or not isinstance(sd, str) or not _safe_equal(self._site, sd):
+            return VerifyResult(False, "site_mismatch", payload)
+        if self._site_key is not None:
+            sk = payload.get("sk")
+            if not isinstance(sk, str) or not _safe_equal(self._site_key, sk):
+                return VerifyResult(False, "site_key_mismatch", payload)
         if not isinstance(payload.get("f"), list):
             return VerifyResult(False, "malformed", payload)
         return VerifyResult(True, "ok", payload)
@@ -240,28 +257,50 @@ class Verifier:
             fv = _bind_field(entries, name, ftype, value, accept)
             verdicts[name] = fv
             if reason == "ok" and fv.is_problem():
-                reason = ("status_rejected" if fv.binding == BOUND
-                          else "field_missing" if fv.binding == MISSING else "hash_mismatch")
+                reason = _FIELD_REASON[fv.binding]
         return VerifyResult(reason == "ok", reason, base.payload, verdicts)
+
+
+_FIELD_REASON = {BOUND: "status_rejected", MISSING: "field_missing", TYPE_MISMATCH: "type_mismatch",
+                 HASH_MISMATCH: "hash_mismatch", DOMAIN_MISMATCH: "domain_mismatch", UNHASHABLE: "unhashable"}
 
 
 def _bind_field(entries: List[Any], name: str, ftype: str, value: str, accept: set) -> FieldVerdict:
     if value.strip() == "":
         return FieldVerdict(name, ftype, EMPTY)
-    h = email_hash(value) if ftype == "email" else value_hash(value)
-    if h is None:
-        # Email not hashable: a syntax error (local checks reject it) — binding skipped.
-        return FieldVerdict(name, ftype, UNHASHABLE)
-    same_name = False
+    domain: Optional[str] = None
+    if ftype == "email":
+        c = canonical_email(value)
+        if c is None:
+            # Not hashable (spec §2): never sent to the API, a syntax error in every mode.
+            return FieldVerdict(name, ftype, UNHASHABLE, None, ["syntax"], False)
+        h, domain = sha256_hex(c.canonical), c.domain
+    else:
+        h = value_hash(value)
+    same_name = same_type = same_hash = False
     for e in entries:
         if not isinstance(e, dict) or e.get("n") != name:
             continue
         same_name = True
+        # The type the API checked (`t`) must be the type the site declared for this field
+        # (spec §6): a verdict for an email does not cover a phone or URL field, whatever its hash.
+        et = e.get("t")
+        if not isinstance(et, str) or et != ftype:
+            continue
+        same_type = True
         eh = e.get("h")
         if not isinstance(eh, str) or not _safe_equal(eh.lower(), h):
             continue
+        if domain is not None:
+            # The token binds the domain the API checked (`d`, spec §2 step 3): googlemail.com
+            # and gmail.com share a hash but are different domains.
+            ed = e.get("d")
+            if not isinstance(ed, str) or not _safe_equal(ed.lower(), domain):
+                same_hash = True
+                continue
         status = e.get("s") if isinstance(e.get("s"), str) else "unknown"
         r = e.get("r")
         reasons = [x for x in r if isinstance(x, str)] if isinstance(r, list) else []
         return FieldVerdict(name, ftype, BOUND, status, reasons, status in accept)
-    return FieldVerdict(name, ftype, HASH_MISMATCH if same_name else MISSING)
+    return FieldVerdict(name, ftype, DOMAIN_MISMATCH if same_hash else HASH_MISMATCH if same_type
+                        else TYPE_MISMATCH if same_name else MISSING)

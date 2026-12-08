@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <title>FormGuard v2 fixture: one-line install, no key</title>
+  <style>form,div{max-width:28em;font-family:sans-serif;margin:2em 0} label{display:block;margin-top:1em} input{width:100%}</style>
+</head>
+<body>
+  <form id="contact" action="/submitted" method="post">
+    <label>E-post <input name="field_1"></label>
+    <label>Telefon <input type="tel" name="tel" data-formguard-country="SE"></label>
+    <label>Nyhetsbrev <input type="email" name="nl" class="no-check"></label>
+    <button type="submit" id="send">Skicka</button>
+  </form>
+  <form id="login" action="/login" method="post">
+    <label>User <input type="email" name="user"></label>
+    <label>Password <input type="password" name="pw"></label>
+  </form>
+  <div id="widget"><label>Email <input type="email" name="outside_email" id="outside"></label></div>
+  <script src="/dist/formguard.min.js" data-fields="input[name=field_1]=email; .no-check=off; [[=phone" defer></script>
+</body>
+</html>

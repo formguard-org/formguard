@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MESSAGES, TRANSLATIONS, messageFor, messageKey, orderReasons, checkFields } from '../dist/esm/index.js';
+import { MESSAGES, TRANSLATIONS, messageFor, messageKey, orderReasons } from '../dist/esm/index.js';
 
 const GEN = fileURLToPath(new URL('../../../spec/gen_messages.mjs', import.meta.url));
 const SPEC_PATH = new URL('../../../spec/messages.json', import.meta.url);
@@ -26,7 +26,7 @@ test('texts and reason map match the spec', { skip: !existsSync(SPEC_PATH) && 'o
 test('priority: typo with a suggestion first, without one last; unknown codes keep their order', () => {
   assert.deepEqual(orderReasons(['disposable', 'no_mx', 'typo_suspected'], true), ['typo_suspected', 'no_mx', 'disposable']);
   assert.deepEqual(orderReasons(['typo_suspected', 'disposable'], false), ['disposable', 'typo_suspected']);
-  assert.deepEqual(orderReasons(['zz', 'role_account', 'yy', 'blocklisted'], true), ['blocklisted', 'role_account', 'zz', 'yy']);
+  assert.deepEqual(orderReasons(['zz', 'free_provider', 'yy', 'no_mx'], true), ['no_mx', 'free_provider', 'zz', 'yy']);
 });
 
 test('messageFor: fallbacks, overrides, old keys, languages', () => {
@@ -37,10 +37,5 @@ test('messageFor: fallbacks, overrides, old keys, languages', () => {
   assert.equal(messageFor('phone', 'voip', null, { phone_voip: 'Old key' }), 'Old key');
   assert.equal(messageFor('phone', 'voip', null, { phone_voip: 'Old', phone_type: 'New' }), 'New');
   assert.equal(messageFor('email', 'typo_suspected', 'a@gmail.com', {}, 'nl-BE'), 'Bedoelde je a@gmail.com?');
-  assert.equal(messageFor('email', 'no_mx', null, {}, 'it'), MESSAGES.email_domain);
-});
-
-test('verify/checkFields: lang option', () => {
-  const d = checkFields([{ name: 'email', type: 'email', value: 'x@mailinator.com' }], { lang: 'de' });
-  assert.equal(d.field('email').message, TRANSLATIONS.de.email_disposable);
+  assert.equal(messageFor('email', 'no_mx', null, {}, 'ja'), MESSAGES.email_domain);
 });

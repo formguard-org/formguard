@@ -1,48 +1,58 @@
-export type FieldType = 'email' | 'phone' | 'url' | 'name';
+/** Field types FormGuard detects and sends: only what the API verifies. */
+export type FieldType = 'email' | 'phone' | 'url';
 export type Status = 'valid' | 'invalid' | 'risky' | 'unknown';
 
-/** Verdict for one field, local or merged with the API answer. */
+/** Verdict for one field: always the API's answer (the widget has no checks of its own). */
 export interface Verdict {
   status: Status;
   /** Reason codes from spec §5. Never shown to visitors. */
   reasons: string[];
   /** Corrected domain for typo_suspected (e.g. "gmail.com"), else null (spec §5). */
   suggestion: string | null;
-  /** Where the verdict came from. */
-  source: 'local' | 'api';
+  /** Always 'api'. */
+  source: 'api';
   /** True when this verdict blocks submission under the current rules and mode. */
   blocking: boolean;
+  /** True when the value is on the site's allow-list (`allow`): never blocks, no message. */
+  allowed?: boolean;
   details?: Record<string, unknown>;
 }
 
+// Site rules for `risky` reasons (open/spec/README.md §5, the one blocking table). An API
+// `invalid` always blocks and `valid`/`unknown` never do; these switches only decide which
+// `risky` reasons block. Defaults are the spec's: typo and premium-rate on, the rest off.
 export interface EmailRules {
-  blockDisposable: boolean;
-  blockRole: boolean;
-  blockFree: boolean;
-  blockGibberish: boolean;
-  /** Block on a suspected typo until the visitor accepts or edits (default false: suggest only). */
+  /** Block on a suspected typo until the visitor accepts the suggestion or edits (default on). */
   blockTypo: boolean;
+  /** Block an address on a parked domain (default off). */
+  blockParked: boolean;
+  /**
+   * @deprecated Ignored: `disposable` is an `invalid` reason on the API and always blocks
+   * (a site that has the API rate it `risky` blocks it with `rules.blockRisky`).
+   */
+  blockDisposable?: boolean;
+  /** @deprecated Ignored: `free_provider` is information and never blocks (spec §5). */
+  blockFree?: boolean;
 }
 export interface PhoneRules {
   /** ISO 3166-1 alpha-2 codes; empty = all allowed. */
   allowedCountries: string[];
   blockVoip: boolean;
+  /** Block premium-rate numbers (default on). */
+  blockPremiumRate: boolean;
 }
 export interface UrlRules {
-  /** Block when the API says the site does not resolve / respond. */
+  /** Block when the API could not reach the site (default off). */
   blockUnreachable: boolean;
-}
-export interface NameRules {
-  blockUrl: boolean;
-  blockProfanity: boolean;
-  blockGibberish: boolean;
-  blockTooShort: boolean;
+  /** Block a parked domain (default off). */
+  blockParked: boolean;
 }
 export interface Rules {
   email: EmailRules;
   phone: PhoneRules;
   url: UrlRules;
-  name: NameRules;
+  /** Block a `risky` reason that has no rule above (one the API adds later). Default off. */
+  blockRisky: boolean;
 }
 
 export type Messages = Record<string, string>;
@@ -60,14 +70,24 @@ export interface BlockDetail {
   monitor: boolean;
 }
 
+/** Field mapping value for `fields`: a type, or `off` to leave the field alone. */
+export type FieldMapping = FieldType | 'off';
+
 export interface Config {
+  /** Optional site key (later paid features). Without it the API identifies the site by Origin. */
   siteKey: string;
-  /** API base, default https://api.formguard.org. Empty string disables API calls. */
+  /** API base, default https://api.formguard.org. (Empty string: no API calls; tests only.) */
   api: string;
+  /**
+   * `monitor`: show nothing and never block in the browser. Only the browser's behaviour depends
+   * on it; nothing security-relevant does (the site's server verifies the token and applies its
+   * own, current mode). A page cached under one mode keeps that behaviour until the cache expires.
+   */
   mode: 'active' | 'monitor';
   rules: Rules;
-  /** Language code (en, nl, de, fr, es) or messages override: { en: {...}, nl: {...} } or flat. */
+  /** `auto` (default: <html lang>, then navigator.languages, then en) or a language code. */
   lang: string;
+  /** Messages override: { en: {...}, nl: {...} } or flat { key: text }. */
   messages: Record<string, Messages> | Messages;
   /** API timeout in ms (spec: 2.5 s). */
   timeout: number;
@@ -75,6 +95,29 @@ export interface Config {
   signals: boolean;
   /** Base URL for lazy chunks (IIFE build); defaults to the directory of the script. */
   chunkBase: string;
+  /** CSS selector -> field type (or `off`). Wins over auto-detection; data-formguard wins over it. */
+  fields: Record<string, FieldMapping>;
+  /** CSS selector -> `on` | `off` for whole forms. data-formguard on the form wins over it. */
+  forms: Record<string, 'on' | 'off'>;
+  /**
+   * The site's allow-list: an allowed value never blocks and shows no message (it is still
+   * sent to the API). `domains`: email domains (A-label, lowercase; subdomains included).
+   * `url`: optional same-origin URL asked, only for a field about to block, whether its binding
+   * hash (spec §2 email hash, §3 value hash) is allowed: POST `{"hash"}` -> `{"allowed": bool}`.
+   * Anything but a 200 with a boolean `allowed` within `timeout` (error, rate limit, a security
+   * plugin's 401) is "unknown": the field then shows nothing and does not block in the browser
+   * (fail open; the site's server still decides). Unknown answers are not cached.
+   * `hashes`: binding hashes listed inline (visible in the page: prefer `url` for personal data).
+   */
+  allow: { domains: string[]; hashes: string[]; url: string };
+  /**
+   * Optional same-origin URL: when a submit is stopped in active mode, the script posts
+   * `{token, form, fields}` there (fire-and-forget), so the site's own log can show it. The
+   * WordPress plugin sets it. Empty (default): no report.
+   */
+  report: string;
+  /** Show the debug view (also `?formguard-debug` in the page URL). */
+  debug: boolean;
   on: {
     result?: (d: ResultDetail) => void;
     block?: (d: BlockDetail) => void;
@@ -82,6 +125,6 @@ export interface Config {
 }
 
 export type PartialConfig = Partial<Omit<Config, 'rules' | 'on'>> & {
-  rules?: { [K in keyof Rules]?: Partial<Rules[K]> };
+  rules?: { [K in Exclude<keyof Rules, 'blockRisky'>]?: Partial<Rules[K]> } & { blockRisky?: boolean };
   on?: Config['on'];
 };

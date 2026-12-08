@@ -55,7 +55,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
       await page.goto(`${BASE}/fg-banner/index.html`);
       await page.evaluate(() => document.fonts.ready);
       await page.click('#email');
-      await page.type('#email', 'jan@gmial.com', { delay: 30 });
+      await page.type('#email', 'john@gmial.com', { delay: 30 });
       await page.press('#email', 'Tab');
       await page.waitForSelector('.fg-msg button', { timeout: 10000 });
       await page.evaluate(() => document.activeElement && document.activeElement.blur());

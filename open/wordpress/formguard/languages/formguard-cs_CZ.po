@@ -1,0 +1,339 @@
+# GENERATED — edit open/spec/messages.json, then run `node open/spec/gen_messages.mjs`.
+# Admin strings: edit open/wordpress/i18n/admin.json, then run the same command.
+# FormGuard, cs_CZ: the visitor messages and the welcome/connect admin strings;
+# other admin screens stay English until a full translation lands.
+msgid ""
+msgstr ""
+"Project-Id-Version: FormGuard\n"
+"Last-Translator: FormGuard <https://formguard.org>\n"
+"Language-Team: FormGuard <https://formguard.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: cs_CZ\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"X-Domain: formguard\n"
+
+#. translators: {suggestion} is replaced by the corrected email address, e.g. john@gmail.com. Keep {suggestion} untranslated.
+#: includes/Messages.php (email_typo)
+msgid "Did you mean {suggestion}?"
+msgstr "Měli jste na mysli {suggestion}?"
+
+#: includes/Messages.php (email_syntax)
+msgid "Please enter an email address like name@example.com."
+msgstr "Zadejte e-mailovou adresu ve tvaru jmeno@priklad.cz."
+
+#: includes/Messages.php (email_disposable)
+msgid "This looks like a temporary inbox. Please use an address you’ll keep, so our reply reaches you."
+msgstr "Vypadá to na dočasnou schránku. Použijte adresu, kterou si ponecháte, aby vás naše odpověď zastihla."
+
+#: includes/Messages.php (email_free)
+msgid "This form needs a work email address. Please use the one from your company."
+msgstr "Tento formulář vyžaduje pracovní e-mailovou adresu. Použijte prosím adresu vaší firmy."
+
+#: includes/Messages.php (email_gibberish)
+msgid "Please double-check this email address."
+msgstr "Zkontrolujte prosím tuto e-mailovou adresu ještě jednou."
+
+#: includes/Messages.php (email_domain)
+msgid "This address can’t receive email. Please check the part after the @."
+msgstr "Na tuto adresu nelze doručit e-mail. Zkontrolujte část za znakem @."
+
+#: includes/Messages.php (phone_invalid)
+msgid "Please check this phone number. From abroad? Start with your country code, e.g. +44."
+msgstr "Zkontrolujte prosím toto telefonní číslo. Ze zahraničí? Začněte předvolbou země, např. +421."
+
+#: includes/Messages.php (phone_country)
+msgid "Sorry, this form doesn’t accept phone numbers from this country."
+msgstr "Tento formulář bohužel nepřijímá telefonní čísla z této země."
+
+#: includes/Messages.php (phone_type)
+msgid "Please enter a mobile or landline number."
+msgstr "Zadejte číslo mobilu nebo pevné linky."
+
+#: includes/Messages.php (url_invalid)
+msgid "Please enter a web address like example.com."
+msgstr "Zadejte webovou adresu ve tvaru priklad.cz."
+
+#: includes/Messages.php (url_unreachable)
+msgid "This website could not be reached. Please check the address."
+msgstr "Tento web není dostupný. Zkontrolujte adresu."
+
+#: includes/Messages.php (url_parked)
+msgid "This website doesn’t seem to be in use. Please check the address."
+msgstr "Tento web se zdá být nepoužívaný. Zkontrolujte adresu."
+
+#: includes/Messages.php (url_private)
+msgid "Please enter a public web address."
+msgstr "Zadejte veřejnou webovou adresu."
+
+#: includes/Messages.php (retry)
+msgid "We couldn’t check this field yet. Please wait a moment and submit again."
+msgstr "Toto pole se nám zatím nepodařilo zkontrolovat. Chvíli počkejte a odešlete formulář znovu."
+
+#: includes/Messages.php (generic)
+msgid "Please check this field."
+msgstr "Zkontrolujte prosím toto pole."
+
+#: formguard.php
+msgid "Checks email, phone and URL fields in your forms through the free FormGuard API when the visitor leaves a field, and verifies the result on your server. Visitors get a fixable inline message instead of being blocked. Free, no sign-up: one click switches it on."
+msgstr "Kontroluje pole pro e-mail, telefon a URL ve vašich formulářích přes bezplatné API FormGuard, když návštěvník opustí pole, a ověřuje výsledek na vašem serveru. Návštěvníci dostanou zprávu, kterou mohou opravit, místo zablokování. Zdarma, bez registrace: zapne se jedním kliknutím."
+
+#: includes/Admin/Welcome.php
+msgid "Welcome to FormGuard"
+msgstr "Vítejte ve FormGuard"
+
+#: includes/Admin/Welcome.php
+msgid "FormGuard checks the email, phone and web address fields of your forms through the free FormGuard API, and shows visitors a message they can fix. It is free, also for shops and businesses; no account or payment is needed."
+msgstr "FormGuard kontroluje pole pro e-mail, telefon a webovou adresu ve vašich formulářích přes bezplatné API FormGuard a zobrazuje návštěvníkům zprávu, kterou mohou opravit. Je zdarma, i pro obchody a firmy; není potřeba účet ani platba."
+
+#: includes/Admin/Welcome.php
+msgid "FormGuard is off until you switch it on."
+msgstr "FormGuard je vypnutý, dokud ho nezapnete."
+
+#: includes/Admin/Welcome.php
+msgid "Until then it checks no forms and sends nothing anywhere."
+msgstr "Do té doby nekontroluje žádné formuláře a nikam nic neposílá."
+
+#: includes/Admin/Welcome.php
+msgid "Not now"
+msgstr "Teď ne"
+
+#: includes/Admin/Welcome.php
+msgid "What is sent to the FormGuard API (api.formguard.org):"
+msgstr "Co se odesílá do API FormGuard (api.formguard.org):"
+
+#. translators: %s: this site's domain
+#: includes/Admin/Welcome.php
+msgid "When you click the button: nothing about you or your visitors. This site downloads FormGuard's public signing keys (then and once a day) and switches the checks on; there is no account and no key. The API recognises this site by its domain (%s)."
+msgstr "Když kliknete na tlačítko: nic o vás ani o vašich návštěvnících. Tento web stáhne veřejné podpisové klíče FormGuard (hned a pak jednou denně) a zapne kontroly; není žádný účet ani klíč. API pozná tento web podle jeho domény (%s)."
+
+#: includes/Admin/Welcome.php
+msgid "When visitors fill in your forms, their browser sends: the domain of the email address and a one-way hash of the address (never the address itself), phone numbers and web addresses typed into the form, the names and types of those fields, the page address and basic browser signals (you can turn the signals off in the settings). Like any web request, it also carries the visitor's IP address and browser headers."
+msgstr "Když návštěvníci vyplňují vaše formuláře, jejich prohlížeč odešle: doménu e-mailové adresy a jednosměrný hash adresy (nikdy adresu samotnou), telefonní čísla a webové adresy zadané do formuláře, názvy a typy těchto polí, adresu stránky a základní signály prohlížeče (signály můžete vypnout v nastavení). Jako každý webový požadavek obsahuje také IP adresu návštěvníka a hlavičky prohlížeče."
+
+#: includes/Admin/Welcome.php
+msgid "Never sent: names, message text, passwords and payment fields."
+msgstr "Nikdy se neodesílá: jména, text zpráv, hesla a platební pole."
+
+#: includes/Admin/Welcome.php
+msgid "Privacy policy"
+msgstr "Zásady ochrany soukromí"
+
+#: includes/Admin/Welcome.php
+msgid "What data FormGuard handles"
+msgstr "Jaká data FormGuard zpracovává"
+
+#: includes/Admin/Welcome.php
+msgid "Terms"
+msgstr "Podmínky"
+
+#: includes/Admin/Welcome.php
+msgid "Switch on free protection"
+msgstr "Zapnout bezplatnou ochranu"
+
+#: includes/Admin/SettingsPage.php
+msgid "Protection"
+msgstr "Ochrana"
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard now asks visitors to fix invalid entries before the form is sent."
+msgstr "Zapnuto. FormGuard teď žádá návštěvníky, aby před odesláním formuláře opravili neplatné údaje."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched off. FormGuard no longer checks your forms and sends nothing to the API."
+msgstr "Vypnuto. FormGuard už nekontroluje vaše formuláře a nic neodesílá do API."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switching off stops all form checks until you switch FormGuard on again."
+msgstr "Vypnutí zastaví všechny kontroly formulářů, dokud FormGuard znovu nezapnete."
+
+#: includes/Admin/SettingsPage.php
+msgid "Until then it checks no forms and sends nothing anywhere. Switching on is free; no account or payment is needed."
+msgstr "Do té doby nekontroluje žádné formuláře a nikam nic neposílá. Zapnutí je zdarma; není potřeba účet ani platba."
+
+#: includes/Admin/SettingsPage.php
+msgid "You can prepare the settings below now; they take effect once you switch FormGuard on."
+msgstr "Nastavení níže si můžete připravit už teď; začnou platit po zapnutí FormGuardu."
+
+#: includes/Admin/Notice.php
+msgid "It checks your forms' email, phone and web address fields through the free FormGuard API. Nothing is sent until you click the button; after that, visitors' browsers send the email domain and a one-way hash of the address (never the address itself), phone numbers, web addresses, the page address, the visitor's IP address and basic browser information."
+msgstr "Kontroluje pole pro e-mail, telefon a webovou adresu ve vašich formulářích přes bezplatné API FormGuard. Nic se neodešle, dokud nekliknete na tlačítko; poté prohlížeče návštěvníků odesílají doménu e-mailu a jednosměrný hash adresy (nikdy adresu samotnou), telefonní čísla, webové adresy, adresu stránky, IP adresu návštěvníka a základní informace o prohlížeči."
+
+#: includes/Admin/Notice.php
+msgid "Details"
+msgstr "Podrobnosti"
+
+#: includes/Admin/Notice.php
+msgid "Dismiss for 7 days"
+msgstr "Skrýt na 7 dní"
+
+#. translators: %s: this site's domain
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard checks your forms through the FormGuard API, for %s."
+msgstr "Zapnuto. FormGuard kontroluje vaše formuláře přes API FormGuard pro %s."
+
+#: includes/Admin/SettingsPage.php
+msgid "Field mapping (browser)"
+msgstr "Mapování polí (prohlížeč)"
+
+#: includes/Admin/SettingsPage.php
+msgid "Only if a field is not recognised or should be left alone. One per line as CSS selector = email, phone, url or off, e.g. input[name=contact_mail] = email or #newsletter-email = off. Add ?formguard-debug to a page address to see what is detected."
+msgstr "Jen pokud pole není rozpoznáno nebo se má vynechat. Jedno na řádek jako CSS selektor = email, phone, url nebo off, např. input[name=contact_mail] = email nebo #newsletter-email = off. Přidejte ?formguard-debug k adrese stránky a uvidíte, co je rozpoznáno."
+
+#: includes/Admin/SettingsPage.php
+msgid "Skip forms (browser)"
+msgstr "Přeskočit formuláře (prohlížeč)"
+
+#: includes/Admin/SettingsPage.php
+msgid "CSS selectors of forms the browser script should leave alone, one per line, e.g. #search-form."
+msgstr "CSS selektory formulářů, které má skript v prohlížeči vynechat, jeden na řádek, např. #search-form."
+
+#: includes/Admin/SettingsPage.php
+msgid "Language"
+msgstr "Jazyk"
+
+#: includes/Admin/SettingsPage.php
+msgid "Messages shown in"
+msgstr "Zprávy zobrazené v jazyce"
+
+#: includes/Admin/SettingsPage.php
+msgid "Automatic: the site language, else the visitor's browser language"
+msgstr "Automaticky: jazyk webu, jinak jazyk prohlížeče návštěvníka"
+
+#: includes/Admin/SettingsPage.php
+msgid "Switch off"
+msgstr "Vypnout"
+
+#. translators: %s: date
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. Until %s FormGuard only logs what it would block; from then on, visitors are asked to fix invalid entries."
+msgstr "Zapnuto. Do %s FormGuard jen zaznamenává, co by zablokoval; potom budou návštěvníci požádáni o opravu neplatných údajů."
+
+#: includes/Admin/SettingsPage.php
+msgid "Switched on. FormGuard only logs what it would block (monitor mode) and lets every submission through."
+msgstr "Zapnuto. FormGuard jen zaznamenává, co by zablokoval (režim sledování), a propustí každé odeslání."
+
+#: includes/Admin/SettingsPage.php
+msgid "Submissions are accepted without a check: FormGuard never stops a form because of its own outage."
+msgstr "Odeslání se přijmou bez kontroly: FormGuard nikdy nezastaví formulář kvůli vlastnímu výpadku."
+
+#: includes/Admin/SettingsPage.php
+msgid "Values that are certainly wrong (a domain that does not exist or cannot receive mail, a disposable address) are always blocked. The options below decide about doubtful ones."
+msgstr "Hodnoty, které jsou jistě chybné (doména, která neexistuje nebo nemůže přijímat e-maily, jednorázová adresa), se blokují vždy. Možnosti níže rozhodují o sporných hodnotách."
+
+#: includes/Admin/SettingsPage.php
+msgid "Also block other doubtful values"
+msgstr "Blokovat i další sporné hodnoty"
+
+#: includes/Admin/SettingsPage.php
+msgid "They help us tell real browsers from automated scripts; no check result depends on them. Only sent while FormGuard is switched on. The signals are: time zone, browser language(s), screen width and height, pixel ratio, number of CPU cores, device memory and touch support. No canvas or audio fingerprinting. Turn this off and the browser script sends none of them; the checks work the same."
+msgstr "Pomáhají nám rozlišit skutečné prohlížeče od automatických skriptů; žádný výsledek kontroly na nich nezávisí. Odesílají se jen, když je FormGuard zapnutý. Signály jsou: časové pásmo, jazyk(y) prohlížeče, šířka a výška obrazovky, poměr pixelů, počet jader procesoru, paměť zařízení a podpora dotyku. Žádný otisk canvas ani audio. Když tuto volbu vypnete, skript v prohlížeči neodešle žádný z nich; kontroly fungují stejně."
+
+#: includes/Admin/Notice.php
+msgid "FormGuard is in monitor mode."
+msgstr "FormGuard je v režimu sledování."
+
+#. translators: %s: date
+#: includes/Admin/Notice.php
+msgid "Until %s it checks email, phone and web address fields, logs what it would have blocked, and lets every submission through. After that it starts asking visitors to fix invalid entries. You can review the log and choose the mode at any time."
+msgstr "Do %s kontroluje pole pro e-mail, telefon a webovou adresu, zaznamenává, co by zablokoval, a propustí každé odeslání. Potom začne návštěvníky žádat o opravu neplatných údajů. Protokol si můžete prohlédnout a režim zvolit kdykoli."
+
+#: includes/Admin/Notice.php
+msgid "Choose mode"
+msgstr "Zvolit režim"
+
+#: includes/Admin/Notice.php
+msgid "View log"
+msgstr "Zobrazit protokol"
+
+#: includes/Admin/Notice.php
+msgid "Dismiss"
+msgstr "Zavřít"
+
+#: includes/Admin/Notice.php
+msgid "FormGuard is now active."
+msgstr "FormGuard je teď aktivní."
+
+#: includes/Admin/Notice.php
+msgid "The monitor period has ended: visitors are now asked to fix invalid entries before the form is sent. Every decision is in the log."
+msgstr "Období sledování skončilo: návštěvníci jsou teď žádáni, aby před odesláním formuláře opravili neplatné údaje. Každé rozhodnutí je v protokolu."
+
+#: includes/Admin/MessageLabels.php
+msgid "Email: probable typo, no suggestion available"
+msgstr "E-mail: pravděpodobný překlep, bez návrhu"
+
+#: includes/Admin/LogPage.php
+msgid "Not checked: no answer from the API"
+msgstr "Nezkontrolováno: API neodpovědělo"
+
+#: includes/Admin/LogPage.php
+msgid "Rated valid by the API"
+msgstr "API vyhodnotilo jako platné"
+
+#: includes/Admin/LogPage.php
+msgid "Rated invalid by the API"
+msgstr "API vyhodnotilo jako neplatné"
+
+#: includes/Admin/LogPage.php
+msgid "Rated doubtful by the API"
+msgstr "API vyhodnotilo jako sporné"
+
+#: includes/Admin/LogPage.php
+msgid "Not rated by the API"
+msgstr "API nevyhodnotilo"
+
+#. translators: 1: form plugin name, 2: form id
+#: includes/Admin/LogPage.php
+msgid "%1$s, form %2$s"
+msgstr "%1$s, formulář %2$s"
+
+#. translators: 1: "WordPress comments", 2: post id
+#: includes/Admin/LogPage.php
+msgid "%1$s, post %2$s"
+msgstr "%1$s, příspěvek %2$s"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce checkout"
+msgstr "Pokladna WooCommerce"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce Checkout block (not supported)"
+msgstr "Blok pokladny WooCommerce (nepodporováno)"
+
+#: includes/Admin/LogPage.php
+msgid "WooCommerce registration"
+msgstr "Registrace WooCommerce"
+
+#: includes/Privacy.php
+msgid "This site uses FormGuard to check the email address, phone number and web address fields of its forms for mistakes, such as a misspelt email provider."
+msgstr "Tento web používá FormGuard ke kontrole polí pro e-mailovou adresu, telefonní číslo a webovou adresu ve svých formulářích, zda neobsahují chyby, například překlep v názvu poskytovatele e-mailu."
+
+#: includes/Privacy.php
+msgid "Form fields are checked by the FormGuard check service while you fill them in; this site's server confirms the result when you send the form. A record of checks that found a problem is kept in this site's own database for a limited time: the time, the form, the field name and type, the result, the email domain and a shortened address (for example j***@example.com), a shortened phone number, the host of a web address, and a one-way hash of the value. Full email addresses are not stored in this record."
+msgstr "Pole formulářů kontroluje kontrolní služba FormGuard během vyplňování; server tohoto webu výsledek potvrdí při odeslání formuláře. Záznam kontrol, které našly problém, se po omezenou dobu uchovává ve vlastní databázi tohoto webu: čas, formulář, název a typ pole, výsledek, doména e-mailu a zkrácená adresa (například j***@example.com), zkrácené telefonní číslo, hostitel webové adresy a jednosměrný hash hodnoty. Celé e-mailové adresy se v tomto záznamu neukládají."
+
+#: includes/Privacy.php
+msgid "When you fill in a form, your browser sends the following to the FormGuard check service (formguard.org): the domain of your email address and a one-way hash of the address (never the address itself), the phone numbers and web addresses you enter, the names and types of those form fields, and the address of the page. Like any request on the web, it also carries your IP address and the usual browser headers (such as browser type, language and the referring page)."
+msgstr "Když vyplňujete formulář, váš prohlížeč odešle kontrolní službě FormGuard (formguard.org): doménu vaší e-mailové adresy a jednosměrný hash adresy (nikdy adresu samotnou), telefonní čísla a webové adresy, které zadáte, názvy a typy těchto polí a adresu stránky. Jako každý požadavek na webu obsahuje také vaši IP adresu a obvyklé hlavičky prohlížeče (například typ prohlížeče, jazyk a odkazující stránku)."
+
+#: includes/Privacy.php
+msgid "It also sends basic browser signals (time zone, languages, screen size and similar device details), which help FormGuard tell real browsers from automated scripts; no check result depends on them."
+msgstr "Odesílá také základní signály prohlížeče (časové pásmo, jazyky, velikost obrazovky a podobné údaje o zařízení), které pomáhají FormGuardu rozlišit skutečné prohlížeče od automatických skriptů; žádný výsledek kontroly na nich nezávisí."
+
+#. translators: 1: privacy policy URL, 2: terms URL
+#: includes/Privacy.php
+msgid "Message text is never sent. See the <a href=\"%1$s\">FormGuard privacy policy</a> and <a href=\"%2$s\">terms</a>."
+msgstr "Text zpráv se nikdy neodesílá. Viz <a href=\"%1$s\">zásady ochrany osobních údajů FormGuard</a> a <a href=\"%2$s\">podmínky</a>."
+
+#: includes/Admin/SettingsPage.php
+msgid "Email, phone and URL fields are found by their type, and for plain text fields by their name or label; no per-form setup is needed."
+msgstr "Pole pro e-mail, telefon a URL se rozpoznávají podle typu, běžná textová pole podle názvu nebo popisku; pro jednotlivé formuláře není třeba nic nastavovat."
+
+#: includes/Admin/SettingsPage.php
+msgid "Two-letter country codes, comma separated. Empty = all countries. Applied by the browser script only: a submission without it is not held to this list."
+msgstr "Dvoupísmenné kódy zemí oddělené čárkami. Prázdné = všechny země. Uplatňuje jen skript v prohlížeči: odeslání bez tohoto skriptu se s tímto seznamem neporovnává."
+
+#: includes/Admin/LogPage.php
+msgid "Stopped in the browser"
+msgstr "Zastaveno v prohlížeči"

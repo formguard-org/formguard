@@ -135,15 +135,35 @@ function makeEnv() {
 {
   const { ctx, calls, fakeWindow } = makeEnv();
   try {
-    ctx.runCode({ siteKey: 'fg_pub_ABCDEFGHIJKLMNOP', mode: 'active', lang: 'de', signals: true,
-      blockDisposable: true, blockRole: false, blockFree: true, allowedCountries: 'nl,be' });
+    ctx.runCode({ mode: 'active', lang: 'de', signals: true,
+      fieldMap: [{ selector: ' input[name=e] ', type: 'email' }, { selector: '#tel', type: 'phone' }],
+      formMap: [{ selector: '#login', state: 'off' }],
+      blockTypo: false, blockVoip: true, blockParkedUrl: true, allowedCountries: 'nl,be' });
     ok('template code runs with permission-enforcing APIs');
-    check(fakeWindow.formguard?.siteKey === 'fg_pub_ABCDEFGHIJKLMNOP' && fakeWindow.formguard.lang === 'de',
-      'window.formguard set: ' + JSON.stringify(fakeWindow.formguard));
+    const fg = fakeWindow.formguard || {};
+    check(!('siteKey' in fg) && fg.lang === 'de' &&
+      JSON.stringify(fg.fields) === '{"input[name=e]":"email","#tel":"phone"}' &&
+      JSON.stringify(fg.forms) === '{"#login":"off"}',
+      'window.formguard set (no siteKey, fields, forms, lang): ' + JSON.stringify(fg));
+    check(JSON.stringify(fg.rules) === JSON.stringify({
+      email: { blockTypo: false, blockParked: false },
+      phone: { allowedCountries: ['NL', 'BE'], blockPremiumRate: true, blockVoip: true },
+      url: { blockUnreachable: false, blockParked: true }, blockRisky: false }),
+    'rules are the spec §5 risky rules (unset checkboxes keep their defaults): ' + JSON.stringify(fg.rules));
+    const ruleParams = params.flatMap((p) => p.subParams || []).filter((p) => p.type === 'CHECKBOX' && p.name !== 'signals');
+    check(JSON.stringify(Object.fromEntries(ruleParams.map((p) => [p.name, p.defaultValue]))) === JSON.stringify({
+      blockTypo: true, blockParked: false, blockPremiumRate: true,
+      blockVoip: false, blockUnreachable: false, blockParkedUrl: false, blockRisky: false }),
+    'rule checkboxes and defaults match spec §5 (typo + premium_rate on, the rest off)');
     check(calls.gtmOnSuccess?.length === 1, 'gtmOnSuccess called once');
-    fakeWindow.formguard = { siteKey: 'page-config' };
-    ctx.runCode({ siteKey: 'fg_pub_ABCDEFGHIJKLMNOP' });
-    check(fakeWindow.formguard.siteKey === 'page-config', 'an existing window.formguard is not overwritten');
+    fakeWindow.formguard = { lang: 'page-config' };
+    ctx.runCode({});
+    check(fakeWindow.formguard.lang === 'page-config', 'an existing window.formguard is not overwritten');
+    delete fakeWindow.formguard;
+    ctx.runCode({});
+    check(fakeWindow.formguard?.lang === 'auto' && !('fields' in fakeWindow.formguard) &&
+      !('forms' in fakeWindow.formguard) && calls.gtmOnSuccess?.length === 3,
+      'no settings at all (empty data) still configures and loads: ' + JSON.stringify(fakeWindow.formguard));
   } catch (e) {
     bad('template code: ' + e.message);
   }
@@ -189,10 +209,13 @@ for (const s of tests.scenarios) {
 
 // ---------------------------------------------------------------- 5. validators
 const flat = [];
-const walk = (ps) => ps.forEach((p) => { flat.push(p); if (p.subParams) walk(p.subParams); });
+const walk = (ps) => ps.forEach((p) => {
+  flat.push(p);
+  if (p.subParams) walk(p.subParams);
+  if (p.simpleTableColumns) walk(p.simpleTableColumns.map((c) => ({ ...c, name: p.name + '.' + c.name })));
+});
 walk(params);
 const samples = {
-  siteKey: { good: ['fg_pub_ABCDEFGHIJKLMNOP', 'fg_pub_' + 'a'.repeat(64), 'fg_pub_AbC-12_xyzxyzxyzx'], bad: ['', 'fg_pub_short', 'fg_sec_ABCDEFGHIJKLMNOP', 'fg_pub_ABCDEFGHIJKLMNOP<script>'] },
   allowedCountries: { good: ['', 'NL', 'nl, be', 'NL BE DE', ' nl ,be '], bad: ['NLD', 'N', 'nl;be', 'nl,'] },
 };
 for (const p of flat) {
@@ -205,8 +228,24 @@ for (const p of flat) {
   }
 }
 const names = flat.map((p) => p.name);
-for (const n of ['siteKey', 'mode', 'lang', 'signals', 'blockDisposable', 'blockRole', 'blockFree'])
+for (const n of ['mode', 'lang', 'signals', 'fieldMap', 'formMap', 'allowedCountries', 'blockTypo', 'blockParked',
+  'blockPremiumRate', 'blockVoip', 'blockUnreachable', 'blockParkedUrl', 'blockRisky'])
   check(names.includes(n), `parameter ${n}`);
-
+check(!names.some((n) => /site.?key/i.test(n)), 'no site key parameter');
+check(!names.includes('blockDisposable') && !names.includes('blockFree'), 'no v1 blockDisposable / blockFree parameters');
+check(!names.includes('blockRole') && !names.includes('blockGibberish'), 'no role / gibberish parameters (the API never sees the part before the @)');
+// keyless: the tag must work with nothing filled in, so no top-level parameter may be required
+const required_ = flat.filter((p) => !p.name.includes('.') && (p.valueValidators || []).some((v) => v.type === 'NON_EMPTY'));
+check(required_.length === 0, `no required parameters (got ${required_.map((p) => p.name)})`);
+const byName = Object.fromEntries(flat.map((p) => [p.name, p]));
+const langValues = (byName.lang?.selectItems || []).map((x) => x.value);
+check(byName.lang?.defaultValue === 'auto' &&
+  JSON.stringify(langValues) === JSON.stringify(['auto', 'en', 'nl', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'sv', 'da', 'nb', 'fi', 'cs']),
+  `lang select: default auto + 13 languages (${langValues})`);
+const colValues = (n) => (byName[n]?.selectItems || []).map((x) => x.value).join(',');
+check(byName.fieldMap?.type === 'SIMPLE_TABLE' && colValues('fieldMap.type') === 'email,phone,url,off',
+  'fieldMap table: selector + type (email, phone, url, off)');
+check(byName.formMap?.type === 'SIMPLE_TABLE' && colValues('formMap.state') === 'on,off',
+  'formMap table: selector + state (on, off)');
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

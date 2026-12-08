@@ -1,6 +1,6 @@
 <?php
 /**
- * Fluent Forms: email, phone (Pro) and url fields, and the name field (local name checks). Errors are returned from
+ * Fluent Forms: email, phone (Pro) and url fields. Errors are returned from
  * `fluentform/validate_input_item_{element}`, which Fluent Forms shows under the field
  * (FormValidationService::validateSubmission, Fluent Forms 6.x).
  *
@@ -33,7 +33,6 @@ class FluentForms extends Integration {
 		'input_email' => 'email',
 		'phone'       => 'phone',
 		'input_url'   => 'url',
-		'input_name'  => 'name',
 	);
 
 	/**
@@ -142,13 +141,8 @@ class FluentForms extends Integration {
 		if ( null === $type || '' === $name || ! empty( $error ) || ! empty( $errors[ $name ] ) ) {
 			return $error; // Fluent Forms already reported a problem (required, its own format check).
 		}
-		$data = $this->data();
-		if ( 'name' === $type ) {
-			// The name container: array( first_name, middle_name, last_name ).
-			$value = self::name_value( $data[ $name ] ?? ( $formData[ $name ] ?? '' ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase
-		} else {
-			$value = isset( $data[ $name ] ) && is_string( $data[ $name ] ) ? $data[ $name ] : ( $formData[ $name ] ?? '' ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase
-		}
+		$data  = $this->data();
+		$value = isset( $data[ $name ] ) && is_string( $data[ $name ] ) ? $data[ $name ] : ( $formData[ $name ] ?? '' ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase
 		$token = Engine::clean_token( $data['formguard_token'] ?? '' );
 		$out   = $this->check( self::form_id( $form ), array( new Field( $name, $type, is_scalar( $value ) ? (string) $value : '' ) ), $token );
 		if ( isset( $out[ $name ] ) && $out[ $name ]->blocks() ) {

@@ -23,6 +23,12 @@ class Log {
 	const DB_VERSION_KEY = 'formguard_db_version';
 	const ALLOW_CLICKS   = 'formguard_allow_clicks';
 	const STATS_DAYS     = 30;
+	/** Most rows kept: older rows beyond it are deleted, whatever their age (log-size limit). */
+	const MAX_ROWS = 50000;
+	/** The row cap is also applied after every CAP_EVERY inserts, not only by the daily cron. */
+	const CAP_EVERY = 1000;
+	/** Inserts since the last cap (not autoloaded; insert ids are not consecutive on every host). */
+	const INSERTS_OPTION = 'formguard_log_inserts';
 
 	/**
 	 * Table name.
@@ -85,7 +91,18 @@ class Log {
 		global $wpdb;
 		$row = self::row( $o, $integration, $form_id );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table, write-only.
-		$wpdb->insert( self::table(), $row );
+		if ( ! $wpdb->insert( self::table(), $row ) ) {
+			return;
+		}
+		// A flood between two daily prunes cannot grow the table far past the cap. A counter,
+		// not insert_id % CAP_EVERY: with auto_increment_increment > 1 (replication, Galera)
+		// the ids may never hit a multiple of CAP_EVERY.
+		$n = (int) get_option( self::INSERTS_OPTION, 0 ) + 1;
+		if ( $n >= self::CAP_EVERY ) {
+			$n = 0;
+			self::cap_rows();
+		}
+		update_option( self::INSERTS_OPTION, $n, false );
 	}
 
 	/**
@@ -97,7 +114,12 @@ class Log {
 	 * @return array
 	 */
 	public static function row( Outcome $o, $integration, $form_id ) {
-		$f     = $o->field;
+		$f = $o->field;
+		if ( is_array( $o->reported ) ) {
+			// Reported by the browser script: only the token's binding hash and email domain.
+			$dom = 'email' === $f->type ? (string) $o->reported['domain'] : '';
+			return self::assemble( $o, $integration, $form_id, $dom, '' !== $dom ? '***@' . $dom : '***', (string) $o->reported['hash'] );
+		}
 		$value = (string) Email::trim( $f->value );
 		$hash  = Hash::forField( $f->type, $value );
 		$dom   = '';
@@ -107,6 +129,22 @@ class Log {
 			$asc = Email::domain( $value );
 			$dom = null !== $asc ? $asc : $dom;
 		}
+		return self::assemble( $o, $integration, $form_id, $dom, self::mask( $f->type, $value ), null === $hash ? '' : $hash );
+	}
+
+	/**
+	 * Assemble the stored row.
+	 *
+	 * @param Outcome $o           Outcome.
+	 * @param string  $integration Integration id.
+	 * @param string  $form_id     Form id.
+	 * @param string  $dom         Email domain.
+	 * @param string  $masked      Masked value.
+	 * @param string  $hash        Value hash ('' when none).
+	 * @return array
+	 */
+	private static function assemble( Outcome $o, $integration, $form_id, $dom, $masked, $hash ) {
+		$f = $o->field;
 		return array(
 			'created_at'   => gmdate( 'Y-m-d H:i:s' ),
 			'integration'  => substr( (string) $integration, 0, 32 ),
@@ -118,15 +156,14 @@ class Log {
 			'source'       => $o->source,
 			'reasons'      => substr( implode( ',', $o->reasons ), 0, 255 ),
 			'email_domain' => mb_substr( $dom, 0, 255, 'UTF-8' ),
-			'masked'       => mb_substr( self::mask( $f->type, $value ), 0, 255, 'UTF-8' ),
-			'value_hash'   => null === $hash ? '' : $hash,
+			'masked'       => mb_substr( $masked, 0, 255, 'UTF-8' ),
+			'value_hash'   => $hash,
 		);
 	}
 
 	/**
 	 * Mask a value for storage and display.
-	 *   email: j***@gmail.com    phone: +31 6 ******78    url: host only
-	 *   name: first letter of each word (J*** d* V***); a link in a name is kept as its host
+	 *   email: j***@gmail.com    phone: +44 2* **** **58   url: host only
 	 *
 	 * @param string $type  Field type.
 	 * @param string $value Value.
@@ -141,8 +178,10 @@ class Log {
 			return mb_substr( $value, 0, 1, 'UTF-8' ) . '***' . mb_strtolower( substr( $value, $at ), 'UTF-8' );
 		}
 		if ( 'phone' === $type ) {
+			// Only digits and phone punctuation are kept (masked); anything else -- an email
+			// address or text typed into the phone field -- is not stored at all.
 			$total = preg_match_all( '/\p{Nd}/u', $value );
-			if ( ! $total ) {
+			if ( ! $total || preg_match( '/[^\p{Nd}+()\-\s.\/]/u', $value ) ) {
 				return '***';
 			}
 			$seen = 0;
@@ -156,21 +195,11 @@ class Log {
 				mb_substr( $value, 0, 40, 'UTF-8' )
 			);
 		}
-		if ( 'name' === $type ) {
-			if ( preg_match( '~(?:https?://)?((?:www\.)?[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+)~iu', $value, $m ) && preg_match( NameCheck::URLISH, $value ) ) {
-				return '*** ' . mb_strtolower( $m[1], 'UTF-8' );
-			}
-			$words = preg_split( '/\s+/u', mb_substr( $value, 0, 80, 'UTF-8' ), -1, PREG_SPLIT_NO_EMPTY );
-			$out   = array();
-			foreach ( $words as $w ) {
-				$out[] = mb_substr( $w, 0, 1, 'UTF-8' ) . '***';
-			}
-			return $out ? implode( ' ', $out ) : '***';
-		}
 		if ( 'url' === $type ) {
 			$v    = preg_match( '~^[a-z][a-z0-9+.\-]*://~i', $value ) ? $value : 'http://' . $value;
 			$host = wp_parse_url( $v, PHP_URL_HOST );
-			return is_string( $host ) && '' !== $host ? strtolower( $host ) : '***';
+			// The host only (never a path, query or user@ part); anything odd is not stored.
+			return is_string( $host ) && preg_match( '/^[\p{L}\p{N}._\-\[\]:]+$/u', $host ) ? mb_strtolower( $host, 'UTF-8' ) : '***';
 		}
 		return '***';
 	}
@@ -206,7 +235,7 @@ class Log {
 		$table  = esc_sql( self::table() );
 		$sql_w  = implode( ' AND ', $where );
 		$offset = max( 0, ( (int) $page - 1 ) * (int) $per );
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- table and column names are internal constants; every value goes through prepare() placeholders.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table and column names are internal constants; every value goes through prepare() placeholders.
 		$count_sql = "SELECT COUNT(*) FROM {$table} WHERE {$sql_w}";
 		$rows_sql  = "SELECT * FROM {$table} WHERE {$sql_w} ORDER BY id DESC LIMIT %d OFFSET %d";
 		$total     = (int) $wpdb->get_var( $args ? $wpdb->prepare( $count_sql, $args ) : $count_sql );
@@ -301,7 +330,8 @@ class Log {
 	}
 
 	/**
-	 * Delete rows older than the retention setting (daily cron).
+	 * Delete rows older than the retention setting, then all but the newest MAX_ROWS rows
+	 * (daily cron).
 	 */
 	public static function prune() {
 		global $wpdb;
@@ -310,6 +340,23 @@ class Log {
 		$table  = esc_sql( self::table() );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- custom table.
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $cutoff ) );
+		self::cap_rows();
+	}
+
+	/**
+	 * Keep only the newest MAX_ROWS rows (by id). Two queries: MySQL cannot delete from a table
+	 * it selects from in a subquery.
+	 *
+	 * @return int Rows deleted.
+	 */
+	public static function cap_rows() {
+		global $wpdb;
+		$table = esc_sql( self::table() );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- custom table.
+		$last = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} ORDER BY id DESC LIMIT 1 OFFSET %d", self::MAX_ROWS ) );
+		$n    = $last > 0 ? (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE id <= %d", $last ) ) : 0;
+		// phpcs:enable
+		return $n;
 	}
 
 	/**
@@ -319,14 +366,36 @@ class Log {
 	 * @return array
 	 */
 	public static function rows_for_email( $email ) {
-		global $wpdb;
 		$hash = Hash::email( (string) $email );
-		if ( null === $hash ) {
+		return null === $hash ? array() : self::rows_for_hashes( array( $hash ) );
+	}
+
+	/**
+	 * Rows whose value hash is one of $hashes (email, phone and URL hashes), oldest first,
+	 * at most 500.
+	 *
+	 * @param string[] $hashes SHA-256 hex hashes.
+	 * @return array
+	 */
+	public static function rows_for_hashes( array $hashes ) {
+		global $wpdb;
+		$hashes = array_values(
+			array_unique(
+				array_filter(
+					$hashes,
+					static function ( $h ) {
+						return is_string( $h ) && (bool) preg_match( '/^[a-f0-9]{64}$/', $h );
+					}
+				)
+			)
+		);
+		if ( ! $hashes ) {
 			return array();
 		}
 		$table = esc_sql( self::table() );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- custom table.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE value_hash = %s AND field_type = 'email' ORDER BY id LIMIT 500", $hash ), ARRAY_A );
+		$in    = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery -- custom table; one %s placeholder per hash.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE value_hash IN ({$in}) ORDER BY id LIMIT 500", $hashes ), ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
 	}
 

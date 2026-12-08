@@ -1,6 +1,6 @@
 <?php
 /**
- * WPForms (Lite and Pro): email, phone and url fields, and name fields (local name checks). Errors go into
+ * WPForms (Lite and Pro): email, phone and url fields. Errors go into
  * wpforms()->process->errors[form][field], which WPForms shows under the field.
  *
  * @package FormGuard
@@ -87,11 +87,6 @@ class WPForms extends Integration {
 		$list = array();
 		foreach ( (array) ( $form_data['fields'] ?? array() ) as $id => $def ) {
 			if ( ! empty( $process->errors[ $form_id ][ $id ] ) ) {
-				continue;
-			}
-			if ( 'name' === ( $def['type'] ?? '' ) ) {
-				// Simple format: a string; first/last formats: array( first, middle, last ).
-				$list[] = new Field( "wpforms[fields][{$id}]", 'name', self::name_value( $entry['fields'][ $id ] ?? '' ), (string) $id );
 				continue;
 			}
 			$type = self::protocol_type( $def['type'] ?? '' );

@@ -1,4 +1,4 @@
-# build output of build.sh (sources live in open/server-sdk, open/lists, open/widget)
+# build output of build.sh (sources live in open/server-sdk, open/widget; formguard/lists/ is from older builds)
 formguard/lib/sdk/
 formguard/lists/
 formguard/assets/js/formguard*.js

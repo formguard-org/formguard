@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Reference implementation of FormGuard protocol v1 hashing (see README.md §2–3).
+"""Reference implementation of FormGuard protocol hashing (README.md §2–3) and the site
+domain (README.md §4.1, protocol v2).
 
 Run `python3 gen_vectors.py` to regenerate vectors.json. Requires the `idna` package.
 """
 import hashlib
+import ipaddress
 import json
 import pathlib
 import unicodedata
@@ -49,6 +51,44 @@ def value_hash(raw: str) -> str:
     return hashlib.sha256(raw.strip().encode("utf-8")).hexdigest()
 
 
+def site_domain(host: str):
+    """README §4.1: the site domain of an Origin host (or a configured domain). None when the
+    host cannot be converted. IP literals come back in canonical text form (no brackets)."""
+    raw = host.strip()
+    try:
+        return str(ipaddress.ip_address(raw[1:-1] if raw.startswith("[") and raw.endswith("]") else raw))
+    except ValueError:
+        pass
+    d = raw.lower()
+    if d.endswith("."):
+        d = d[:-1]
+    if not d or d.endswith("."):
+        return None
+    try:
+        d = idna.encode(d, uts46=True, transitional=False).decode("ascii")
+    except (idna.IDNAError, UnicodeError):
+        return None
+    if d.startswith("www.") and "." in d[4:]:
+        d = d[4:]
+    return d
+
+
+SPECIAL_SITE_SUFFIXES = ("localhost", "local", "internal", "lan", "home.arpa", "localdomain",
+                         "test", "example", "invalid", "onion", "arpa")
+
+
+def is_public_site(sd: str) -> bool:
+    """README §4.1: may a keyless check create this site (in production)?"""
+    try:
+        ipaddress.ip_address(sd)
+        return False
+    except ValueError:
+        pass
+    if "." not in sd:
+        return False
+    return not any(sd == x or sd.endswith("." + x) for x in SPECIAL_SITE_SUFFIXES)
+
+
 EMAILS = [
     "user@example.com",
     "  User@Example.COM  ",
@@ -80,7 +120,44 @@ EMAILS = [
     "ΣΊΣΥΦΟΣ@example.gr",
 ]
 
-VALUES = ["+31 6 12345678", "  06-12345678 ", "https://example.org/a?b=c", "example.org", "ümlaut.example/päth", ""]
+SITES = [
+    "example.com",
+    "Example.COM",
+    "www.example.com",
+    "WWW.Example.com.",
+    "www.www.example.com",
+    "shop.example.com",
+    "www.shop.example.com",
+    "www.com",
+    "wwwexample.com",
+    "müller.de",
+    "www.Müller.de",
+    "xn--mller-kva.de",
+    "bücher.example",
+    "例子.中国",
+    "localhost",
+    "app.localhost",
+    "printer.local",
+    "intranet",
+    "router.home.arpa",
+    "site.test",
+    "x.internal",
+    "127.0.0.1",
+    "[::1]",
+    "203.0.113.7",
+    "under_score.com",
+    "",
+    "example.com..",
+]
+
+VALUES = ["+31 6 12345678", "  06-12345678 ", "https://example.org/a?b=c", "example.org", "ümlaut.example/päth", "",
+          "https://user@example.org/", "mailto:info@example.org", "jan@example.org"]
+
+
+def sendable_value(raw: str) -> bool:
+    """README §4: a phone/URL value containing '@' (an address, or URL userinfo) is never sent;
+    the API answers it with 400."""
+    return "@" not in raw
 
 
 def main():
@@ -95,10 +172,16 @@ def main():
             "hash": email_hash(raw),
         })
     for raw in VALUES:
-        out["values"].append({"input": raw, "hash": value_hash(raw)})
+        out["values"].append({"input": raw, "hash": value_hash(raw), "sendable": sendable_value(raw)})
+    out["sites"] = []
+    for raw in SITES:
+        sd = site_domain(raw)
+        out["sites"].append({"input": raw, "site_domain": sd,
+                             "public": sd is not None and is_public_site(sd)})
     path = pathlib.Path(__file__).with_name("vectors.json")
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {path} ({len(out['emails'])} emails, {len(out['values'])} values)")
+    print(f"wrote {path} ({len(out['emails'])} emails, {len(out['values'])} values, "
+          f"{len(out['sites'])} sites)")
 
 
 if __name__ == "__main__":

@@ -1,26 +1,82 @@
-// High-level verify(): local checks + token + Policy + fail_mode (mirrors the WordPress
-// plugin's Engine::check_field, open/wordpress/formguard/includes/Engine.php).
+// High-level verify()/verifyForm(): token v2 + Policy + failMode, no local checks
+// (open/spec/README.md §7), and the shared cases in open/server-sdk/testdata/v2.json (also run by
+// the PHP and Python SDKs). Port of open/server-sdk/python/tests/test_verify.py.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { KeySet, KeyStore, Lists, verify, verifySync, checkFields, emailHash, valueHash } from '../dist/esm/index.js';
-import { keypair, signToken, FIXTURE_LISTS } from './helpers.mjs';
+import {
+  KeySet, KeyStore, Policy, Verifier, verify, verifySync, verifyForm, canonicalEmail, emailHash, valueHash, normalizeSite, siteDomain,
+} from '../dist/esm/index.js';
+import { keypair, signToken } from './helpers.mjs';
 
-const SITE = 'fg_pub_testsite0000000';
+const SITE = 'example.com';
 const NOW = 1765100100;
 const kp = keypair();
 const keysDoc = { v: 1, alg: 'Ed25519', keys: { k1: kp.x } };
-const lists = Lists.fromDirectory(FIXTURE_LISTS);
-const base = { keys: keysDoc, lists, clock: () => NOW };
+const base = { keys: keysDoc, clock: () => NOW };
+const V2 = JSON.parse(readFileSync(new URL('../../testdata/v2.json', import.meta.url), 'utf8'));
+const SPEC = JSON.parse(readFileSync(new URL('../../../spec/vectors.json', import.meta.url), 'utf8'));
 
 function token(entries, override = {}) {
-  return signToken({ v: 1, kid: 'k1', sk: SITE, iat: NOW, exp: NOW + 1800, f: entries, ...override }, kp.privateKey);
+  return signToken({ v: 2, kid: 'k1', sd: SITE, iat: NOW, exp: NOW + 1800, f: entries, ...override }, kp.privateKey);
 }
+const entry = (value, s = 'valid', r = [], n = 'email') => ({ n, t: 'email', h: emailHash(value), d: canonicalEmail(value).domain, s, r });
 const email = (v) => ({ name: 'email', type: 'email', value: v });
 
+// ------------------------------------------------------------ shared cases
+
+for (const c of V2.tokens) {
+  test(`shared token: ${c.name}`, () => {
+    const v = new Verifier(KeySet.fromJson(V2.keys), c.site, { siteKey: c.site_key, clock: () => c.now });
+    const r = v.verify(c.token, c.fields, c.accept ?? ['valid', 'unknown']);
+    assert.deepEqual([r.accepted, r.reason, r.tokenValid()], [c.accepted, c.reason, c.token_valid]);
+    for (const [name, binding] of Object.entries(c.bindings ?? {})) assert.equal(r.field(name).binding, binding);
+  });
+}
+
+test('shared site normalisation', () => {
+  for (const [raw, want] of V2.sites) assert.equal(normalizeSite(raw), want, JSON.stringify(raw));
+});
+
+test('spec site domains (open/spec/vectors.json sites)', () => {
+  for (const v of SPEC.sites) {
+    assert.equal(siteDomain(v.input), v.site_domain, JSON.stringify(v.input));
+    assert.equal(normalizeSite(v.input), v.site_domain ?? '', JSON.stringify(v.input));
+  }
+});
+
+test('policy is the spec §5 table', () => {
+  const p = new Policy();
+  assert.deepEqual(p.blocking('email', ['no_mx'], 'invalid'), ['no_mx']);
+  assert.deepEqual(p.blocking('email', [], 'invalid'), ['invalid']);
+  assert.deepEqual(p.blocking('email', ['free_provider'], 'invalid'), ['invalid']);
+  assert.deepEqual(p.blocking('email', ['disposable', 'free_provider'], 'invalid'), ['disposable']);
+  assert.deepEqual(p.blocking('url', ['domain_not_found'], 'invalid'), ['domain_not_found']);
+  assert.deepEqual(p.blocking('email', ['something_new'], 'invalid'), ['something_new']);
+  for (const st of ['valid', 'unknown']) assert.deepEqual(p.blocking('email', ['no_mx', 'free_provider'], st), []);
+  assert.deepEqual(p.blocking('email', ['typo_suspected'], 'risky'), ['typo_suspected']);
+  assert.deepEqual(p.blocking('phone', ['premium_rate'], 'risky'), ['premium_rate']);
+  for (const [t, r] of [['email', 'parked_domain'], ['phone', 'voip'],
+    ['url', 'unreachable'], ['url', 'parked_domain'], ['email', 'something_new'], ['email', 'free_provider'], ['email', 'disposable']]) {
+    assert.deepEqual(p.blocking(t, [r], 'risky'), [], `${t} ${r}`);
+  }
+  assert.deepEqual(new Policy({ blockTypo: false }).blocking('email', ['typo_suspected'], 'risky'), []);
+  assert.deepEqual(new Policy({ block_typos: false }).blocking('email', ['typo_suspected'], 'risky'), []);
+  assert.deepEqual(new Policy({ block_typo: false }).blocking('email', ['typo_suspected'], 'risky'), []); // spec §5 name
+  assert.equal(new Policy({ blockTypo: false }).rule('blockTypo'), false);
+  // v1 options (blockRole, blockGibberish) are accepted and ignored; their reasons are gone (L3)
+  assert.deepEqual(new Policy({ blockRole: true, blockGibberish: true }).rules, new Policy().rules);
+  assert.deepEqual(new Policy({ blockRole: true }).blocking('email', ['role_account', 'free_provider'], 'risky'), []);
+  assert.deepEqual(new Policy({ block_parked: true }).blocking('url', ['parked_domain'], 'risky'), ['parked_domain']);
+  assert.deepEqual(new Policy({ blockRisky: true }).blocking('email', ['something_new', 'free_provider'], 'risky'), ['something_new']);
+  assert.deepEqual(new Policy({ blockRisky: true }).blocking('phone', ['voip'], 'risky'), []);
+});
+
+// ------------------------------------------------------------ verify()
+
 test('bound valid token accepts; source api', async () => {
-  const d = await verify(token([{ n: 'email', t: 'email', h: emailHash('a@company.org'), s: 'valid', r: [] }]),
-    [email('a@company.org')], SITE, base);
+  const d = await verify(token([entry('a@company.org')]), [email('a@company.org')], SITE, base);
   assert.equal(d.accepted, true);
   assert.equal(d.token.valid, true);
   assert.equal(d.field('email').source, 'api');
@@ -28,77 +84,94 @@ test('bound valid token accepts; source api', async () => {
 });
 
 test('API invalid blocks with its reason and a message', async () => {
-  const d = await verify(token([{ n: 'email', t: 'email', h: emailHash('a@company.org'), s: 'invalid', r: ['no_mx'] }]),
-    [email('a@company.org')], SITE, base);
-  assert.equal(d.accepted, false);
+  const tok = token([entry('a@company.org', 'invalid', ['no_mx'])]);
+  let d = await verify(tok, [email('a@company.org')], SITE, base);
+  assert.equal(d.blocked, true);
   assert.deepEqual(d.reasons, [{ field: 'email', reason: 'no_mx' }]);
   assert.match(d.field('email').message, /can’t receive email/);
+  assert.deepEqual(d.errors, { email: d.field('email').message });
+  d = await verify(tok, [email('a@company.org')], SITE, { ...base, lang: 'nl-BE' });
+  assert.match(d.field('email').message, /^Op dit adres/);
 });
 
-test('site rules win over API risky verdicts', async () => {
-  const tok = token([{ n: 'email', t: 'email', h: emailHash('a@gmail.com'), s: 'risky', r: ['free_provider'] }]);
-  assert.equal((await verify(tok, [email('a@gmail.com')], SITE, base)).accepted, true);
-  const d = await verify(tok, [email('a@gmail.com')], SITE, { ...base, rules: { blockFree: true } });
-  assert.deepEqual(d.field('email').blocking, ['free_provider']);
+test('site rules apply to API verdicts', async () => {
+  const tok = token([entry('a@info.org', 'risky', ['parked_domain'])]);
+  assert.equal((await verify(tok, [email('a@info.org')], SITE, base)).accepted, true);
+  const d = await verify(tok, [email('a@info.org')], SITE, { ...base, rules: { blockParked: true } });
+  assert.deepEqual(d.field('email').blocking, ['parked_domain']);
+  const free = token([entry('a@gmail.com', 'valid', ['free_provider'])]);
+  assert.equal((await verify(free, [email('a@gmail.com')], SITE, { ...base, rules: { blockFree: true } })).accepted, true);
+  const t2 = token([entry('a@mailinator.com', 'invalid', ['disposable'])]);
+  assert.deepEqual((await verify(t2, [email('a@mailinator.com')], SITE, base)).field('email').blocking, ['disposable']);
 });
 
 test('API unknown never blocks', async () => {
-  const tok = token([{ n: 'email', t: 'email', h: emailHash('a@company.org'), s: 'unknown', r: [] }]);
+  const tok = token([entry('a@company.org', 'unknown')]);
   assert.equal((await verify(tok, [email('a@company.org')], SITE, { ...base, failMode: 'closed' })).accepted, true);
 });
 
-test('no token: fail_mode open uses local checks, closed blocks with unverified', async () => {
-  let d = await verify('', [email('a@company.org')], SITE, base);
+test('no token: open passes (no local checks), closed blocks with unverified', async () => {
+  let d = await verify('', [email('x@mailinator.com')], SITE, base);
   assert.equal(d.accepted, true);
   assert.equal(d.token.reason, 'absent');
+  assert.equal(d.field('email').source, 'none');
   d = await verify(null, [email('a@company.org')], SITE, { ...base, failMode: 'closed' });
-  assert.equal(d.accepted, false);
   assert.deepEqual(d.field('email').blocking, ['unverified']);
   assert.match(d.field('email').message, /submit again/);
-  d = await verify('', [email('x@mailinator.com')], SITE, base);
-  assert.deepEqual(d.field('email').blocking, ['disposable'], 'local checks still apply');
 });
 
-test('tampered / expired / foreign token falls back to fail_mode', async () => {
-  const good = token([{ n: 'email', t: 'email', h: emailHash('a@company.org'), s: 'valid', r: [] }]);
-  const bad = [
-    good.slice(0, -2) + (good.endsWith('AA') ? 'BA' : 'AA'),
-    token([{ n: 'email', t: 'email', h: emailHash('a@company.org'), s: 'valid', r: [] }], { exp: NOW - 3600, iat: NOW - 5400 }),
-    token([{ n: 'email', t: 'email', h: emailHash('a@company.org'), s: 'valid', r: [] }], { sk: 'fg_pub_other' }),
-  ];
-  for (const t of bad) {
-    assert.equal((await verify(t, [email('a@company.org')], SITE, base)).accepted, true, 'open');
-    const d = await verify(t, [email('a@company.org')], SITE, { ...base, failMode: 'closed' });
-    assert.equal(d.accepted, false, 'closed');
+test('expired, foreign or v1 tokens fall back to failMode', async () => {
+  for (const o of [{ exp: NOW - 3600, iat: NOW - 5400 }, { sd: 'other.example' }, { v: 1 }]) {
+    const tok = token([entry('a@company.org')], o);
+    assert.equal((await verify(tok, [email('a@company.org')], SITE, base)).accepted, true);
+    const d = await verify(tok, [email('a@company.org')], SITE, { ...base, failMode: 'closed' });
+    assert.equal(d.accepted, false);
     assert.equal(d.token.valid, false);
   }
 });
 
-test('changed value after the check (hash mismatch) is treated as unverified', async () => {
-  const tok = token([{ n: 'email', t: 'email', h: emailHash('a@company.org'), s: 'valid', r: [] }]);
-  const d = await verify(tok, [email('b@company.org')], SITE, { ...base, failMode: 'closed' });
+test('hash or domain mismatch is unverified', async () => {
+  let d = await verify(token([entry('a@company.org')]), [email('b@company.org')], SITE, { ...base, failMode: 'closed' });
   assert.equal(d.field('email').binding, 'hash_mismatch');
+  assert.deepEqual(d.field('email').blocking, ['unverified']);
+  const t = token([{ ...entry('firstlast@gmail.com'), d: 'googlemail.com' }]);
+  d = await verify(t, [email('firstlast@gmail.com')], SITE, base);
+  assert.equal(d.accepted, true);
+  assert.equal(d.field('email').binding, 'domain_mismatch');
+  d = await verify(t, [email('firstlast@gmail.com')], SITE, { ...base, failMode: 'closed' });
   assert.deepEqual(d.field('email').blocking, ['unverified']);
 });
 
-test('unhashable email: local syntax decides, never "unverified"', async () => {
-  const d = await verify('', [email('a@under_score.com')], SITE, { ...base, failMode: 'closed' });
-  assert.deepEqual(d.field('email').blocking, ['syntax']);
-  const tok = token([]);
-  const d2 = await verify(tok, [email('not an email')], SITE, { ...base, failMode: 'closed' });
-  assert.equal(d2.field('email').binding, 'unhashable');
-  assert.deepEqual(d2.field('email').blocking, ['syntax']);
+test('type mismatch is unverified (an email verdict does not cover a phone field)', async () => {
+  const t = token([entry('firstlast@gmail.com')]);
+  const phone = { name: 'email', type: 'phone', value: 'firstlast@gmail.com' };
+  let d = await verify(t, [phone], SITE, base);
+  assert.equal(d.field('email').binding, 'type_mismatch');
+  assert.equal(d.field('email').source, 'none');
+  d = await verify(t, [phone], SITE, { ...base, failMode: 'closed' });
+  assert.equal(d.blocked, true);
+  assert.deepEqual(d.field('email').blocking, ['unverified']);
 });
 
-test('typo suggestion goes first and carries the full address', () => {
-  const d = checkFields([email('john@gmial.com')], { lists });
-  assert.deepEqual(d.field('email').blocking[0], 'typo_suspected');
-  assert.equal(d.field('email').suggestion, 'john@gmail.com');
-  assert.match(d.field('email').message, /Did you mean john@gmail.com\?/);
+test('unhashable email: syntax with a valid token, fail_mode without one (L2)', async () => {
+  for (const failMode of ['open', 'closed']) {
+    let d = await verify(token([]), [email('not an email')], SITE, { ...base, failMode });
+    assert.equal(d.field('email').binding, 'unhashable');
+    assert.deepEqual(d.field('email').blocking, ['syntax']);
+    assert.deepEqual(d.reasons, [{ field: 'email', reason: 'syntax' }]);
+    for (const t of ['', null, 'garbage']) {
+      // no (valid) token: API unreachable or script blocked -> fail open / closed, no local check
+      d = await verify(t, [email('a@')], SITE, { ...base, failMode });
+      assert.equal(d.blocked, failMode === 'closed');
+      assert.deepEqual(d.field('email').blocking, failMode === 'closed' ? ['unverified'] : []);
+    }
+    const bad = { n: 'email', t: 'email', h: '', d: '', s: 'valid', r: [] };
+    assert.equal((await verify(token([bad]), [email('a@')], SITE, { ...base, failMode })).blocked, true);
+  }
 });
 
-test('empty fields pass', () => {
-  const d = checkFields([email('  '), { name: 'tel', type: 'phone', value: '' }], { lists });
+test('empty fields pass', async () => {
+  const d = await verify('', [email('  '), { name: 'tel', type: 'phone', value: '' }], SITE, base);
   assert.equal(d.accepted, true);
   assert.equal(d.field('tel').source, 'empty');
 });
@@ -110,9 +183,16 @@ test('phone and url fields bind by value hash', () => {
     { n: 'site', t: 'url', h: valueHash('example.org'), s: 'valid', r: [] },
   ]);
   const f = [{ name: 'tel', type: 'phone', value: ' +31 6 12345678' }, { name: 'site', type: 'url', value: 'example.org ' }];
-  assert.equal(verifySync(tok, f, SITE, keys, { lists, clock: () => NOW }).accepted, true);
-  const d = verifySync(tok, f, SITE, keys, { lists, clock: () => NOW, rules: { block_voip: true } });
+  assert.equal(verifySync(tok, f, SITE, keys, { clock: () => NOW }).accepted, true);
+  const d = verifySync(tok, f, SITE, keys, { clock: () => NOW, rules: { block_voip: true } });
   assert.deepEqual(d.reasons, [{ field: 'tel', reason: 'voip' }]);
+});
+
+test('site key', async () => {
+  const tok = token([entry('a@company.org')], { sk: 'fg_pub_testsite0000000' });
+  assert.equal((await verify(tok, [email('a@company.org')], SITE, { ...base, siteKey: 'fg_pub_testsite0000000' })).token.valid, true);
+  const d = await verify(tok, [email('a@company.org')], SITE, { ...base, siteKey: 'fg_pub_other00000000000' });
+  assert.equal(d.token.reason, 'site_key_mismatch');
 });
 
 test('unknown kid triggers one keys.json refetch', async () => {
@@ -126,17 +206,47 @@ test('unknown kid triggers one keys.json refetch', async () => {
     },
     refreshIntervalMs: 0,
   });
-  const tok = signToken({ v: 1, kid: 'k2', sk: SITE, iat: NOW, exp: NOW + 1800,
-    f: [{ n: 'email', t: 'email', h: emailHash('a@company.org'), s: 'valid', r: [] }] }, k2.privateKey);
-  const d = await verify(tok, [email('a@company.org')], SITE, { keys: store, lists, clock: () => NOW });
+  const tok = signToken({ v: 2, kid: 'k2', sd: SITE, iat: NOW, exp: NOW + 1800, f: [entry('a@company.org')] }, k2.privateKey);
+  const d = await verify(tok, [email('a@company.org')], SITE, { keys: store, clock: () => NOW });
   assert.equal(d.token.valid, true);
   assert.equal(calls, 2);
+});
+
+// ------------------------------------------------------------ verifyForm()
+
+test('verifyForm uses the fields named in the token', async () => {
+  const tok = token([entry('a@company.org', 'invalid', ['disposable'], 'your-email')]);
+  const form = { 'your-email': 'a@company.org', message: 'hi', formguard_token: tok };
+  let d = await verifyForm(form, { site: 'www.example.com', ...base });
+  assert.equal(d.blocked, true);
+  assert.deepEqual(d.field('your-email').blocking, ['disposable']);
+  assert.deepEqual(d.fields.map((f) => f.name), ['your-email']);
+  d = await verifyForm(new URLSearchParams(form), { site: SITE, acceptLanguage: 'de-DE,de;q=0.9', ...base });
+  assert.match(d.field('your-email').message, /^Das sieht/);
+});
+
+test('verifyForm with explicit fields', async () => {
+  const form = { email: 'a@company.org', phone: '+31 6 12345678', formguard_token: token([entry('a@company.org')]) };
+  const fields = { email: 'email', phone: 'phone' };
+  const d = await verifyForm(form, { site: SITE, fields, failMode: 'closed', ...base });
+  assert.equal(d.field('email').accepted, true);
+  assert.deepEqual(d.field('phone').blocking, ['unverified']);
+  assert.equal((await verifyForm(form, { site: SITE, fields, ...base })).accepted, true);
+});
+
+test('verifyForm without a token', async () => {
+  let d = await verifyForm({ email: 'a@company.org' }, { site: SITE, ...base });
+  assert.equal(d.accepted, true);
+  assert.deepEqual(d.fields, []);
+  d = await verifyForm({ email: 'a@company.org' }, { site: SITE, failMode: 'closed', ...base });
+  assert.deepEqual(d.reasons, [{ field: '', reason: 'unverified' }]);
+  assert.match(d.message, /submit again/);
+  await assert.rejects(verifyForm({}, { site: '' }), TypeError);
 });
 
 test('CommonJS build exposes the same API', () => {
   const require = createRequire(import.meta.url);
   const cjs = require('../dist/cjs/index.js');
-  assert.equal(typeof cjs.verify, 'function');
+  assert.equal(typeof cjs.verifyForm, 'function');
   assert.equal(cjs.emailHash('user@example.com'), emailHash('user@example.com'));
-  assert.ok(cjs.Lists.bundled().isFreeProvider('gmail.com'), 'CJS finds the bundled lists');
 });

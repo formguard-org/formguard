@@ -112,18 +112,9 @@ class GravityForms extends Integration {
 			return $result; // Gravity Forms already reported a problem (required, its own format check).
 		}
 		$gf_type = strtolower( (string) ( $field->type ?? '' ) );
-		$type    = 'name' === $gf_type ? 'name' : ( self::TYPES[ $gf_type ] ?? null );
+		$type    = self::TYPES[ $gf_type ] ?? null;
 		$fid     = (string) ( $field->id ?? '' );
 		if ( null === $type || '' === $fid ) {
-			return $result;
-		}
-		if ( 'name' === $type ) {
-			// Simple format: a string; other formats: array( '1.2' => prefix, '1.3' => first, … ).
-			$out = $this->check( self::form_id( $form ), array( new Field( 'input_' . $fid, 'name', self::name_value( $value ), $fid ) ) );
-			if ( isset( $out[ $fid ] ) && $out[ $fid ]->blocks() ) {
-				$result['is_valid'] = false;
-				$result['message']  = esc_html( $out[ $fid ]->message );
-			}
 			return $result;
 		}
 		if ( is_array( $value ) ) {

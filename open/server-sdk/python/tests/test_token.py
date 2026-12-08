@@ -5,13 +5,15 @@ import pytest
 
 from formguard_verify import KeySet, KeyStore, Verifier, b64url_decode, b64url_encode, email_hash, value_hash
 
-SITE = "fg_pub_testsite0000000"
+SITE = "example.com"
+KEY = "fg_pub_testsite0000000"
 NOW = 1765100100
 
 
 def payload(**override):
-    p = {"v": 1, "kid": "k1", "sk": SITE, "iat": NOW - 100, "exp": NOW + 1700, "f": [
-        {"n": "your-email", "t": "email", "h": email_hash("First.Last@Gmail.com"), "s": "valid", "r": []},
+    p = {"v": 2, "kid": "k1", "sd": SITE, "iat": NOW - 100, "exp": NOW + 1700, "f": [
+        {"n": "your-email", "t": "email", "h": email_hash("First.Last@Gmail.com"), "d": "gmail.com", "s": "valid",
+         "r": []},
         {"n": "tel", "t": "phone", "h": value_hash("+31 6 12345678"), "s": "valid", "r": []},
     ]}
     p.update(override)
@@ -23,7 +25,7 @@ def verifier(key):
     return lambda now=NOW: Verifier(KeySet({"k1": key.x}), SITE, clock=lambda: now)
 
 
-def fields(email="firstlast+x@googlemail.com", tel=" +31 6 12345678 "):
+def fields(email="firstlast+x@gmail.com", tel=" +31 6 12345678 "):
     return [{"name": "your-email", "type": "email", "value": email},
             {"name": "tel", "type": "phone", "value": tel}]
 
@@ -50,9 +52,23 @@ def test_not_yet_valid(key, verifier):
     assert verifier().verify(key.sign(payload(iat=NOW + 60)), fields()).accepted
 
 
-def test_wrong_site_key(key, verifier):
-    r = verifier().verify(key.sign(payload(sk="fg_pub_someoneelse")), fields())
+def test_wrong_site(key, verifier):
+    r = verifier().verify(key.sign(payload(sd="other.example")), fields())
+    assert not r.accepted and r.reason == "site_mismatch" and not r.token_valid()
+    # sd is already a site domain: compared as-is, only the configured value is normalised
+    assert verifier().verify(key.sign(payload(sd="WWW.Example.com")), fields()).reason == "site_mismatch"
+    assert Verifier(KeySet({"k1": key.x}), "WWW.Example.com.", clock=lambda: NOW).verify(
+        key.sign(payload()), fields()).accepted
+
+
+def test_site_key_optional(key):
+    with_key = Verifier(KeySet({"k1": key.x}), "www.example.com", site_key=KEY, clock=lambda: NOW)
+    assert with_key.verify(key.sign(payload(sk=KEY)), fields()).accepted
+    r = with_key.verify(key.sign(payload(sk="fg_pub_someoneelse")), fields())
     assert not r.accepted and r.reason == "site_key_mismatch" and not r.token_valid()
+    assert with_key.verify(key.sign(payload()), fields()).reason == "site_key_mismatch"
+    no_key = Verifier(KeySet({"k1": key.x}), SITE, clock=lambda: NOW)
+    assert no_key.verify(key.sign(payload(sk="fg_pub_someoneelse")), fields()).accepted
 
 
 def test_tampered_payload(key, verifier):
@@ -112,7 +128,7 @@ def test_status_rules(key, verifier):
 
 
 def test_bad_version(key, verifier):
-    assert verifier().verify(key.sign(payload(v=2)), fields()).reason == "bad_version"
+    assert verifier().verify(key.sign(payload(v=1)), fields()).reason == "bad_version"
     assert verifier().verify(key.sign(payload(v=True)), fields()).reason == "bad_version"
 
 
@@ -125,16 +141,37 @@ def test_malformed(key, verifier):
     assert v.verify(key.sign(payload(f="nope")), fields()).reason == "malformed"
 
 
-def test_unhashable_email_skips_binding(key, verifier):
+def test_unhashable_email_never_binds(key, verifier):
     r = verifier().verify(key.sign(payload()), fields("not-an-email"))
     assert r.field("your-email").binding == "unhashable"
-    assert r.accepted
+    assert not r.accepted and r.reason == "unhashable" and r.token_valid()
+    p = payload()
+    p["f"][0].update(h="", s="valid")
+    assert verifier().verify(key.sign(p), fields("a@")).reason == "unhashable"
 
 
 def test_idn_email_binds(key, verifier):
     p = payload()
-    p["f"][0]["h"] = email_hash("jörg@müller.de")
+    p["f"][0]["h"], p["f"][0]["d"] = email_hash("jörg@müller.de"), "xn--mller-kva.de"
     assert verifier().verify(key.sign(p), fields("JÖRG@MÜLLER.DE")).field("your-email").binding == "bound"
+    p["f"][0]["d"] = "müller.de"
+    assert verifier().verify(key.sign(p), fields("JÖRG@MÜLLER.DE")).field("your-email").binding == "domain_mismatch"
+
+
+def test_email_domain_binding(key, verifier):
+    """The token binds the domain the API checked (spec §2 step 3)."""
+    # googlemail.com and gmail.com addresses share a hash, but the API checked another domain
+    r = verifier().verify(key.sign(payload()), fields("firstlast@googlemail.com"))
+    assert (r.accepted, r.reason, r.field("your-email").binding) == (False, "domain_mismatch", "domain_mismatch")
+    p = payload()
+    del p["f"][0]["d"]
+    assert verifier().verify(key.sign(p), fields()).reason == "domain_mismatch"
+    p["f"][0]["d"] = None
+    assert verifier().verify(key.sign(p), fields()).reason == "domain_mismatch"
+    p["f"][0]["d"] = "GMAIL.com"
+    assert verifier().verify(key.sign(p), fields()).accepted
+    # a valid entry for another address does not help
+    assert verifier().verify(key.sign(payload()), fields("x@mailinator.com")).reason == "hash_mismatch"
 
 
 def test_key_set_document(key):

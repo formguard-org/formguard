@@ -2,21 +2,22 @@
 /**
  * Server-side enforcement core, shared by every integration.
  *
- * For each protected field: site allow/block-lists, local checks (SDK), the verdict token
- * (protocol v1 §6) when present, the site rules (Policy), the mode (monitor/active) and the
- * fail mode. Integrations only translate their form plugin's data into Field objects and
- * an Outcome back into that plugin's native field error.
+ * The plugin does no checking of its own: every verdict comes from the FormGuard API. The
+ * browser script asks the API and puts the signed verdict token (spec §6, bound to this
+ * site's domain and to the exact values) into the form; this engine verifies that token
+ * offline (each field bound to the type its form plugin declares, spec §6), applies the site's
+ * rules (Rules) to the API's verdict, the mode (monitor/active) and logs the result. Only a
+ * verdict from the API can block: there is no block-list. A submission without a valid verdict
+ * for a field (API unreachable, script blocked, JavaScript off, a changed value, a verdict for
+ * another field type) is accepted: fail open. The site's allow-list only ever lets a value
+ * through. Integrations only translate their form plugin's data into Field objects and an
+ * Outcome back into that plugin's native field error.
  *
  * @package FormGuard
  */
 
 namespace FormGuard\WP;
 
-use FormGuard\Sdk\Check\EmailCheck;
-use FormGuard\Sdk\Check\Lists;
-use FormGuard\Sdk\Check\PhoneCheck;
-use FormGuard\Sdk\Check\Result;
-use FormGuard\Sdk\Check\UrlCheck;
 use FormGuard\Sdk\Email;
 use FormGuard\Sdk\Hash;
 use FormGuard\Sdk\Policy;
@@ -33,6 +34,13 @@ defined( 'ABSPATH' ) || exit;
 class Engine {
 
 	/**
+	 * Field types the API checks and the server enforces.
+	 *
+	 * @var string[]
+	 */
+	const TYPES = array( 'email', 'phone', 'url' );
+
+	/**
 	 * Shared instance.
 	 *
 	 * @var Engine|null
@@ -45,13 +53,6 @@ class Engine {
 	 * @var callable
 	 */
 	private $keys;
-
-	/**
-	 * Lists.
-	 *
-	 * @var Lists|null
-	 */
-	private $lists;
 
 	/**
 	 * Receives (Outcome, integration, form id).
@@ -78,13 +79,11 @@ class Engine {
 	 * Constructor; every dependency is injectable for tests.
 	 *
 	 * @param callable|null $keys   KeySet provider.
-	 * @param Lists|null    $lists  Lists.
 	 * @param callable|null $logger Logger.
 	 * @param callable|null $clock  Clock.
 	 */
-	public function __construct( $keys = null, $lists = null, $logger = null, $clock = null ) {
+	public function __construct( $keys = null, $logger = null, $clock = null ) {
 		$this->keys   = $keys ? $keys : array( Keys::class, 'keyset' );
-		$this->lists  = $lists;
 		$this->logger = $logger ? $logger : array( Log::class, 'record' );
 		$this->clock  = $clock ? $clock : 'time';
 	}
@@ -111,14 +110,14 @@ class Engine {
 	}
 
 	/**
-	 * Is this integration/form protected right now?
+	 * Is this integration/form protected right now? Never before the site is connected.
 	 *
 	 * @param string $integration Integration id.
 	 * @param string $form_id     Form id.
 	 * @return bool
 	 */
 	public static function applies( $integration, $form_id ) {
-		return Options::integration_enabled( $integration ) && ! Options::form_excluded( $integration, (string) $form_id );
+		return Options::connected() && Options::integration_enabled( $integration ) && ! Options::form_excluded( $integration, (string) $form_id );
 	}
 
 	/**
@@ -152,24 +151,20 @@ class Engine {
 	 *
 	 * @param string      $integration Integration id.
 	 * @param string      $form_id     Form id.
-	 * @param Field[]     $fields      Fields.
+	 * @param Field[]     $fields      Fields (email|phone|url; other types are ignored).
 	 * @param string|null $token       Token, or null to read it from the request.
 	 * @return Outcome[] keyed by Field::$key
 	 */
 	public function check( $integration, $form_id, array $fields, $token = null ) {
-		$out = array();
-		if ( ! function_exists( 'mb_strtolower' ) ) {
-			// Without mbstring the SDK cannot run; let everything through rather than fail.
-			foreach ( $fields as $f ) {
-				$out[ $f->key ] = new Outcome( $f );
-			}
-			return $out;
-		}
-		$token    = null === $token ? self::token_from_request() : (string) $token;
-		$site_key = (string) Options::get( 'site_key' );
-		$verify   = null;
-		$todo     = array();
+		$out    = array();
+		$token  = null === $token ? self::token_from_request() : (string) $token;
+		$verify = null;
+		$todo   = array();
 		foreach ( $fields as $f ) {
+			if ( ! in_array( $f->type, self::TYPES, true ) || ! function_exists( 'mb_strtolower' ) ) {
+				$out[ $f->key ] = new Outcome( $f ); // Not checked (the SDK needs mbstring).
+				continue;
+			}
 			$memo_key = hash( 'sha256', $integration . '|' . $form_id . '|' . $f->name . '|' . $f->type . '|' . $f->value . '|' . $token );
 			if ( isset( $this->memo[ $memo_key ] ) ) {
 				$out[ $f->key ] = $this->memo[ $memo_key ];
@@ -177,18 +172,11 @@ class Engine {
 			}
 			$todo[ $memo_key ] = $f;
 		}
-		// Names are checked locally only and are never part of a verdict token.
-		$api_fields = array_filter(
-			$todo,
-			static function ( Field $f ) {
-				return 'name' !== $f->type;
-			}
-		);
-		if ( $api_fields && '' !== $site_key && '' !== $token ) {
-			$verify = $this->verify( $token, $site_key, array_values( $api_fields ) );
+		if ( $todo && '' !== $token && Options::connected() ) {
+			$verify = $this->verify( $token, Options::site_domain(), array_values( $todo ) );
 		}
 		foreach ( $todo as $memo_key => $f ) {
-			$o = $this->check_field( $f, $verify, '' !== $site_key );
+			$o = $this->check_field( $f, $verify );
 			if ( Outcome::PASSED !== $o->action || $o->reasons || Options::get( 'log_valid' ) ) {
 				call_user_func( $this->logger, $o, $integration, (string) $form_id );
 			}
@@ -199,190 +187,213 @@ class Engine {
 	}
 
 	/**
+	 * Log a submit the browser script stopped (active mode). Such a submit never reaches the
+	 * form plugin, so the script reports it (Report: same-origin endpoint). Nothing in the report
+	 * is trusted except the verdict token: its signature, site domain and expiry are verified
+	 * with the bundled SDK, and only token entries named in the report whose signed status
+	 * blocks under this site's rules are logged (masked: the token holds no value, only the
+	 * binding hash and, for email, the domain). Values on the site's allow-list are skipped. The
+	 * current mode does not matter: a script in monitor mode never stops or reports a submit, so
+	 * a report while this site is in monitor mode comes from a page cached in active mode that
+	 * really stopped the submit -- it is logged as blocked, as it happened.
+	 *
+	 * @param string   $token   Verdict token.
+	 * @param string[] $names   Field names the script blocked on.
+	 * @param string   $form_id Form identifier from the page (informational only).
+	 * @return int Entries logged.
+	 */
+	public function report( $token, array $names, $form_id ) {
+		$token = self::clean_token( $token );
+		if ( '' === $token || ! $names || ! Options::connected() || ! function_exists( 'mb_strtolower' ) ) {
+			return 0;
+		}
+		$domain = Options::site_domain();
+		$r      = $this->verifier( $domain, false )->decode( $token );
+		if ( 'unknown_kid' === $r->reason ) {
+			$r = $this->verifier( $domain, true )->decode( $token );
+		}
+		if ( ! $r->accepted || ! is_array( $r->payload ) || ! is_array( $r->payload['f'] ?? null ) ) {
+			return 0;
+		}
+		$logged = 0;
+		$seen   = array();
+		foreach ( $r->payload['f'] as $e ) {
+			$entry = self::report_entry( $e );
+			if ( null === $entry || isset( $seen[ $entry['n'] ] ) || ! in_array( $entry['n'], $names, true ) ) {
+				continue;
+			}
+			$seen[ $entry['n'] ] = true;
+			if ( isset( Options::allow_hashes()[ $entry['h'] ] )
+				|| ( '' !== $entry['d'] && self::domain_listed( $entry['d'], Options::allow_domains() ) ) ) {
+				continue; // The site's allow-list lets it through (the script does not block it either).
+			}
+			$blocking = $this->policy()->blocking( $entry['t'], $entry['r'], $entry['s'] );
+			if ( ! $blocking ) {
+				continue;
+			}
+			$o           = new Outcome( new Field( $entry['n'], $entry['t'], '' ) );
+			$o->action   = Outcome::BLOCKED;
+			$o->source   = 'api';
+			$o->status   = $entry['s'];
+			$o->reasons  = $entry['r'];
+			$o->blocking = Messages::order( $blocking, false );
+			$o->reported = array(
+				'hash'   => $entry['h'],
+				'domain' => $entry['d'],
+			);
+			call_user_func( $this->logger, $o, 'browser', $form_id );
+			++$logged;
+		}
+		return $logged;
+	}
+
+	/**
+	 * One well-formed entry of a verified token's `f` list, or null.
+	 *
+	 * @param mixed $e Entry.
+	 * @return array{n: string, t: string, h: string, d: string, s: string, r: string[]}|null
+	 */
+	private static function report_entry( $e ) {
+		if ( ! is_array( $e ) || ! is_string( $e['n'] ?? null ) || '' === $e['n'] || ! in_array( $e['t'] ?? null, self::TYPES, true )
+			|| ! is_string( $e['h'] ?? null ) || ! preg_match( '/^[a-f0-9]{64}$/', $e['h'] )
+			|| ! in_array( $e['s'] ?? null, array( 'valid', 'invalid', 'risky', 'unknown' ), true ) ) {
+			return null;
+		}
+		$reasons = array();
+		foreach ( is_array( $e['r'] ?? null ) ? $e['r'] : array() as $reason ) {
+			if ( is_string( $reason ) && preg_match( '/^[a-z0-9_]{1,40}$/', $reason ) ) {
+				$reasons[] = $reason;
+			}
+		}
+		$domain = 'email' === $e['t'] && is_string( $e['d'] ?? null ) ? Options::clean_domain( $e['d'] ) : '';
+		return array(
+			'n' => mb_substr( $e['n'], 0, 191, 'UTF-8' ),
+			't' => $e['t'],
+			'h' => $e['h'],
+			'd' => $domain,
+			's' => $e['s'],
+			'r' => array_slice( array_values( array_unique( $reasons ) ), 0, 10 ),
+		);
+	}
+
+	/**
 	 * Verify the token against the fields; refresh keys once on an unknown kid.
 	 *
-	 * @param string  $token    Token.
-	 * @param string  $site_key Site key.
-	 * @param Field[] $fields   Fields.
+	 * @param string  $token  Token.
+	 * @param string  $domain This site's domain (token `sd`).
+	 * @param Field[] $fields Fields.
 	 * @return VerifyResult
 	 */
-	private function verify( $token, $site_key, array $fields ) {
+	private function verify( $token, $domain, array $fields ) {
 		$list = array();
 		foreach ( $fields as $f ) {
+			// The type is the one this site's form plugin declares, never the token's: the
+			// verifier binds the token entry's `t` to it (spec §6, `type_mismatch`).
 			$list[] = array(
 				'name'  => $f->name,
 				'type'  => $f->type,
 				'value' => $f->value,
 			);
 		}
-		$all = array( 'valid', 'invalid', 'risky', 'unknown' ); // the Policy decides, not the verifier.
-		$r   = $this->verifier( $site_key, false )->verify( $token, $list, $all );
+		$all = array( 'valid', 'invalid', 'risky', 'unknown' ); // the site rules decide, not the verifier.
+		$r   = $this->verifier( $domain, false )->verify( $token, $list, $all );
 		if ( 'unknown_kid' === $r->reason ) {
-			$r = $this->verifier( $site_key, true )->verify( $token, $list, $all );
+			$r = $this->verifier( $domain, true )->verify( $token, $list, $all );
 		}
 		return $r;
 	}
 
 	/**
-	 * Build a verifier.
+	 * Build a verifier bound to this site's domain (token v2: `sd` must equal it; the plugin
+	 * uses no site key). The one place that knows the SDK verifier's constructor.
 	 *
-	 * @param string $site_key Site key.
-	 * @param bool   $refresh  Refresh keys first.
+	 * @param string $domain  Site domain.
+	 * @param bool   $refresh Refresh keys first.
 	 * @return Verifier
 	 */
-	private function verifier( $site_key, $refresh ) {
+	private function verifier( $domain, $refresh ) {
 		$keys = call_user_func( $this->keys, $refresh );
-		return new Verifier( $keys instanceof KeySet ? $keys : new KeySet(), $site_key, 60, $this->clock );
+		return new Verifier( $keys instanceof KeySet ? $keys : new KeySet(), $domain, null, 60, $this->clock );
 	}
 
 	/**
-	 * Lists, loaded lazily from the plugin's lists/ directory.
+	 * The site's rules over the API status (spec §5 table), from the PHP SDK.
 	 *
-	 * @return Lists
+	 * @return Policy
 	 */
-	private function lists() {
-		if ( null === $this->lists ) {
-			$dir         = (string) apply_filters( 'formguard_lists_dir', FORMGUARD_DIR . 'lists' );
-			$this->lists = Lists::fromDirectory( $dir );
-		}
-		return $this->lists;
+	private function policy() {
+		return new Policy( Options::rules() );
 	}
 
 	/**
 	 * Decide one field.
 	 *
-	 * @param Field             $f        Field.
-	 * @param VerifyResult|null $verify   Token result, null when no token.
-	 * @param bool              $has_site Site key configured.
+	 * @param Field             $f      Field.
+	 * @param VerifyResult|null $verify Token result, null when no token.
 	 * @return Outcome
 	 */
-	private function check_field( Field $f, $verify, $has_site ) {
+	private function check_field( Field $f, $verify ) {
 		$o     = new Outcome( $f );
 		$value = Email::trim( $f->value );
 		if ( null === $value || '' === $value ) {
 			return $o; // Required-ness is the form plugin's job.
 		}
+		$hash = Hash::forField( $f->type, $value );
+		$dom  = 'email' === $f->type ? self::email_domain( $value ) : null;
 
-		if ( 'name' === $f->type ) {
-			return $this->check_name( $o, $value );
-		}
-
-		$local = $this->local( $f->type, $value );
-		$hash  = Hash::forField( $f->type, $value );
-		$dom   = 'email' === $f->type ? ( $local->details['domain'] ?? null ) : null;
-
-		// Site allow-list: a domain or the exact value the admin approved.
+		// Site allow-list: a domain or the exact value the admin approved. It only ever lets a
+		// value through; nothing on this site blocks without a verdict from the API.
 		if ( ( null !== $hash && isset( Options::allow_hashes()[ $hash ] ) )
 			|| ( null !== $dom && self::domain_listed( $dom, Options::allow_domains() ) ) ) {
-			$o->action  = Outcome::ALLOWED;
-			$o->reasons = $local->reasons;
+			$o->action = Outcome::ALLOWED;
 			return $o;
 		}
 
-		$policy        = new Policy(
-			array(
-				'block_disposable' => (bool) Options::get( 'block_disposable' ),
-				'block_role'       => (bool) Options::get( 'block_role' ),
-				'block_free'       => (bool) Options::get( 'block_free' ),
-				'block_typos'      => (bool) Options::get( 'block_typos' ),
-				'block_voip'       => (bool) Options::get( 'block_voip' ),
-				'block_risky'      => (bool) Options::get( 'block_risky' ),
-			)
-		);
-		$o->reasons    = $local->reasons;
-		$o->status     = $local->status;
-		$o->suggestion = $local->suggestion;
-		$blocking      = $policy->blocking( $f->type, $local->reasons, null, $local->details );
-
-		if ( null !== $dom && self::domain_listed( $dom, Options::block_domains() ) ) {
-			array_unshift( $blocking, 'blocklisted' );
-			$o->reasons[] = 'blocklisted';
-			$o->status    = Result::INVALID;
-		}
-
-		$fv = $verify ? $verify->field( $f->name ) : null;
-		if ( $verify && $verify->tokenValid() && $fv && FieldVerdict::BOUND === $fv->binding ) {
+		$fv = $verify && $verify->tokenValid() ? $verify->field( $f->name ) : null;
+		if ( $fv && FieldVerdict::BOUND === $fv->binding ) {
 			$o->source  = 'api';
 			$o->status  = (string) $fv->status;
-			$o->reasons = array_values( array_unique( array_merge( $o->reasons, $fv->reasons ) ) );
-			$api_block  = $policy->blocking( $f->type, $fv->reasons, $fv->status );
-			$blocking   = array_values( array_unique( array_merge( $blocking, $api_block ) ) );
-		} elseif ( $has_site && 'closed' === Options::get( 'fail_mode' ) && ! $blocking
-			&& ! ( $fv && FieldVerdict::UNHASHABLE === $fv->binding ) ) {
-			// Fail closed: no usable verdict for this field. The visitor can simply resubmit
-			// once the browser script has checked the field.
-			$blocking     = array( 'unverified' );
-			$o->reasons[] = 'unverified';
-			$o->status    = 'unknown';
-		}
-
-		// Message order shared by every client (open/spec/messages.json): a typo with a
-		// suggestion first, because its message carries the fix.
-		$o->blocking = Messages::order( $blocking, (bool) $o->suggestion );
-		if ( ! $blocking ) {
+			$o->reasons = array_values( array_unique( $fv->reasons ) );
+			$blocking   = $this->policy()->blocking( $f->type, $fv->reasons, (string) $fv->status );
+		} elseif ( $fv && 'email' === $f->type && FieldVerdict::UNHASHABLE === $fv->binding && ! Email::isUnsupported( $value ) ) {
+			// A valid token, but the submitted address cannot be hashed: not an address the API
+			// could have checked (v2 contract §6: unhashable email = syntax). An address that is
+			// only unhashable because this host lacks ext-intl (jan@müller.de) is no verdict.
+			$o->source  = 'api';
+			$o->status  = 'invalid';
+			$o->reasons = array( 'syntax' );
+			$blocking   = array( 'syntax' );
+		} else {
+			// No usable verdict (API unreachable, script blocked, JavaScript off, a changed
+			// value, a verdict for another field type): fail open. Nothing is checked here.
+			$o->source = 'none';
+			$o->status = 'unknown';
 			return $o;
 		}
-		$o->action  = 'monitor' === Options::effective_mode( (int) call_user_func( $this->clock ) ) ? Outcome::WOULD_BLOCK : Outcome::BLOCKED;
-		$suggestion = null;
-		if ( 'typo_suspected' === $o->blocking[0] && $o->suggestion ) {
-			$at         = strrpos( $value, '@' );
-			$suggestion = substr( $value, 0, false === $at ? 0 : $at ) . '@' . $o->suggestion;
-		}
-		$o->message = Messages::visitor( $f->type, $o->blocking[0], $suggestion );
-		return $o;
-	}
 
-	/**
-	 * Decide a name field: local heuristics only (NameCheck), never the API or fail mode.
-	 * A link blocks (rule block_name_url, on by default); too short, random-looking or
-	 * profane names are "risky" and block only with block_name_risky.
-	 *
-	 * @param Outcome $o     Outcome for the field.
-	 * @param string  $value Trimmed value.
-	 * @return Outcome
-	 */
-	private function check_name( Outcome $o, $value ) {
-		$hash = Hash::value( $value );
-		if ( isset( Options::allow_hashes()[ $hash ] ) ) {
-			$o->action  = Outcome::ALLOWED;
-			$o->reasons = NameCheck::check( $value );
-			return $o;
-		}
-		$o->reasons = NameCheck::check( $value );
-		$o->status  = NameCheck::status( $o->reasons );
-		$blocking   = array();
-		foreach ( $o->reasons as $reason ) {
-			$rule = 'contains_url' === $reason ? 'block_name_url' : 'block_name_risky';
-			if ( Options::get( $rule ) ) {
-				$blocking[] = $reason;
-			}
-		}
 		$o->blocking = Messages::order( $blocking, false );
 		if ( ! $blocking ) {
 			return $o;
 		}
 		$o->action  = 'monitor' === Options::effective_mode( (int) call_user_func( $this->clock ) ) ? Outcome::WOULD_BLOCK : Outcome::BLOCKED;
-		$o->message = Messages::visitor( 'name', $o->blocking[0] );
+		$o->message = Messages::visitor( $f->type, $o->blocking[0], null );
 		return $o;
 	}
 
 	/**
-	 * Run the SDK local check for a type.
+	 * Lower-cased domain of an email address ('' parts give null). Used only to match the
+	 * site's own allow-list; no check of the address is made here.
 	 *
-	 * @param string $type  email|phone|url.
-	 * @param string $value Trimmed value.
-	 * @return Result
+	 * @param string $value Address.
+	 * @return string|null
 	 */
-	private function local( $type, $value ) {
-		switch ( $type ) {
-			case 'email':
-				return ( new EmailCheck( $this->lists() ) )->check( $value );
-			case 'phone':
-				return ( new PhoneCheck( Options::allowed_countries() ) )->check( $value );
-			case 'url':
-				return ( new UrlCheck() )->check( $value );
+	public static function email_domain( $value ) {
+		$at = strrpos( $value, '@' );
+		if ( false === $at ) {
+			return null;
 		}
-		return new Result( $type );
+		$d = Options::clean_domain( substr( $value, $at + 1 ) );
+		return '' === $d ? null : $d;
 	}
 
 	/**

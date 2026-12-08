@@ -1,9 +1,9 @@
 homepage: "https://formguard.org"
-documentation: "https://formguard.org/docs/google-tag-manager"
+documentation: "https://formguard.org/docs/google-tag-manager/"
 versions:
   # The gallery reads this list newest first. Each sha is the full commit SHA, in the PUBLIC
   # gtm-template repository, of the commit holding the template.tpl to publish.
   # tools/release/split-repos.sh fills in the first one after it commits the split tree;
   # until then this placeholder must not be submitted.
   - sha: 602dcde62ce328055c767e917970c0e5ee674614
-    changeNotes: Initial release. Loads the FormGuard script with your site key and rules.
+    changeNotes: Initial release. Loads the FormGuard script (no key needed) with your rules, field mapping and language.

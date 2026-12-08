@@ -80,7 +80,7 @@ class Elementor extends Integration {
 		}
 		foreach ( $this->check( $form_id, $list ) as $id => $outcome ) {
 			if ( $outcome->blocks() && is_object( $ajax_handler ) && method_exists( $ajax_handler, 'add_error' ) ) {
-				$ajax_handler->add_error( $id, $outcome->message );
+				$ajax_handler->add_error( $id, esc_html( $outcome->message ) );
 			}
 		}
 	}

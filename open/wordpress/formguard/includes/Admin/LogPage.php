@@ -41,6 +41,61 @@ class LogPage {
 	}
 
 	/**
+	 * Plain-language result detail: what the decision was based on.
+	 *
+	 * @param array $row Log row.
+	 * @return string
+	 */
+	private static function result_detail( array $row ) {
+		if ( 'none' === $row['source'] ) {
+			return __( 'Not checked: no answer from the API', 'formguard' );
+		}
+		if ( 'api' !== $row['source'] ) {
+			return '';
+		}
+		$by_status = array(
+			'valid'   => __( 'Rated valid by the API', 'formguard' ),
+			'invalid' => __( 'Rated invalid by the API', 'formguard' ),
+			'risky'   => __( 'Rated doubtful by the API', 'formguard' ),
+		);
+		return $by_status[ $row['status'] ] ?? __( 'Not rated by the API', 'formguard' );
+	}
+
+	/**
+	 * The form a row came from: the form plugin's name and the form id.
+	 *
+	 * @param array $row Log row.
+	 * @return string
+	 */
+	private static function form_label( array $row ) {
+		if ( 'woocommerce' === $row['integration'] ) {
+			$woo = array(
+				'checkout'       => __( 'WooCommerce checkout', 'formguard' ),
+				'checkout-block' => __( 'WooCommerce Checkout block (not supported)', 'formguard' ), // rows of earlier versions.
+				'registration'   => __( 'WooCommerce registration', 'formguard' ),
+			);
+			if ( isset( $woo[ $row['form_id'] ] ) ) {
+				return $woo[ $row['form_id'] ];
+			}
+		}
+		$labels = SettingsPage::integration_labels();
+		$name   = isset( $labels[ $row['integration'] ] ) ? $labels[ $row['integration'] ][0] : $row['integration'];
+		if ( 'browser' === $row['integration'] ) {
+			// Reported by the browser script: the submit was stopped before it reached the form plugin.
+			$name = __( 'Stopped in the browser', 'formguard' );
+		}
+		if ( '' === $row['form_id'] || 'registration' === $row['integration'] ) {
+			return $name;
+		}
+		if ( 'comments' === $row['integration'] ) {
+			/* translators: 1: "WordPress comments", 2: post id */
+			return sprintf( __( '%1$s, post %2$s', 'formguard' ), $name, $row['form_id'] );
+		}
+		/* translators: 1: form plugin name, 2: form id */
+		return sprintf( __( '%1$s, form %2$s', 'formguard' ), $name, $row['form_id'] );
+	}
+
+	/**
 	 * Read a filter from the query string.
 	 *
 	 * @param string $key Key.
@@ -85,7 +140,6 @@ class LogPage {
 				'email' => __( 'Email', 'formguard' ),
 				'phone' => __( 'Phone', 'formguard' ),
 				'url'   => __( 'URL', 'formguard' ),
-				'name'  => __( 'Name', 'formguard' ),
 			),
 			$filters['field_type']
 		);
@@ -119,13 +173,13 @@ class LogPage {
 			$time = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $row['created_at'] . ' UTC' ) );
 			echo '<tr>';
 			echo '<td>' . esc_html( (string) $time ) . '</td>';
-			echo '<td>' . esc_html( $row['integration'] . ( '' !== $row['form_id'] ? ' #' . $row['form_id'] : '' ) ) . '</td>';
+			echo '<td>' . esc_html( self::form_label( $row ) ) . '</td>';
 			echo '<td>' . esc_html( $row['field_type'] ) . '<br><code>' . esc_html( $row['field_name'] ) . '</code></td>';
 			echo '<td>' . esc_html( $row['masked'] ) . '</td>';
-			echo '<td>' . esc_html( $labels[ $row['action'] ] ?? $row['action'] ) . '<br><small>' . esc_html( $row['status'] . ' · ' . $row['source'] ) . '</small></td>';
+			echo '<td>' . esc_html( $labels[ $row['action'] ] ?? $row['action'] ) . '<br><small>' . esc_html( self::result_detail( $row ) ) . '</small></td>';
 			echo '<td>';
 			foreach ( array_filter( explode( ',', $row['reasons'] ) ) as $reason ) {
-				echo '<code>' . esc_html( $reason ) . '</code> ' . esc_html( MessageLabels::explain( $reason, $row['field_type'] ) ) . '<br>';
+				echo '<code>' . esc_html( $reason ) . '</code> ' . esc_html( MessageLabels::explain( $reason ) ) . '<br>';
 			}
 			echo '</td><td>';
 			self::allow_buttons( $row );

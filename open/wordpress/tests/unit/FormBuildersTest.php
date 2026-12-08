@@ -17,7 +17,9 @@ use FormGuard\WP\Integrations\NinjaForms;
 
 final class FormBuildersTest extends TestCase {
 
-	const TYPO = 'Did you mean john@gmail.com?';
+	// A typo verdict in a token has no suggestion (the browser script showed it inline).
+	const TYPO = 'Please double-check this email address.';
+
 
 	protected function tearDown(): void {
 		$_POST = array();
@@ -33,6 +35,13 @@ final class FormBuildersTest extends TestCase {
 		$gf   = new GravityForms();
 		$form = array( 'id' => 3 );
 		$_POST = array( 'input_1' => 'john@gmial.com', 'input_2' => '+31 6 12345678', 'input_3' => 'http://localhost' );
+		$this->post_token(
+			array(
+				array( 'input_1', 'email', 'john@gmial.com', 'risky', array( 'typo_suspected' ) ),
+				array( 'input_2', 'phone', '+31 6 12345678', 'valid' ),
+				array( 'input_3', 'url', 'http://localhost', 'invalid', array( 'private_address' ) ),
+			)
+		);
 		$ok   = array( 'is_valid' => true, 'message' => '' );
 		$r1   = $gf->validate( $ok, 'john@gmial.com', $form, $this->gfField( 1, 'email' ) );
 		$r2   = $gf->validate( $ok, '+31 6 12345678', $form, $this->gfField( 2, 'phone' ) );
@@ -50,6 +59,7 @@ final class FormBuildersTest extends TestCase {
 	}
 
 	public function testGravityFormsEmailConfirmationArrayAndOwnErrors() {
+		$this->post_token( array( array( 'input_1', 'email', 'x@mailinator.com', 'invalid', array( 'disposable' ) ) ) );
 		$gf  = new GravityForms();
 		$r   = $gf->validate( array( 'is_valid' => true, 'message' => '' ), array( 'x@mailinator.com', 'x@mailinator.com' ), array( 'id' => 3 ), $this->gfField( 1, 'email' ) );
 		$this->assertStringContainsString( 'temporary inbox', $r['message'] );
@@ -67,7 +77,7 @@ final class FormBuildersTest extends TestCase {
 	}
 
 	public function testGravityFormsToken() {
-		$this->settings( array( 'site_key' => self::SITE ) );
+		$this->settings( array( 'enabled' => 1 ) );
 		$_POST = array(
 			'input_1'         => 'jane@example.com',
 			'formguard_token' => $this->token( array( array( 'input_1', 'email', 'jane@example.com', 'invalid', array( 'null_mx' ) ) ) ),
@@ -83,9 +93,14 @@ final class FormBuildersTest extends TestCase {
 	}
 
 	public function testFluentFormsInlineErrorAndTokenFromDataString() {
-		$this->settings( array( 'site_key' => self::SITE ) );
+		$this->settings( array( 'enabled' => 1 ) );
 		$form  = (object) array( 'id' => 5 );
-		$token = $this->token( array( array( 'email', 'email', 'jane@example.com', 'invalid', array( 'null_mx' ) ) ) );
+		$token = $this->token(
+			array(
+				array( 'email', 'email', 'jane@example.com', 'invalid', array( 'null_mx' ) ),
+				array( 'url', 'url', 'javascript:alert(1)', 'invalid', array( 'unsupported_scheme' ) ),
+			)
+		);
 		// Fluent Forms posts the whole form url-encoded in `data`; the token is inside it.
 		$_POST = array( 'action' => 'fluentform_submit', 'form_id' => '5', 'data' => http_build_query( array( 'email' => 'jane@example.com', 'url' => 'javascript:alert(1)', 'formguard_token' => $token ) ) );
 		$ff    = new FluentForms();
@@ -97,11 +112,11 @@ final class FormBuildersTest extends TestCase {
 		$this->assertSame( '5', $this->logged[0][2] );
 	}
 
-	public function testFluentFormsLocalCheckWithoutTokenAndOwnErrors() {
+	public function testFluentFormsWithoutTokenPassesAndOwnErrors() {
 		$form = (object) array( 'id' => 5 );
 		$_POST = array( 'data' => 'email=john%40gmial.com' );
 		$ff   = new FluentForms();
-		$this->assertSame( self::TYPO, $ff->validate( '', $this->ffField( 'input_email', 'email' ), array( 'email' => 'john@gmial.com' ), array(), $form, array() ) );
+		$this->assertSame( '', $ff->validate( '', $this->ffField( 'input_email', 'email' ), array( 'email' => 'john@gmial.com' ), array(), $form, array() ), 'no verdict: fail open' );
 		// Fluent Forms' own rule already failed: left alone.
 		$this->assertSame( '', $ff->validate( '', $this->ffField( 'input_email', 'email' ), array(), array(), $form, array( 'email' => array( 'email' => 'bad' ) ) ) );
 		$this->assertSame( array( 'x' ), $ff->validate( array( 'x' ), $this->ffField( 'input_email', 'email' ), array(), array(), $form, array() ) );
@@ -120,6 +135,13 @@ final class FormBuildersTest extends TestCase {
 
 	public function testForminatorAddsFieldErrors() {
 		$_POST = array( 'email-1' => 'x@mailinator.com', 'phone-1' => '+31 6 12345678', 'url-1' => 'http://127.0.0.1/' );
+		$this->post_token(
+			array(
+				array( 'email-1', 'email', 'x@mailinator.com', 'invalid', array( 'disposable' ) ),
+				array( 'phone-1', 'phone', '+31 6 12345678', 'valid' ),
+				array( 'url-1', 'url', 'http://127.0.0.1/', 'invalid', array( 'private_address' ) ),
+			)
+		);
 		$data  = array(
 			array( 'name' => 'name-1', 'value' => 'Jan', 'field_type' => 'name' ),
 			array( 'name' => 'email-1', 'value' => 'x@mailinator.com', 'field_type' => 'email' ),
@@ -135,6 +157,7 @@ final class FormBuildersTest extends TestCase {
 
 	public function testForminatorKeepsItsOwnErrorsAndRunsTwiceSafely() {
 		$_POST = array( 'email-1' => 'x@mailinator.com' );
+		$this->post_token( array( array( 'email-1', 'email', 'x@mailinator.com', 'invalid', array( 'disposable' ) ) ) );
 		$data  = array( array( 'name' => 'email-1', 'value' => 'x@mailinator.com', 'field_type' => 'email' ) );
 		$f     = new Forminator();
 		$own   = array( array( 'email-1' => 'Forminator own' ) );
@@ -175,7 +198,13 @@ final class FormBuildersTest extends TestCase {
 			new \FakeNFField( 6, array( 'type' => 'email' ) ),
 			new \FakeNFField( 7, array( 'type' => 'phone', 'custom_name_attribute' => 'tel' ) ),
 		);
-		$out = ( new NinjaForms() )->validate( $this->nfData( array( 5 => 'x@mailinator.com', 6 => 'john@gmial.com', 7 => 'abc' ) ) );
+		$token = $this->token(
+			array(
+				array( 'nf-field-6-email', 'email', 'john@gmial.com', 'risky', array( 'typo_suspected' ) ),
+				array( 'tel', 'phone', 'abc', 'invalid', array( 'unparseable' ) ),
+			)
+		);
+		$out   = ( new NinjaForms() )->validate( $this->nfData( array( 5 => 'x@mailinator.com', 6 => 'john@gmial.com', 7 => 'abc' ), array( 'formguard_token' => $token ) ) );
 		$this->assertArrayNotHasKey( 5, $out['errors']['fields'] );
 		$this->assertSame( self::TYPO, $out['errors']['fields'][6] );
 		$this->assertArrayHasKey( 7, $out['errors']['fields'] );
@@ -186,7 +215,7 @@ final class FormBuildersTest extends TestCase {
 	}
 
 	public function testNinjaFormsTokenFromExtraAndOwnErrors() {
-		$this->settings( array( 'site_key' => self::SITE ) );
+		$this->settings( array( 'enabled' => 1 ) );
 		\FakeNFForm::$fields = array( new \FakeNFField( 6, array( 'type' => 'email' ) ) );
 		$token = $this->token( array( array( 'nf-field-6-email', 'email', 'jane@example.com', 'invalid', array( 'null_mx' ) ) ) );
 		$out   = ( new NinjaForms() )->validate( $this->nfData( array( 6 => 'jane@example.com' ), array( 'formguard_token' => $token ) ) );
@@ -218,6 +247,13 @@ final class FormBuildersTest extends TestCase {
 
 	public function testFormidableFieldErrors() {
 		$_POST = array( 'item_meta' => array( 8 => 'x@mailinator.com', 9 => '+31 6 12345678', 10 => 'ftp://example.com' ) );
+		$this->post_token(
+			array(
+				array( 'item_meta[8]', 'email', 'x@mailinator.com', 'invalid', array( 'disposable' ) ),
+				array( 'item_meta[9]', 'phone', '+31 6 12345678', 'valid' ),
+				array( 'item_meta[10]', 'url', 'ftp://example.com', 'invalid', array( 'unsupported_scheme' ) ),
+			)
+		);
 		$f     = new Formidable();
 		$e     = array();
 		$e     = $f->validate( $e, $this->frmField( 8, 'email' ), 'x@mailinator.com', array( 'id' => 8 ) );
@@ -243,6 +279,7 @@ final class FormBuildersTest extends TestCase {
 
 	public function testFormidableMonitorMode() {
 		$this->settings( array( 'mode' => 'monitor' ) );
+		$this->post_token( array( array( 'item_meta[8]', 'email', 'x@mailinator.com', 'invalid', array( 'disposable' ) ) ) );
 		$e = ( new Formidable() )->validate( array(), $this->frmField( 8, 'email' ), 'x@mailinator.com', array( 'id' => 8 ) );
 		$this->assertSame( array(), $e );
 		$this->assertSame( 'would_block', $this->logged[0][0]->action );

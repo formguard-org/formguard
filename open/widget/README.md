@@ -1,59 +1,87 @@
 # FormGuard widget
 
-Browser snippet that checks email, phone, URL and name fields as the visitor leaves them,
-shows an inline message (with a one-click fix for typos like `gmial.com`), and blocks the
-submit when a field is invalid. Free, MIT, no runtime dependencies in the core.
+Browser snippet that sends email, phone and URL fields to the free FormGuard check API as the
+visitor leaves them, shows the API's verdict as an inline message in the visitor's language
+(with a one-click fix for typos like `gmial.com`), and blocks the submit when the API says a
+field is invalid. The widget has **no checks of its own**: every verdict, reason and suggestion
+comes from the API. If the API cannot be reached it fails open: no message, no block. Free,
+MIT, no runtime dependencies.
 
 **The full email address never leaves the browser.** The check API receives the email domain
-and a SHA-256 hash of the normalised address (protocol v1, `../spec/README.md`). Message
+and a SHA-256 hash of the normalised address (protocol, `../spec/README.md`). Message
 (textarea), password and payment fields are never read.
 
-## Install
-
-Snippet (any site):
+## Install: one line
 
 ```html
-<script src="https://formguard.org/v1/formguard.min.js" data-site-key="fg_pub_…" async></script>
+<script src="https://formguard.org/v1/formguard.min.js" defer referrerpolicy="origin"></script>
 ```
 
-Self-hosted: copy `dist/formguard*.min.js` (the core, `formguard.email.min.js`,
-`formguard.phone.min.js` and the language chunks `formguard.lang-{nl,de,fr,es}.min.js`) into one
-directory; the core loads the lazy chunks from the directory it was loaded from (or
-`data-chunk-base`).
+That is a complete install on any site: no key, no sign-up, no backend, no change to your
+forms. The widget finds email, phone and web-address fields by itself, checks them with
+the free FormGuard API (`https://api.formguard.org`, which recognises your site by the page's
+domain), shows messages in the page's language and blocks invalid submits. Verifying the
+signed token on your server is an optional extra (`../server-sdk/`, the WordPress plugin); the
+server libraries only verify the token, they do not check or report anything themselves.
+
+`referrerpolicy="origin"` keeps the full page address out of the `Referer` header of the script
+download (a page address can carry personal data, `/contact?email=…`). The widget itself sends
+its API calls and lazy-chunk downloads with referrer policy `origin` whatever the page's policy.
+
+Not sure what FormGuard picked up? Open your page with **`?formguard-debug`** in the address
+(`https://example.com/contact?formguard-debug`): every field gets an outline with the type it was
+given and why, and a panel lists skipped forms and selector mappings that match nothing.
+
+If a field is missed or should be left alone, map it on the same line, without touching the
+form:
+
+```html
+<script src="https://formguard.org/v1/formguard.min.js" defer referrerpolicy="origin"
+        data-fields="input[name=field_7]=email; #tel=phone; .newsletter=off"
+        data-forms="#login-box=off"></script>
+```
 
 npm / bundlers:
 
 ```js
 import { init } from 'formguard';
-const fg = init({ siteKey: 'fg_pub_…' });
+const fg = init();            // same defaults; pass options as below
 ```
 
 The ESM build loads the chunks with `import()`, so your bundler splits them out.
 
-Without a site key (or with `api: ''`) the widget runs **local checks only**: no requests, no
-token.
+Self-hosted: copy `dist/formguard*.min.js` (the core, `formguard.debug.min.js` and the language chunks
+`formguard.lang-<code>.min.js`) into one directory; the core loads the lazy chunks from the
+directory it was loaded from (or `data-chunk-base`; `https://formguard.org/v1/` when the script's
+own URL is unknown).
 
 ## Configuration
 
-Sources, later wins: built-in defaults → `data-` attributes on the `<script>` tag →
-`window.formguard = {…}` set before the script loads (then replaced by the API object) →
-`init({…})` for the ESM build.
+Everything is optional. Sources, later wins: built-in defaults → `data-` attributes on the
+`<script>` tag → `window.formguard = {…}` set before the script loads (then replaced by the API
+object) → `init({…})` for the ESM build. `fields` and `forms` from several sources are merged.
 
 ```js
 window.formguard = {
-  siteKey: 'fg_pub_…',
-  api: 'https://api.formguard.org',   // '' = local checks only
+  fields: { 'input[name=field_7]': 'email', '#tel': 'phone', '.newsletter': 'off' }, // email|phone|url|off
+  forms: { '#login-box': 'off', '#signup': 'on' },
+  lang: 'auto',                        // or a code below to force one language
   mode: 'active',                      // 'monitor': never blocks or shows messages, only reports
-  lang: '',                            // en | nl | de | fr | es; default from <html lang>
-  messages: { nl: { email_free: '…' } }, // or a flat { key: text } for every language
+                                       // (browser behaviour only: a page cached under one mode
+                                       // keeps it until the cache expires; the server decides)
+  messages: { nl: { email_disposable: '…' } }, // or a flat { key: text } for every language
+  debug: false,                        // true = the ?formguard-debug view
   timeout: 2500,                       // ms; API calls and submit holds never wait longer
   signals: true,                       // send time zone / screen / language hints in client.fp
+  api: 'https://api.formguard.org',     // the check API (change only for testing)
   chunkBase: '',                       // where the formguard.*.min.js chunks live
-  rules: {
-    email: { blockDisposable: true, blockRole: false, blockFree: false, blockGibberish: false, blockTypo: false },
-    phone: { allowedCountries: [], blockVoip: false },   // ISO 3166-1 alpha-2
-    url:   { blockUnreachable: false },
-    name:  { blockUrl: true, blockProfanity: false, blockGibberish: false, blockTooShort: false },
+  allow: { domains: [], url: '' },     // the site's allow-list: never blocks, no message (below)
+  report: '',                          // same-origin URL told about stopped submits (below)
+  rules: {                             // which `risky` reasons block (spec §5); `invalid` always blocks
+    email: { blockTypo: true, blockParked: false },
+    phone: { allowedCountries: [], blockVoip: false, blockPremiumRate: true },   // ISO 3166-1 alpha-2; browser only
+    url:   { blockUnreachable: false, blockParked: false },
+    blockRisky: false,                 // a risky reason with no rule of its own (added later)
   },
   on: { result(detail) {}, block(detail) {} },
 };
@@ -61,25 +89,84 @@ window.formguard = {
 
 | Attribute | Where | Meaning |
 |---|---|---|
-| `data-site-key`, `data-api`, `data-mode`, `data-lang`, `data-chunk-base` | `<script>` | as above |
-| `data-block="disposable role free"` | `<script>` | email blocking rules (listed = blocked) |
-| `data-allowed-countries="NL BE"` | `<script>` | phone allowed countries |
-| `data-formguard="email\|phone\|url\|name\|off"` | field | force a field type, or leave it alone |
+| `data-fields="sel=type; sel=off"` | `<script>` | field mapping (`email`, `phone`, `url`, `off`); split at the last `=`, so `input[name=e]=email` works |
+| `data-forms="sel=off; sel=on"` | `<script>` | form mapping |
+| `data-debug` | `<script>` | debug view (same as `?formguard-debug`) |
+| `data-lang`, `data-mode`, `data-chunk-base`, `data-api` | `<script>` | as above |
+| `data-block="typo premium_rate parked"` | `<script>` | risky rules: each listed word (`typo`, `parked`, `voip`, `premium_rate`, `unreachable`, `risky`) on, every one not listed off; other words are ignored |
+| `data-allowed-countries="US CA"` | `<script>` | phone allowed countries (applied in the browser only: the server SDKs and the WordPress plugin do not enforce it, so a submission without the script is not held to it) |
+| `data-formguard="email\|phone\|url\|off"` | field | force a field type, or leave it alone |
 | `data-formguard="off\|on"` | form | skip a form / force checking (e.g. a login-like form) |
-| `data-formguard-country="NL"` | field or ancestor | default country for national phone numbers |
+| `data-formguard-country="US"` | field or ancestor | default country for national phone numbers |
 
-Message keys: `email_syntax`, `email_typo` (`{suggestion}` becomes the fix button),
-`email_disposable`, `email_role`, `email_free`, `email_gibberish`, `email_domain`,
-`email_blocked`, `phone_invalid`, `phone_country`, `phone_type`, `url_invalid`, `url_private`,
-`url_unreachable`, `url_parked`, `name_invalid`, `name_url`, `retry`, `generic`. Reason codes
+**`allow`** — the site owner's exceptions. An allowed field never blocks and shows no message;
+it is still sent to the API as usual and its token is unchanged (a server verifier applies its
+own allow-list). It only ever un-blocks.
+
+- `allow.domains`: email domains (A-label, lowercase; `example.org` also covers
+  `mail.example.org`). Domains are not personal data, so they are listed in the page.
+- `allow.url`: a same-origin URL for single allowed values, which must not be listed in the
+  page (a hash of an address can be tested against any candidate address). Only when the API's
+  verdict for a field would block, and before any message is shown, the widget posts
+  `{"hash": "<binding hash>"}` there (spec §2 email hash for email, §3 value hash for phone/URL —
+  the same hash the API already receives; never a value) and expects `{"allowed": true|false}`.
+  A clear answer is cached per value. Anything else — a network error, a status other than 200
+  (a rate limit, a security plugin guarding the REST API), a body without a boolean `allowed`,
+  or no answer within `timeout` — is "unknown": the field shows nothing and does not block in
+  the browser (fail open; the site's server still applies its allow-list and rules). Unknown
+  answers are not cached: the next submit attempt asks again. A submit waits for the answer.
+  The WordPress plugin's `formguard/v1/allowed` route answers it (rate-limited per IPv4 address
+  or IPv6 /64).
+- `allow.hashes`: binding hashes listed inline. They are visible to anyone who reads the page;
+  use `allow.url` for values that are personal data.
+
+**`report`** — optional, empty by default. When the widget stops a submit in active mode, that
+submit never reaches the site's server, so a server-side log cannot see it. With `report` set to
+a same-origin URL, the widget then posts `{"token": "…", "form": "<form id or name>",
+"fields": ["<blocked field name>", …]}` there (`navigator.sendBeacon`, else `fetch` with
+`keepalive`; fire-and-forget, once per token, never delays the visitor). The token is the one the
+form already carries; no value is sent. The receiver must trust nothing but the token: verify its
+signature, site and expiry and log only entries whose signed status blocks (the WordPress
+plugin's `formguard/v1/report` route does this). Monitor mode sends no reports (the submit goes
+through to the server anyway).
+
+Precedence: `data-formguard` on the element > selector mapping (`fields` / `forms`, later
+selectors win) > auto-detection. A form that is off (attribute or mapping) wins over its fields;
+password, payment, hidden and textarea fields are never read, whatever is mapped. Invalid
+selectors are ignored (the debug view lists them).
+
+### Languages
+
+`lang: 'auto'` (default) uses `<html lang>`, then the visitor's browser languages
+(`navigator.languages`), then English. Built in: English (in the core) and Dutch, German,
+French, Spanish, Italian, Portuguese, Polish, Swedish, Danish, Norwegian Bokmål (`nb`; `no`/`nn`
+map to it), Finnish and Czech, each a ~0.7–0.8 KB gzip chunk loaded at start-up when needed (a
+message shown before the chunk arrives is repainted). No chunk is loaded when `messages` already
+supplies every text, as the WordPress plugin does. The Italian, Portuguese, Polish, Swedish,
+Danish, Norwegian, Finnish and Czech texts have not had a native-speaker review yet; one is
+recommended (edit `../spec/messages.json`).
+
+Message keys: `email_syntax`, `email_typo` (`{suggestion}` becomes the fix button; without a
+corrected address `email_gibberish` is shown instead), `email_disposable`, `email_domain`,
+`phone_invalid`, `phone_country`, `phone_type`, `url_invalid`, `url_private`,
+`url_unreachable`, `url_parked`, `retry`, `generic`. Reason codes
 are never shown to visitors. The texts, the reason → key map and the order that picks one
 message when several reasons apply live in `open/spec/messages.json`, shared with the WordPress
 plugin and the server SDKs, so a visitor reads the same words wherever the check ran.
 
-English is built into the core; Dutch, German, French and Spanish are ~0.7–0.8 KB gzip chunks
-loaded at start-up for a page in that language (a message shown before the chunk arrives is
-repainted). No chunk is loaded when `messages` already supplies every text, as the WordPress
-plugin does.
+### Debug view
+
+`?formguard-debug` in the page URL, `data-debug` on the script tag or `debug: true` loads a
+small extra chunk (`formguard.debug.min.js`, ~1.8 KB gzip; never loaded otherwise) that:
+
+- outlines every visible input: solid green with `type · reason` for checked fields (e.g.
+  `email · type=email`, `phone · label/name`, `email · mapping`), dashed grey with
+  `not checked · reason` for the others (e.g. `login form`, `mapping off`, `no
+  email/phone/url hint`);
+- shows a panel with the API in use, the language, checked fields (inside and outside forms),
+  skipped forms with their reason, and mappings that match nothing or are invalid.
+
+It re-draws on DOM changes and sends nothing anywhere.
 
 ## Public API and events
 
@@ -92,7 +179,8 @@ formguard.version, formguard.config
 ```
 
 - `formguard:result` on the field (bubbles): `detail = { field, form, type, verdict }`,
-  `verdict = { status, reasons, suggestion, source: 'local'|'api', blocking }`.
+  `verdict = { status, reasons, suggestion, source: 'api', blocking }`. Fired only when the API
+  answered for the field.
 - `formguard:block` on the form (bubbles): `detail = { form, fields, monitor }`. In monitor
   mode it reports what active mode would have blocked; the submit goes through.
 
@@ -100,64 +188,82 @@ formguard.version, formguard.config
 
 A field is checked when it is an `<input>` and, in order:
 
-1. `data-formguard` on the field (`off` or a type) — wins over everything below except rule 2
-   and `data-formguard="off"` on the form;
+1. `data-formguard` on the field (`off` or a type), then a `fields` selector mapping — win over
+   everything below except rule 2 and a form that is off (`data-formguard="off"` or a `forms`
+   mapping);
 2. **never touched**: `textarea`, `select`, `type=password|hidden|search|checkbox|…`,
    `autocomplete="cc-*|current-password|new-password|one-time-code"`, names/ids like
    `card`, `cvv`, `iban`, `bic`, `pin`, `ssn`, `passport`, `password`, `otp`; disabled/readonly;
-3. the form is skipped when it has `data-formguard="off"`, `role="search"`, or is a **login
+3. the form is skipped when it is off (`data-formguard="off"` or `forms` mapping; `on` forces
+   checking), has `role="search"`, or is a **login
    form** (exactly one password field, no `autocomplete="new-password"`, fewer than two email
    fields). Registration forms (password confirm, new-password, email confirm) are checked;
-4. `type=email|tel|url`; `autocomplete=email|tel|tel-national|url|name|given-name|family-name|additional-name`;
+4. `type=email|tel|url`; `autocomplete=email|tel|tel-national|url`;
 5. for `type=text`: name, id, placeholder, aria-label and label text in several languages
    (`email`, `e-mail`, `courriel`, `correo`; `phone`, `tel`, `mobile`, `telefoon`, `handy`;
-   `website`, `url`, `homepage`; `name`, `first_name`, `voornaam`, `nachname`, `nom`, …), with
-   exclusions such as `username`, `company_name`, `subject`.
+   `website`, `url`, `homepage`, …), with exclusions such as `username`, `subject`, `fax`.
+   Each hint must be a whole word: it may follow a common prefix (`useremail`, `homephone`,
+   `companywebsite`) and take a suffix such as `number`/`nummer`/`nr` or `address`/`adres`, but a
+   hint inside another word does not count (`position`, `acquisition` are not `sitio`;
+   `cancellation`, `excellent` are not `cell`; `automobile` is not `mobile`; `iphone`, `headphone`
+   are not `phone`).
+   A field typed only this way may hold free text ("Phone model", "Web designer"), so its value
+   is sent only when it is shaped like the type — phone: only digits, spaces and `+()-./` with
+   6–20 digits; URL: no whitespace, a dot, at most 2048 characters, no `@`. Anything else is not
+   sent and never blocks. (Fields typed by `type`, `autocomplete`, a mapping or `data-formguard`
+   are sent as typed.)
+
+Only what the API verifies is detected: personal names, company names and other free-text
+fields are never detected, read or sent (a `name` or `company` mapping is ignored).
 
 Fields that are not rendered (honeypots, collapsed sections, `aria-hidden`, `hidden`, `inert`)
 are never checked or blocked on. Event handling is delegated from `window`/`document`, so forms
 added later (SPAs, popups) work without re-initialising; a `MutationObserver` adds the token
-input and preloads chunks for new forms. Fields outside a `<form>` get local checks and
-messages, but no API call, token or submit blocking.
+input for new forms. Fields outside a `<form>` (SPA widgets) get **the API call** and its
+messages (one request for all of them, named by `name`, else `id`,
+else their type), but there is no token input and no submit to block.
 
 Phone default country: `data-formguard-country` → an intl-tel-input instance on the field
 (`intlTelInput.getInstance` / `intlTelInputGlobals.getInstance`) → the region of `<html lang>`
-(`nl-NL` → NL; plain `nl` → none). Without a country, national-format numbers get only the
-basic check; `+`/`00` numbers are validated per country.
+(`nl-NL` → NL; plain `nl` → none). It is sent to the API as `country` for national-format
+numbers.
 
-## Checks
+## Verdicts (all from the API)
 
-| Type | Local (instant) | API (spec §5) |
-|---|---|---|
-| email | syntax (pragmatic, accepts internationalised addresses), typo suggestion (typo map + edit distance to top domains), role account, free provider, gibberish local part, disposable (probable) | domain exists, MX / null MX, parked, disposable (fresh list) |
-| phone | characters/length; per-country length + leading digits (libphonenumber-js `min`), allowed countries | full libphonenumber validity, line type (VoIP), premium rate |
-| url | syntax (bare `example.org` → `https://`), scheme (`javascript:`, `ftp:` … rejected), special-use / internal names (`localhost`, `.local`, `.internal`, `.lan`, `.home.arpa`, `.localdomain` → `private_address`) | resolves, reachable, parked, private IP address |
-| name | contains URL, too short (1 letter), small whole-word profanity list, gibberish | — (names are never sent) |
+The API (spec §5) checks: email — a domain that cannot exist (`name@gmail`), domain exists,
+MX / null MX, parked, disposable, free provider, typo suggestion (the part before the `@` never
+leaves the browser, so it is not checked); phone — validity per country, line type
+(VoIP), premium rate; URL — syntax, scheme, resolves, reachable, parked, private address.
 
-Default severity: `syntax`, phone `unparseable`/`invalid_for_region`/`too_short`/`too_long`/
-`country_not_allowed`, URL `syntax`/`unsupported_scheme`/`private_address`, name `contains_url` → **invalid**
-(blocks). `role_account`, `free_provider`, `gibberish`, `typo_suspected`, name `profanity`/
-`too_short` → **risky** (shown only as a typo hint; blocks only if a rule says so). API
-`invalid` blocks; `unknown` never blocks.
+The widget turns the answer into a decision with the one blocking table of spec §5, driven by
+the API's `status` (the widget keeps no list of its own saying which reasons are "hard"):
 
-**Disposable is probabilistic locally.** The disposable list ships as a Golomb-coded set
-(false-positive rate 2^-14 ≈ 0.006 % per lookup, measured 0.0055 %; see `../lists/README.md`).
-A local hit is "risky" and never blocks on its own; it blocks only when the API confirms it
-(and `blockDisposable` is on). When the API is unreachable, a local disposable hit stays risky.
+| API status | Blocks? |
+|---|---|
+| `invalid` | always (e.g. no MX, disposable, a URL whose domain does not exist) |
+| `risky` | only for a reason whose rule is on: `email.blockTypo` (default on), `phone.blockPremiumRate` (on), `email.blockParked`, `url.blockParked`, `phone.blockVoip`, `url.blockUnreachable` (off); any other risky reason with `blockRisky` (off) |
+| `valid`, `unknown` | never (`free_provider` is information) |
 
-The gibberish heuristic is deliberately conservative: only Latin-script strings of ≥ 6 letters
-are judged (keyboard runs, 4× repeated letters, no vowels in ≥ 8 letters, 9+ consonants in a
-row, repeated 2–3-letter chunks). Non-Latin scripts and short names are never flagged.
+A typo suggestion that does not block is shown as a hint with the one-click fix.
+`rules.phone.allowedCountries` is applied to the region the API found (`details.region`) and
+makes the field `invalid`; it is applied in the browser only (the server SDKs and the WordPress
+plugin do not enforce it: the token carries no region). Older rule names (`email.blockRole`,
+`email.blockGibberish`, `email.blockDisposable`, `email.blockFree`) are accepted and have no
+effect: the API never inspects the part before the `@`, so there are no role or random-typing
+rules.
+No API answer (not sent, timeout, error) → no verdict, no message, no block.
 
 ## API, token and submit
 
-- On blur, local checks run immediately; 300 ms later one `POST {api}/v1/check` carries all
-  checked fields of the form (max 10). Results are cached per value hash; the response token is
-  written to `<input type="hidden" name="formguard_token">` in the form.
+- On blur the field's payload is prepared (email: hash); 300 ms later one
+  `POST {api}/v1/check` carries all detected fields of the form (max 10). There is no key:
+  the API identifies the site by the request's `Origin` (the browser sets it).
+  Results are cached per value hash; the response token (an opaque string; v2 tokens carry the
+  site domain, `sd`) is written to `<input type="hidden" name="formguard_token">` in the form.
 - The token is bound to the values: editing a field clears the hidden input at once. On submit,
-  if anything is not settled (value changed, chunk or API still loading), the submit is held,
+  if anything is not settled (value changed, API still answering), the submit is held,
   re-checked, and released after at most `timeout` (2.5 s). Timeout / network error / non-2xx →
-  **fail open**: local verdicts only, no token (server verifiers then apply their `fail_mode`).
+  **fail open**: no messages, no blocking, no token (server verifiers then apply their `fail_mode`).
   A failed API call is retried on the next submit attempt, so a fail-closed site's "submit again"
   works once the API is back.
 - Submit interception runs in the capture phase on `window` for both `click` on submit buttons
@@ -171,16 +277,27 @@ row, repeated 2–3-letter chunks). Non-Latin scripts and short names are never 
 
 ## Privacy rule (enforced by tests)
 
-- Email → `{ name, type, domain, hash, flags }` only. Not hashable or syntax-invalid → not sent.
-- Phone and URL values are sent in full (spec §1). Names are never sent.
+- Email → `{ name, type, domain, hash }` only. Not hashable (no `@`, no domain, IDNA failure)
+  → not sent, no verdict.
+- Phone and URL values are sent as typed (spec §1) — except a value containing `@` (an email
+  address in the wrong field, `mailto:`, URL userinfo `user@host`): not sent, no verdict, no
+  message. Names and other free text are never read.
 - Textarea, password, payment-like and hidden fields are never read (`classify()` rejects them
   before `.value` is touched).
+- API calls and lazy-chunk downloads use referrer policy `origin`: the `Referer` header carries
+  the site's origin only, never the page's path or query, even under a page policy of
+  `unsafe-url` (`test/e2e.test.ts`).
 - `page` is `location.origin + location.pathname`: the query string and fragment are dropped
-  because they can carry personal data (e.g. `?email=…`).
+  because they can carry personal data (e.g. `?email=…`); a path holding an `@` (or `%40`) is
+  sent as `/`; a path is cut so `page` fits the API's 2048 characters.
+- One out-of-range field never costs the others their check: a field name is sent without
+  control characters and cut to 128 characters, and a phone country hint that is not two
+  letters is left out.
 - `test/controller.test.ts` intercepts `fetch` and asserts that no request contains the full
   address, its local part, the textarea, password, card number, hidden field or name, even when
-  the address is in the page URL. `test/e2e.test.ts` asserts the same in Chromium for every
-  request except the site's own form POST.
+  the address is in the page URL, and that no request body holds anything email-like when an
+  address is typed into a phone or URL field. `test/e2e.test.ts` asserts the same in Chromium for
+  every request except the site's own form POST.
 
 ## Spec §2 implementation notes (IDNA subset)
 
@@ -199,7 +316,7 @@ fallback SHA-256 path) and a 3,089-case differential corpus against the Python r
 Chromium 149. Known theoretical gaps: Unicode-version differences between the browser and
 Python's tables; browsers whose URL parser applies Bidi domain-wide may reject an all-digit label
 next to an RTL label that Python accepts. A domain the subset cannot convert is "not hashable":
-it is checked locally, never sent, and not reported as a syntax error.
+it is never sent and gets no verdict.
 
 Web Crypto (`crypto.subtle`) is used for SHA-256 where available. It exists only in secure
 contexts, so on plain-HTTP pages a 1 KB FIPS 180-4 implementation (`src/sha256.ts`) is used.
@@ -208,33 +325,21 @@ contexts, so on plain-HTTP pages a 1 KB FIPS 180-4 implementation (`src/sha256.t
 
 | File | Raw | Gzip | Loaded when |
 |---|---|---|---|
-| `formguard.min.js` (core, IIFE) | 34,685 B | **13,763 B** | always (gate: ≤ 15,360 B) |
-| `esm/index.js` (core, ESM) | 33,691 B | 13,484 B | always |
-| `formguard.email.min.js` | 41,402 B | 26,772 B | the page has an email field |
-| `formguard.phone.min.js` | 123,333 B | 29,727 B | the page has a phone field |
-| `formguard.lang-nl.min.js` | 1,473 B | 715 B | the page is in that language |
-| `formguard.lang-de.min.js` | 1,740 B | 798 B | the page is in that language |
-| `formguard.lang-fr.min.js` | 1,852 B | 797 B | the page is in that language |
-| `formguard.lang-es.min.js` | 1,653 B | 784 B | the page is in that language |
+| `formguard.min.js` (core, IIFE) | 32,220 B | **12,824 B** | always (gate: ≤ 15,360 B) |
+| `esm/index.js` (core, ESM) | 31,135 B | 12,494 B | always |
+| `formguard.debug.min.js` | 3,456 B | 1,808 B | `?formguard-debug` / `data-debug` only |
+| `formguard.lang-<code>.min.js` | 1,253–1,626 B | 644–772 B | the page is in that language (12 chunks: nl de fr es it pt pl sv da nb fi cs) |
 
-Phone metadata: `min` was chosen (per-country length + leading digits). For comparison the
-phone chunk is 34.3 KB gzip with `mobile` and 49.9 KB with `max` metadata; the API runs full
-metadata and is authoritative for validity and line type. When the API has checked a number,
-a local `invalid_for_region` / `too_short` / `too_long` that the API did not report is dropped
-(the two metadata releases can differ for a while, e.g. Zimbabwe's 2026 renumbering); if the
-API could not check (`unknown`) or was not reached, the local verdict stands. Keep the
-libphonenumber-js version and the API's `phonenumbers` pin on the same metadata release
-(libphonenumber-js 1.13.18 = metadata 9.0.45 = `phonenumbers==9.0.45`). The core pre-check
-accepts 4-digit national and 6-digit international numbers (the shortest valid ones in the
-metadata, e.g. Niue `7012`, `+43 1110`), like the server SDKs.
+A page with an email and a phone field loads the core only (about 12.8 KB gzip), plus one language
+chunk of under 1 KB when the page is not in English. Most of the core is the spec §2 email canonicalisation (IDNA subset + SHA-256 fallback),
+which keeps the full address in the browser.
 
 ## Development
 
 ```sh
-npm install          # dev deps only (esbuild, typescript, vitest, happy-dom, libphonenumber-js, playwright-core)
-npm run lists        # regenerate src/generated/* from ../lists
+npm install          # dev deps only (esbuild, typescript, vitest, happy-dom, playwright-core)
 npm run build        # dist/ + dist/types
-npm test             # build + unit tests + size gate + Chromium e2e
+npm test             # build + unit tests + size gate + Chromium e2e (test/fixtures/v2.html = the one-line install)
 ```
 
 The e2e test uses `playwright-core` with an already installed Chromium
@@ -243,5 +348,4 @@ mock API are served through `page.route`).
 
 ## Licence
 
-MIT (`LICENSE`). Bundled: libphonenumber-js (MIT; its metadata derives from Google libphonenumber, Apache-2.0) in the phone chunk; cyrb53 (public domain) in the email
-chunk; the disposable list is CC0.
+MIT (`LICENSE`). No third-party code is bundled.

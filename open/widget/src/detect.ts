@@ -1,7 +1,7 @@
 // Field and form detection. Decides which inputs FormGuard checks and which it never touches.
 import type { FieldType } from './types';
 
-const TYPES: FieldType[] = ['email', 'phone', 'url', 'name'];
+const TYPES: FieldType[] = ['email', 'phone', 'url'];
 
 // Input types that are never checked, whatever the attributes say.
 const NEVER_TYPES = new Set([
@@ -12,12 +12,17 @@ const NEVER_TYPES = new Set([
 // Payment / credential-like fields: never read, even with an explicit override.
 const PAYMENT_RE = /(?:^|[^a-z])(?:cc(?:[^a-z]|$)|card|credit|debit|cvv|cvc|csc|cvn|iban|bic(?:[^a-z]|$)|swift|expir|exp-?date|security-?code|account-?(?:no|num)|routing|sort-?code|pin(?:[^a-z]|$)|ssn|bsn|tax-?id|vat-?id|passport|pass(?:word|wd)|pwd|otp|one-?time)/i;
 
-const EMAIL_RE = /e-?mail|courriel|correo|mailadres|epost|posta-?elettronica|^mail$|(?:^|[^a-z])mail(?:[^a-z]|$)/i;
-const PHONE_RE = /phone|(?:^|[^a-z])tel(?:[^a-z]|$)|telefo|telefoon|t[eé]l[eé]phone|mobile|mobiel|handy|gsm|cell|whatsapp|portable|movil|móvil|rufnummer/i;
-const URL_RE = /website|web-?site|homepage|home-?page|(?:^|[^a-z])url(?:[^a-z]|$)|site-?web|webseite|webpagina|sitio|(?:^|[^a-z])web(?:[^a-z]|$)/i;
-const NAME_RE = /(?:^|[^a-z])(?:full-?name|first-?name|last-?name|given-?name|family-?name|sur-?name|fname|lname|your-?name|name|naam|voornaam|achternaam|vorname|nachname|nom|pr[eé]nom|nombre|apellidos?)(?:[^a-z]|$)/i;
-const NOT_NAME_RE = /(?:^|-)(?:user|login|company|firma|bedrijf|organi[sz]ation|org(?:-|$)|business|domain|file|display|nick|screen|account|product|project|event|street|city|town|subject|title|card|bank|holder|pet(?:-|$)|child|entreprise|soci[eé]t[eé]|empresa|unternehmen)/i;
-
+// Every alternative is a whole word of the descriptor (open/spec trust review N3): a stem may
+// follow a known prefix (`useremail`, `homephone`) and take a known suffix (`telefoonnummer`,
+// `emailaddress`), but never sits inside another word (`position` is no `sitio`, `excellent` no
+// `cell`, `automobile` no `mobile`, `iphone` no `phone`). Accented letters count as letters.
+const L = 'a-z\u00e0-\u024f';
+const word = (stems: string, suffix: string) =>
+  new RegExp('(?:^|[^' + L + '])(?:your|user|contact|customer|client|company|business|home|work|personal|billing|shipping|main|primary|alt|other)?(?:' + stems + ')' + suffix + '(?![' + L + '])', 'i');
+const NUM = '(?:numbers?|nummer|nr|no|num)?';
+const EMAIL_RE = word('e-?mail|courriel|correo|mailadres|e-?post|posta-?elettronica|mail', '(?:address|addr|adres|adresse)?s?');
+const PHONE_RE = word('phone|tel|t[eé]l[eé]f(?:o|oo)n[eo]?|t[eé]l[eé]phone|mobile?|mobiel|handy|gsm|cell(?:ular)?|whatsapp|portable|m[oó]vil|rufnummer', '(?:phone)?' + NUM);
+const URL_RE = word('web-?sites?|home-?page|url|site-?web|webseite|webpagina|sitio-?web|web', '(?:address|adres|adresse)?');
 /** Text that describes a field: name, id, autocomplete, placeholder, aria-label, label text. */
 function descriptor(el: HTMLInputElement): string {
   const parts = [el.name, el.id, el.getAttribute('placeholder') || '', el.getAttribute('aria-label') || ''];
@@ -30,9 +35,34 @@ function descriptor(el: HTMLInputElement): string {
     .toLowerCase();
 }
 
-function override(el: Element): string | null {
+/**
+ * Selector mappings (`fields` / `forms` config, data-fields / data-forms on the script tag).
+ * Set once by the controller; later entries win when several selectors match.
+ */
+let fieldMap: Record<string, string> = {};
+let formMap: Record<string, string> = {};
+export function setMappings(fields: Record<string, string>, forms: Record<string, string>): void {
+  fieldMap = fields || {};
+  formMap = forms || {};
+}
+
+function mapped(el: Element, map: Record<string, string>): string | null {
+  let out: string | null = null;
+  for (const sel in map) {
+    try {
+      if (el.matches(sel)) out = String(map[sel]).toLowerCase();
+    } catch {
+      /* invalid selector: ignored (the debug view lists it) */
+    }
+  }
+  return out;
+}
+
+/** [value, source]: data-formguard on the element wins over a selector mapping. */
+function override(el: Element, map: Record<string, string>): [string | null, string] {
   const v = el.getAttribute('data-formguard');
-  return v === null ? null : v.trim().toLowerCase();
+  if (v !== null) return [v.trim().toLowerCase(), 'data-formguard'];
+  return [mapped(el, map), 'mapping'];
 }
 
 /** True for fields FormGuard must never read: password, payment, hidden, textarea, … */
@@ -56,47 +86,92 @@ export function isLoginForm(form: HTMLFormElement): boolean {
   return emails.length < 2;
 }
 
+/** Why a form is skipped (data-formguard / mapping `off`, search, login), or '' when it is checked. */
+export function formSkipReason(form: HTMLFormElement | null): string {
+  if (!form) return '';
+  const [o, src] = override(form, formMap);
+  if (o === 'off') return src + ' off';
+  if (o === 'on') return '';
+  if (form.getAttribute('role') === 'search' || form.closest('[role="search"]')) return 'search form';
+  return isLoginForm(form) ? 'login form' : '';
+}
+
 /** Whether a form is skipped entirely. */
 export function formSkipped(form: HTMLFormElement | null): boolean {
-  if (!form) return false;
-  const o = override(form);
-  if (o === 'off') return true;
-  if (o === 'on') return false;
-  if (form.getAttribute('role') === 'search' || form.closest('[role="search"]')) return true;
-  return isLoginForm(form);
+  return !!formSkipReason(form);
+}
+
+/** Explicit form `off` (attribute or mapping): wins over field overrides. */
+function formOff(form: HTMLFormElement | null): boolean {
+  return !!form && override(form, formMap)[0] === 'off';
 }
 
 /**
- * Field type for an input, or null if FormGuard leaves it alone.
+ * [type or null, short reason]. The reason feeds the debug view (`?formguard-debug`).
  * `ignoreForm` skips the form-level checks (used while classifying for isLoginForm).
  */
-export function classify(el: Element, ignoreForm = false): FieldType | null {
-  if (isForbidden(el)) return null;
+export function explain(el: Element, ignoreForm = false): [FieldType | null, string] {
+  if (isForbidden(el)) return [null, 'never read (password, payment, hidden, …)'];
   const input = el as HTMLInputElement;
-  if (input.disabled || input.readOnly) return null;
-  if (!ignoreForm && input.form && override(input.form) === 'off') return null;
-  const o = override(input);
-  if (o === 'off') return null;
-  if (o && (TYPES as string[]).includes(o)) return o as FieldType;
-  if (!ignoreForm && formSkipped(input.form)) return null;
+  if (input.disabled || input.readOnly) return [null, 'disabled or read-only'];
+  if (!ignoreForm && formOff(input.form)) return [null, 'form off'];
+  const [o, src] = override(input, fieldMap);
+  if (o === 'off') return [null, src + ' off'];
+  if (o && (TYPES as string[]).includes(o)) return [o as FieldType, src];
+  if (!ignoreForm) {
+    const skip = formSkipReason(input.form);
+    if (skip) return [null, skip];
+  }
   const type = (input.getAttribute('type') || 'text').toLowerCase();
-  if (type === 'email') return 'email';
-  if (type === 'tel') return 'phone';
-  if (type === 'url') return 'url';
+  if (type === 'email') return ['email', 'type=email'];
+  if (type === 'tel') return ['phone', 'type=tel'];
+  if (type === 'url') return ['url', 'type=url'];
   const ac = (input.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/);
   const last = ac[ac.length - 1];
-  if (last === 'email') return 'email';
-  if (last.startsWith('tel')) return /^tel(-national)?$/.test(last) ? 'phone' : null;
-  if (last === 'url') return 'url';
-  if (/^(name|given-name|family-name|additional-name)$/.test(last)) return 'name';
-  if (last === 'username' || last === 'organization' || last.startsWith('address') || last.startsWith('postal')) return null;
-  if (type !== 'text' && type !== '') return null; // number, etc.: only with an explicit override
+  const why = 'autocomplete=' + last;
+  if (last === 'email') return ['email', why];
+  if (last.startsWith('tel')) return [/^tel(-national)?$/.test(last) ? 'phone' : null, why];
+  if (last === 'url') return ['url', why];
+  if (last === 'username' || last.startsWith('organization') || last.startsWith('address') || last.startsWith('postal')) return [null, why];
+  if (type !== 'text' && type !== '') return [null, 'type=' + type];
   const d = descriptor(input);
-  if (EMAIL_RE.test(d) && !/confirm-?code|subject/.test(d)) return 'email';
-  if (PHONE_RE.test(d) && !/fax/.test(d)) return 'phone';
-  if (URL_RE.test(d)) return 'url';
-  if (NAME_RE.test(d) && !NOT_NAME_RE.test(d)) return 'name';
-  return null;
+  if (EMAIL_RE.test(d) && !/confirm-?code|subject/.test(d)) return ['email', 'label/name'];
+  if (PHONE_RE.test(d) && !/fax/.test(d)) return ['phone', 'label/name'];
+  if (URL_RE.test(d)) return ['url', 'label/name'];
+  return [null, 'no email/phone/url hint'];
+}
+
+/**
+ * For a field typed only by its label, name or placeholder (explain() reason `label/name`):
+ * is the value shaped like that type? Such a text field may hold free text ("Phone model":
+ * "iPhone 15", "Web designer": "Sales Manager"), which is never sent. Phone: only digits,
+ * spaces and + ( ) - . / with 6–20 digits. URL: at most 2048 characters shaped like a web
+ * address with a plausible host (URL_SHAPE), so `Mr.Smith` and `3.5` are not sent. Email values are sent only when hashable anyway (spec §2).
+ */
+export function shapedLike(type: FieldType, value: string): boolean {
+  if (type === 'phone') {
+    const digits = value.replace(/\D/g, '').length;
+    return /^[0-9\s+().\/-]+$/.test(value) && digits >= 6 && digits <= 20;
+  }
+  if (type === 'url') {
+    const m = value.length <= 2048 ? URL_SHAPE.exec(value) : null;
+    // A Title-case "top-level domain" is a name, not a TLD: `Mr.Smith`, `St.Louis`.
+    return !!m && !/^\p{Lu}\p{Ll}+$/u.test(m[1]);
+  }
+  return true;
+}
+
+/**
+ * A plausible web address: optional http(s)://, dot-separated labels (letters of any script,
+ * digits, inner hyphens), a top-level domain of 2+ letters (group 1) or a punycode one
+ * (xn--…), an optional port and an optional path/query/fragment without whitespace or `@`.
+ * So `3.5`, `v1.2`, `localhost`, `user@host` and email addresses are not URL-shaped.
+ */
+const URL_SHAPE = /^(?:https?:\/\/)?(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(\p{L}{2,}|xn--[a-z0-9-]+)(?::\d{1,5})?(?:[/?#][^\s@]*)?$/iu;
+
+/** Field type for an input, or null if FormGuard leaves it alone. */
+export function classify(el: Element, ignoreForm = false): FieldType | null {
+  return explain(el, ignoreForm)[0];
 }
 
 /** Fields that are not rendered (honeypots, collapsed sections) are never checked or blocked on. */

@@ -21,19 +21,26 @@ tests/e2e/setup-wp.sh stop
 The browser script is blocked with a regex (`/\/formguard[^/]*\.js(\?.*)?$/`): the core
 script is served as `formguard.min.js?ver=…`, which a `'**/formguard*.js'` glob does not match.
 
-`formbuilders.e2e.js` covers, for each of the four: a mistyped address gets the form plugin's
-own inline field error with our suggestion (script blocked, so the server path is tested);
-a valid submission is accepted; a signed verdict token placed in the form the way the
-browser script does reaches the server through that plugin's own submission format and is
-applied (Fluent Forms: inside its url-encoded `data`; Ninja Forms: copied into the JSON
-`extra` by the bridge script attached to `nf-front-end`); a direct POST with a disposable
-address is rejected server-side. Plus the browser script's typo hint on a Fluent form, and
-the per-form opt-out (`data-formguard="off"` on the form, no server-side check).
+FormGuard has no checks of its own (v2 contract §5): the server blocks only on a signed API
+verdict. The e2e API base is a dead port, so the suites sign verdict tokens with a scratch
+Ed25519 key whose public half goes into the plugin's key cache (as keys.json would), and put
+them into the form the way the browser script does. Where the real browser script needs an
+API answer, Playwright answers its `/v1/check` call itself.
 
-`cf7.e2e.js` covers: script only on form pages; CF7 native inline errors with our messages
-(with the browser script blocked, so the server path is what is tested); a valid submission;
-the real browser script; direct POSTs without/with forged tokens; monitor mode + log row
-(masked address, no full address stored); exactly one notice, dismissible for good; the log
-screen and one-click allow; the settings disclosure; signed tokens (scratch key in the key
-cache: invalid → blocked, valid → passes, changed value / other site → local, fail closed);
-no request to any host but the site.
+`formbuilders.e2e.js` covers, for each of the four: a "disposable" and an "invalid" verdict get
+the form plugin's own inline field error with our message (script blocked, so the server path
+is tested; the token travels in that plugin's own submission format — Fluent Forms: inside its
+url-encoded `data`; Ninja Forms: copied into the JSON `extra` by the bridge script attached to
+`nf-front-end`); a submission without a verdict is accepted (fail open); a direct POST carrying
+a verdict token is rejected server-side. Plus the browser script's typo hint on a Fluent form,
+and the per-form opt-out (`data-formguard="off"` on the form, no server-side check).
+
+`cf7.e2e.js` covers: the inactive state before the click (no script, nothing checked), the
+welcome screen once after a browser activation (not after WP-CLI), the one connect notice and
+its 7-day snooze, the real "Switch on free protection" click; then script only on form pages;
+no verdict / no token / forged token → accepted (fail open); CF7 native inline errors from
+verdicts; token binding (valid passes; changed value, other site, expired → ignored); the real
+browser script with a Playwright-answered API (suggestion shown, full address never sent, the
+corrected address submits with its token); monitor mode + log row (masked address, no full
+address stored); exactly one notice, dismissible for good; the log screen and one-click allow;
+Disconnect; no request to any host but the site.

@@ -1,16 +1,19 @@
 # FormGuard
 
-Free form-field checks for email, phone, URL and name fields. Visitors see a short message under
-the field while they type and can fix a typo like `gmial.com` in one click; your server verifies
-the result again when the form is submitted.
+Free form-field checks for email, phone and URL fields, answered by the free FormGuard check API.
+One line installs it — no account, no key. Visitors see a short message under the field and can
+fix a typo like `gmial.com` in one click; your server can verify the API's signed verdict when
+the form is submitted.
 
 **The full email address never leaves the browser.** The FormGuard check API receives the email
 domain and a one-way hash of the normalised address. Message, password and payment fields are
 never read.
 
 This repository holds everything that runs on your site or your server: the browser script, the
-WordPress plugin, the server-side verifiers, the lists and the protocol. The check API itself
-(`api.formguard.org`) is a hosted service and is not part of this repository.
+WordPress plugin, the server-side verifiers, the protocol and the lists the API checks against.
+The check API itself (`api.formguard.org`) is a hosted service and is not part of this
+repository; it answers every check — the script, the plugin and the verifiers do no checking of
+their own, and if the API cannot be reached the form works as usual.
 
 Website and documentation: https://formguard.org
 
@@ -25,13 +28,13 @@ Website and documentation: https://formguard.org
 
 | Directory | What | Install | Licence |
 |---|---|---|---|
-| [`open/widget/`](open/widget/) | Browser script (TypeScript, no runtime dependencies), ≤ 15 KB gzip core | `npm install formguard` or the `<script>` snippet | MIT |
+| [`open/widget/`](open/widget/) | Browser script (TypeScript, no runtime dependencies), ~12 KB gzip core | `npm install formguard` or the `<script>` snippet | MIT |
 | [`open/wordpress/`](open/wordpress/) | WordPress plugin (Contact Form 7, WPForms, Elementor, Gravity Forms, Fluent Forms, Forminator, Ninja Forms, Formidable, WooCommerce, comments) | wordpress.org plugin directory (pending review) | GPL-2.0-or-later |
-| [`open/server-sdk/node/`](open/server-sdk/node/) | Node verifier: offline Ed25519 token verification, email hashing, local field checks | `npm install formguard-verify` | MIT |
+| [`open/server-sdk/node/`](open/server-sdk/node/) | Node verifier: offline Ed25519 token verification and email hashing | `npm install formguard-verify` | MIT |
 | [`open/server-sdk/python/`](open/server-sdk/python/) | Python verifier (import `formguard_verify`), Django helper | `pip install formguard-verify` | MIT |
 | [`open/server-sdk/php/`](open/server-sdk/php/) | PHP verifier | `composer require formguard/server-sdk` | MIT |
-| [`open/spec/`](open/spec/) | Protocol v1, reference hashing, test vectors, visitor messages | — | MIT |
-| [`open/lists/`](open/lists/) | Disposable domains, free-mail providers, role prefixes, typo map | — | MIT; `disposable_domains.txt` CC0 1.0 (upstream) |
+| [`open/spec/`](open/spec/) | Protocol v2, reference hashing, test vectors, visitor messages | — | MIT |
+| [`open/lists/`](open/lists/) | The lists the API checks against: disposable domains, free-mail providers, role prefixes, typo map | — | MIT; `disposable_domains.txt` CC0 1.0 (upstream) |
 | [`open/gtm-template/`](open/gtm-template/) | Google Tag Manager tag template | Tag Manager Community Template Gallery (pending review) | Apache-2.0 (the template only) |
 
 Package names are reserved for these releases; until a package shows up on its registry, build
@@ -47,7 +50,7 @@ Each directory carries its own `LICENSE` file; the table above is a summary.
   [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains)
   (see `open/lists/LICENSE-CC0-1.0.txt`).
 - **GPL-2.0-or-later** — `open/wordpress/`, as the wordpress.org plugin directory requires. The
-  plugin bundles the MIT PHP verifier and lists, which is compatible.
+  plugin bundles the MIT PHP verifier, which is compatible.
 - **Apache-2.0** — `open/gtm-template/` only, because Google's Community Template Gallery
   requires it. It contains the tag template, not the browser script, which stays MIT.
 
@@ -57,12 +60,12 @@ The paths keep their `open/` prefix so that generators, build scripts and packag
 unchanged. Each package builds on its own; see its README.
 
 ```
-open/spec/         protocol v1 (README.md), vectors.json, messages.json (+ gen_messages.mjs)
-open/lists/        lists + build.mjs (validates the lists, regenerates the widget's copies)
+open/spec/         protocol v2 (README.md), vectors.json, messages.json (+ gen_messages.mjs)
+open/lists/        lists + build.mjs (validates them)
 open/widget/       npm test   (build, unit tests, bundle-size gate)
 open/server-sdk/   node: npm test · python: pytest · php: composer test
 open/wordpress/    build.sh assembles the plugin; composer test / composer lint
-open/gtm-template/ template.tpl, metadata.yaml
+open/gtm-template/ template.tpl, metadata.yaml, tests/check.mjs
 ```
 
 Every push runs the tests of every package in GitHub Actions (`.github/workflows/ci.yml`).

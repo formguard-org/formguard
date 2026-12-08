@@ -26,7 +26,7 @@
 //   * CONTEXTJ (ZWJ/ZWNJ) is checked by the URL parser where it implements it (ICU does).
 //   * PVALID is approximated by general category (exact tables are derived per code point).
 // When conversion fails the address is "not hashable": nothing is sent to the API for it,
-// but local checks still run (spec §2).
+// and the field gets no verdict (spec §2).
 import { punyDecode } from './punycode';
 
 const LDH = /^[a-z0-9-]+$/;

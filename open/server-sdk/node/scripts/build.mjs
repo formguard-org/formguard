@@ -1,7 +1,7 @@
-// Build: ESM + CJS via tsc, then copy the open lists (open/lists/*.txt|json) into dist/lists.
+// Build: ESM + CJS via tsc.
 // Usage: node scripts/build.mjs   (run from open/server-sdk/node; needs devDependencies)
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync, chmodSync, existsSync } from 'node:fs';
+import { rmSync, writeFileSync, chmodSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,18 +17,4 @@ writeFileSync(join(root, 'dist/cjs/here.js'),
   '"use strict";\nObject.defineProperty(exports, "__esModule", { value: true });\nexports.HERE = __dirname;\n');
 chmodSync(join(root, 'dist/esm/cli.js'), 0o755);
 
-// Lists: FORMGUARD_LISTS_DIR overrides the source (default: the repository's open/lists).
-const src = process.env.FORMGUARD_LISTS_DIR || join(root, '..', '..', 'lists');
-const dst = join(root, 'dist', 'lists');
-mkdirSync(dst, { recursive: true });
-let n = 0;
-if (existsSync(src)) {
-  for (const f of readdirSync(src)) {
-    if (/\.(txt|json)$/.test(f)) {
-      copyFileSync(join(src, f), join(dst, f));
-      n++;
-    }
-  }
-}
-console.log(`built dist/esm, dist/cjs; copied ${n} list files from ${src}`);
-if (n === 0) console.warn('warning: no lists copied — local list checks will be empty');
+console.log('built dist/esm, dist/cjs');

@@ -111,19 +111,6 @@ class Forminator extends Integration {
 		$list = array();
 		foreach ( (array) $data as $item ) {
 			$name = (string) ( $item['name'] ?? '' );
-			if ( 'name' === ( $item['field_type'] ?? '' ) && '' !== $name ) {
-				// Single name: a string, error key "name-1"; multiple: array( first-name, … ),
-				// errors keyed by sub-field ("name-1-first-name").
-				$value = $item['value'] ?? '';
-				$key   = $name;
-				if ( is_array( $value ) ) {
-					$key = $name . '-' . ( isset( $value['first-name'] ) ? 'first-name' : ( isset( $value['last-name'] ) ? 'last-name' : (string) key( $value ) ) );
-				}
-				if ( ! isset( $failed[ $name ] ) && ! isset( $failed[ $key ] ) ) {
-					$list[] = new Field( $name, 'name', self::name_value( $value ), $key );
-				}
-				continue;
-			}
 			$type = self::TYPES[ $item['field_type'] ?? '' ] ?? null;
 			if ( null === $type || '' === $name || isset( $failed[ $name ] ) || ! is_scalar( $item['value'] ?? null ) ) {
 				continue; // Forminator already reported a problem, or not a field we check.

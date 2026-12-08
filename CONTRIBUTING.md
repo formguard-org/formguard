@@ -9,7 +9,7 @@ Thank you for helping. Bug reports, list corrections, translations and pull requ
   [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains);
   please also report it there. Free-mail providers, role prefixes and the typo map are ours —
   open an issue or a pull request against `open/lists/`.
-- **Larger changes** (new checks, new protocol fields, new integrations): open an issue first so
+- **Larger changes** (new protocol fields, new integrations): open an issue first so
   we can agree on the approach before you spend time on it.
 
 ## Ground rules
@@ -19,7 +19,10 @@ Thank you for helping. Bug reports, list corrections, translations and pull requ
   Tests enforce this; a change that weakens it will not be merged.
 - **One source for shared data.** Visitor messages live in `open/spec/messages.json`; run
   `node open/spec/gen_messages.mjs` after editing it and commit the generated files. Lists live
-  in `open/lists/`; run `node open/lists/build.mjs` after editing them.
+  in `open/lists/` (only the hosted API reads them); run `node open/lists/build.mjs` after
+  editing them.
+- **No local checks.** Every check is answered by the API; the widget, the plugin and the
+  verifiers do not check values themselves (protocol `open/spec/README.md` §7).
 - **Protocol changes** need updated vectors (`open/spec/gen_vectors.py`) and must pass in every
   SDK.
 - **Bundle size.** The widget core must stay within the size gate (`open/widget/test/size.test.ts`).
@@ -31,10 +34,12 @@ Thank you for helping. Bug reports, list corrections, translations and pull requ
 |---|---|
 | `open/widget` | `npm ci && npm test` (build, unit tests, size gate; the e2e test needs a Chromium for playwright-core) |
 | `open/server-sdk/node` | `npm ci && npm test` |
-| `open/server-sdk/python` | `python scripts/sync_lists.py && pip install -e '.[test]' && pytest` |
+| `open/server-sdk/python` | `pip install -e '.[test]' && pytest` |
 | `open/server-sdk/php` | `composer install && composer test` |
 | `open/wordpress` | `./build.sh && composer install && composer test && composer lint` |
-| `open/spec` | `node gen_messages.mjs --check` |
+| `open/spec` | `node gen_messages.mjs --check`; `python gen_vectors.py` (no diff); `python ../server-sdk/testdata/gen_v2.py --check` |
+| `open/lists` | `node build.mjs` |
+| `open/gtm-template` | `node tests/check.mjs` |
 
 CI runs all of these on every push and pull request.
 

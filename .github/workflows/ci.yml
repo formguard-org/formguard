@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   spec:
-    name: Spec, messages and lists
+    name: Spec, messages, lists and shared vectors
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,13 +30,15 @@ jobs:
           python-version: '3.12'
       - name: Generated message files are up to date
         run: node open/spec/gen_messages.mjs --check
-      - name: Lists are valid and the widget's generated copies are current
+      - name: Lists are valid (the API reads them; no client bundles them)
         run: node open/lists/build.mjs --check
       - name: Test vectors match the reference implementation
         run: |
-          pip install idna
+          pip install idna cryptography
           python open/spec/gen_vectors.py
           git diff --exit-code -- open/spec/vectors.json
+      - name: Shared verifier cases (open/server-sdk/testdata/v2.json) are up to date
+        run: python open/server-sdk/testdata/gen_v2.py --check
 
   widget:
     name: Widget (tests, e2e, size gate)
@@ -104,15 +106,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: python scripts/sync_lists.py
       - run: pip install -e '.[test]'
       - run: pytest -q
-      - name: Wheel and sdist build, metadata check
+      - name: Wheel and sdist build, metadata check (no bundled lists since v2)
         if: matrix.python == '3.12'
         run: |
           pip install build twine
           python -m build
           twine check --strict dist/*
+          python -m zipfile -l dist/*.whl | grep -q 'formguard_verify/py.typed'
+          if python -m zipfile -l dist/*.whl | grep -q 'formguard_verify/lists/'; then echo '::error::the wheel bundles lists'; exit 1; fi
 
   php-sdk:
     name: PHP SDK (PHP ${{ matrix.php }})
@@ -156,8 +159,14 @@ jobs:
       - name: Build the widget so the plugin ships the real script
         working-directory: open/widget
         run: npm ci && npm run build
-      - name: Assemble the plugin (SDK, lists, script) and zip it
+      - name: Assemble the plugin (PHP SDK, widget script; no lists since v2) and zip it
         run: ./build.sh --zip
+      - name: The plugin ships the real widget and no lists
+        run: |
+          test -f formguard/lib/sdk/Token/Verifier.php
+          if grep -q PLACEHOLDER formguard/assets/js/formguard.min.js; then echo '::error::placeholder script'; exit 1; fi
+          test ! -e formguard/lists
+          if unzip -l dist/formguard-*.zip | grep -q 'formguard/lists/'; then echo '::error::the zip ships lists'; exit 1; fi
       - run: composer install --no-interaction --no-progress
       - name: Unit tests
         run: composer test

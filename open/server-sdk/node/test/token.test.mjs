@@ -4,23 +4,24 @@ import assert from 'node:assert/strict';
 import { KeySet, KeyStore, Verifier, emailHash, valueHash, b64urlDecode, b64urlEncode } from '../dist/esm/index.js';
 import { keypair, signToken } from './helpers.mjs';
 
-const SITE = 'fg_pub_testsite0000000';
+const SITE = 'example.com';
+const KEY = 'fg_pub_testsite0000000';
 const NOW = 1765100100;
 const kp = keypair();
 const sign = (p, key = kp.privateKey) => signToken(p, key);
 
 function payload(override = {}) {
   return {
-    v: 1, kid: 'k1', sk: SITE, iat: NOW - 100, exp: NOW + 1700,
+    v: 2, kid: 'k1', sd: SITE, iat: NOW - 100, exp: NOW + 1700,
     f: [
-      { n: 'your-email', t: 'email', h: emailHash('First.Last@Gmail.com'), s: 'valid', r: [] },
+      { n: 'your-email', t: 'email', h: emailHash('First.Last@Gmail.com'), d: 'gmail.com', s: 'valid', r: [] },
       { n: 'tel', t: 'phone', h: valueHash('+31 6 12345678'), s: 'valid', r: [] },
     ],
     ...override,
   };
 }
 const verifier = (now = NOW) => new Verifier(new KeySet({ k1: kp.x }), SITE, { clock: () => now });
-const fields = (email = 'firstlast+x@googlemail.com', tel = ' +31 6 12345678 ') => [
+const fields = (email = 'firstlast+x@gmail.com', tel = ' +31 6 12345678 ') => [
   { name: 'your-email', type: 'email', value: email },
   { name: 'tel', type: 'phone', value: tel },
 ];
@@ -44,11 +45,25 @@ test('not yet valid', () => {
   assert.equal(verifier().verify(sign(payload({ iat: NOW + 60 })), fields()).accepted, true);
 });
 
-test('wrong site key', () => {
-  const r = verifier().verify(sign(payload({ sk: 'fg_pub_someoneelse' })), fields());
+test('wrong site', () => {
+  const r = verifier().verify(sign(payload({ sd: 'other.example' })), fields());
   assert.equal(r.accepted, false);
+  assert.equal(r.reason, 'site_mismatch');
+  assert.equal(r.tokenValid(), false);
+  // sd is already a site domain: compared as-is, only the configured value is normalised
+  assert.equal(verifier().verify(sign(payload({ sd: 'WWW.Example.com' })), fields()).reason, 'site_mismatch');
+  const v = new Verifier(new KeySet({ k1: kp.x }), 'WWW.Example.com.', { clock: () => NOW });
+  assert.equal(v.verify(sign(payload()), fields()).accepted, true);
+});
+
+test('site key is optional', () => {
+  const withKey = new Verifier(new KeySet({ k1: kp.x }), 'www.example.com', { siteKey: KEY, clock: () => NOW });
+  assert.equal(withKey.verify(sign(payload({ sk: KEY })), fields()).accepted, true);
+  const r = withKey.verify(sign(payload({ sk: 'fg_pub_someoneelse' })), fields());
   assert.equal(r.reason, 'site_key_mismatch');
   assert.equal(r.tokenValid(), false);
+  assert.equal(withKey.verify(sign(payload()), fields()).reason, 'site_key_mismatch');
+  assert.equal(verifier().verify(sign(payload({ sk: 'fg_pub_someoneelse' })), fields()).accepted, true);
 });
 
 test('tampered payload', () => {
@@ -112,7 +127,7 @@ test('status rules', () => {
 });
 
 test('bad version', () => {
-  assert.equal(verifier().verify(sign(payload({ v: 2 })), fields()).reason, 'bad_version');
+  assert.equal(verifier().verify(sign(payload({ v: 1 })), fields()).reason, 'bad_version');
 });
 
 test('malformed', () => {
@@ -125,16 +140,36 @@ test('malformed', () => {
   assert.equal(v.verify(sign(payload({ f: 'nope' })), fields()).reason, 'malformed');
 });
 
-test('unhashable email skips binding', () => {
+test('unhashable email never binds', () => {
   const r = verifier().verify(sign(payload()), fields('not-an-email'));
   assert.equal(r.field('your-email').binding, 'unhashable');
-  assert.equal(r.accepted, true);
+  assert.deepEqual([r.accepted, r.reason, r.tokenValid()], [false, 'unhashable', true]);
+  const p = payload();
+  Object.assign(p.f[0], { h: '', s: 'valid' });
+  assert.equal(verifier().verify(sign(p), fields('a@')).reason, 'unhashable');
 });
 
 test('IDN email binds', () => {
   const p = payload();
   p.f[0].h = emailHash('jörg@müller.de');
+  p.f[0].d = 'xn--mller-kva.de';
   assert.equal(verifier().verify(sign(p), fields('JÖRG@MÜLLER.DE')).field('your-email').binding, 'bound');
+  p.f[0].d = 'müller.de';
+  assert.equal(verifier().verify(sign(p), fields('JÖRG@MÜLLER.DE')).field('your-email').binding, 'domain_mismatch');
+});
+
+test('email domain binding (d)', () => {
+  // googlemail.com and gmail.com addresses share a hash, but the API checked another domain
+  const r = verifier().verify(sign(payload()), fields('firstlast@googlemail.com'));
+  assert.deepEqual([r.accepted, r.reason, r.field('your-email').binding], [false, 'domain_mismatch', 'domain_mismatch']);
+  const p = payload();
+  delete p.f[0].d;
+  assert.equal(verifier().verify(sign(p), fields()).reason, 'domain_mismatch');
+  p.f[0].d = null;
+  assert.equal(verifier().verify(sign(p), fields()).reason, 'domain_mismatch');
+  p.f[0].d = 'GMAIL.com';
+  assert.equal(verifier().verify(sign(p), fields()).accepted, true);
+  assert.equal(verifier().verify(sign(payload()), fields('x@mailinator.com')).reason, 'hash_mismatch');
 });
 
 test('key set document', () => {

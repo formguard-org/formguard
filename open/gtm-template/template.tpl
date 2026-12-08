@@ -34,25 +34,6 @@ ___TEMPLATE_PARAMETERS___
 
 [
   {
-    "type": "TEXT",
-    "name": "siteKey",
-    "displayName": "Site key",
-    "simpleValueType": true,
-    "help": "Your public site key (starts with fg_pub_). Get one at https://formguard.org/developers. It is bound to your domain and safe to put in a page.",
-    "valueValidators": [
-      {
-        "type": "NON_EMPTY"
-      },
-      {
-        "type": "REGEX",
-        "args": [
-          "^fg_pub_[A-Za-z0-9_-]{16,64}$"
-        ],
-        "errorMessage": "A site key starts with fg_pub_ followed by 16 to 64 letters, digits, - or _."
-      }
-    ]
-  },
-  {
     "type": "SELECT",
     "name": "mode",
     "displayName": "Mode",
@@ -77,8 +58,8 @@ ___TEMPLATE_PARAMETERS___
     "macrosInSelect": true,
     "selectItems": [
       {
-        "value": "",
-        "displayValue": "Page language (from <html lang>)"
+        "value": "auto",
+        "displayValue": "Automatic (page, then browser language)"
       },
       {
         "value": "en",
@@ -99,10 +80,43 @@ ___TEMPLATE_PARAMETERS___
       {
         "value": "es",
         "displayValue": "Español"
+      },
+      {
+        "value": "it",
+        "displayValue": "Italiano"
+      },
+      {
+        "value": "pt",
+        "displayValue": "Português"
+      },
+      {
+        "value": "pl",
+        "displayValue": "Polski"
+      },
+      {
+        "value": "sv",
+        "displayValue": "Svenska"
+      },
+      {
+        "value": "da",
+        "displayValue": "Dansk"
+      },
+      {
+        "value": "nb",
+        "displayValue": "Norsk bokmål"
+      },
+      {
+        "value": "fi",
+        "displayValue": "Suomi"
+      },
+      {
+        "value": "cs",
+        "displayValue": "Čeština"
       }
     ],
     "simpleValueType": true,
-    "defaultValue": ""
+    "defaultValue": "auto",
+    "help": "Automatic uses the page language (<html lang>), then the visitor's browser languages, then English. Pick a language to force it."
   },
   {
     "type": "CHECKBOX",
@@ -114,28 +128,112 @@ ___TEMPLATE_PARAMETERS___
   },
   {
     "type": "GROUP",
+    "name": "mapping",
+    "displayName": "Fields and forms",
+    "groupStyle": "ZIPPY_CLOSED",
+    "subParams": [
+      {
+        "type": "SIMPLE_TABLE",
+        "name": "fieldMap",
+        "displayName": "Field mapping",
+        "help": "Optional. Tell FormGuard which fields to check when automatic detection gets it wrong, without changing the form. CSS selector, e.g. input[name=e] or #tel. \"Off\" skips a field. Open a page with ?formguard-debug in the URL to see which fields were detected.",
+        "simpleTableColumns": [
+          {
+            "defaultValue": "",
+            "displayName": "CSS selector",
+            "name": "selector",
+            "type": "TEXT",
+            "isUnique": true,
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ]
+          },
+          {
+            "defaultValue": "email",
+            "displayName": "Field type",
+            "name": "type",
+            "type": "SELECT",
+            "selectItems": [
+              {
+                "value": "email",
+                "displayValue": "Email"
+              },
+              {
+                "value": "phone",
+                "displayValue": "Phone"
+              },
+              {
+                "value": "url",
+                "displayValue": "URL"
+              },
+              {
+                "value": "off",
+                "displayValue": "Off – do not check"
+              }
+            ]
+          }
+        ],
+        "newRowButtonText": "Add field"
+      },
+      {
+        "type": "SIMPLE_TABLE",
+        "name": "formMap",
+        "displayName": "Forms",
+        "help": "Optional. Include or skip whole forms by CSS selector, e.g. #login = Off. Forms not listed use automatic detection.",
+        "simpleTableColumns": [
+          {
+            "defaultValue": "",
+            "displayName": "CSS selector",
+            "name": "selector",
+            "type": "TEXT",
+            "isUnique": true,
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ]
+          },
+          {
+            "defaultValue": "off",
+            "displayName": "Check this form",
+            "name": "state",
+            "type": "SELECT",
+            "selectItems": [
+              {
+                "value": "on",
+                "displayValue": "On"
+              },
+              {
+                "value": "off",
+                "displayValue": "Off – skip this form"
+              }
+            ]
+          }
+        ],
+        "newRowButtonText": "Add form"
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
     "name": "emailRules",
     "displayName": "Email rules",
     "groupStyle": "ZIPPY_OPEN",
     "subParams": [
       {
         "type": "CHECKBOX",
-        "name": "blockDisposable",
-        "checkboxText": "Block disposable (throw-away) email addresses",
+        "name": "blockTypo",
+        "checkboxText": "Block suspected typos in the email provider (e.g. gmial.com) until the visitor accepts the suggestion or edits the address",
         "simpleValueType": true,
-        "defaultValue": true
+        "defaultValue": true,
+        "help": "Off: the suggestion is still shown, as a hint. Disposable (throw-away) addresses are always blocked; free providers such as Gmail never are."
       },
       {
         "type": "CHECKBOX",
-        "name": "blockRole",
-        "checkboxText": "Block role addresses (info@, sales@, noreply@ …)",
-        "simpleValueType": true,
-        "defaultValue": false
-      },
-      {
-        "type": "CHECKBOX",
-        "name": "blockFree",
-        "checkboxText": "Block free email providers (Gmail, Outlook …) – for forms that need a work address",
+        "name": "blockParked",
+        "checkboxText": "Block addresses on a parked domain",
         "simpleValueType": true,
         "defaultValue": false
       }
@@ -162,6 +260,57 @@ ___TEMPLATE_PARAMETERS___
             "errorMessage": "Use two-letter country codes separated by commas, e.g. NL, BE."
           }
         ]
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "blockPremiumRate",
+        "checkboxText": "Block premium-rate numbers",
+        "simpleValueType": true,
+        "defaultValue": true
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "blockVoip",
+        "checkboxText": "Block VoIP numbers",
+        "simpleValueType": true,
+        "defaultValue": false
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
+    "name": "urlRules",
+    "displayName": "Website (URL) rules",
+    "groupStyle": "ZIPPY_CLOSED",
+    "subParams": [
+      {
+        "type": "CHECKBOX",
+        "name": "blockUnreachable",
+        "checkboxText": "Block websites the FormGuard API cannot reach",
+        "simpleValueType": true,
+        "defaultValue": false
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "blockParkedUrl",
+        "checkboxText": "Block parked domains",
+        "simpleValueType": true,
+        "defaultValue": false
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
+    "name": "otherRules",
+    "displayName": "Other rules",
+    "groupStyle": "ZIPPY_CLOSED",
+    "subParams": [
+      {
+        "type": "CHECKBOX",
+        "name": "blockRisky",
+        "checkboxText": "Block any other risky result (a reason added later that has no rule of its own)",
+        "simpleValueType": true,
+        "defaultValue": false
       }
     ]
   }
@@ -190,22 +339,67 @@ const parseCountries = function(raw) {
   return out;
 };
 
+const LANGS = ['en', 'nl', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'sv', 'da', 'nb', 'fi', 'cs'];
+const FIELD_TYPES = ['email', 'phone', 'url', 'off'];
+const FORM_STATES = ['on', 'off'];
+
+// 'auto' or one of LANGS; a variable may give 'nl-BE' or 'NL' -> 'nl'. Anything else -> 'auto'.
+const parseLang = function(raw) {
+  const code = makeString(raw || '').trim().toLowerCase().split('_').join('-').split('-')[0];
+  return LANGS.indexOf(code) === -1 ? 'auto' : code;
+};
+
+// Table rows [{selector, <valueKey>}] -> {"<trimmed selector>": value}. Rows with an empty
+// selector or a value outside `allowed` are skipped; a later row for the same selector wins.
+// Returns undefined when nothing is left, so the key is not set at all.
+const tableToMap = function(rows, valueKey, allowed) {
+  if (!rows || typeof rows !== 'object' || !rows.length) return undefined;
+  const out = {};
+  let count = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (!row || typeof row !== 'object') continue;
+    const selector = makeString(row.selector || '').trim();
+    const value = makeString(row[valueKey] || '').trim().toLowerCase();
+    if (!selector || allowed.indexOf(value) === -1) continue;
+    if (out[selector] === undefined) count++;
+    out[selector] = value;
+  }
+  return count ? out : undefined;
+};
+
+// A checkbox the tag never saved (older tag, empty data) keeps the spec §5 default.
+const on = function(value, dflt) {
+  return value === undefined || value === null || value === '' ? dflt : value === true;
+};
+
+// No site key: FormGuard identifies the site by the page's origin. The rules say which
+// `risky` API results block (spec §5); `invalid` results always block.
 const config = {
-  siteKey: makeString(data.siteKey || '').trim(),
   mode: data.mode === 'monitor' ? 'monitor' : 'active',
+  lang: parseLang(data.lang),
   signals: data.signals !== false,
   rules: {
     email: {
-      blockDisposable: data.blockDisposable === true,
-      blockRole: data.blockRole === true,
-      blockFree: data.blockFree === true
+      blockTypo: on(data.blockTypo, true),
+      blockParked: on(data.blockParked, false)
     },
     phone: {
-      allowedCountries: parseCountries(data.allowedCountries)
-    }
+      allowedCountries: parseCountries(data.allowedCountries),
+      blockPremiumRate: on(data.blockPremiumRate, true),
+      blockVoip: on(data.blockVoip, false)
+    },
+    url: {
+      blockUnreachable: on(data.blockUnreachable, false),
+      blockParked: on(data.blockParkedUrl, false)
+    },
+    blockRisky: on(data.blockRisky, false)
   }
 };
-if (data.lang) config.lang = makeString(data.lang);
+const fields = tableToMap(data.fieldMap, 'type', FIELD_TYPES);
+if (fields) config.fields = fields;
+const forms = tableToMap(data.formMap, 'state', FORM_STATES);
+if (forms) config.forms = forms;
 
 // A configuration the page set itself (or an already loaded script) is left alone: the
 // third argument false never overwrites an existing window.formguard.
@@ -311,55 +505,138 @@ ___WEB_PERMISSIONS___
 ___TESTS___
 
 scenarios:
-- name: Default settings set the config and load the CDN script
+- name: Default settings need no key, set the config and load the CDN script
   code: |-
     runCode(mockData);
 
     assertThat(captured.key).isEqualTo('formguard');
     assertThat(captured.overrideExisting).isFalse();
-    assertThat(captured.value.siteKey).isEqualTo('fg_pub_TESTKEY0123456789ab');
+    assertThat(captured.value.siteKey).isUndefined();
     assertThat(captured.value.mode).isEqualTo('active');
+    assertThat(captured.value.lang).isEqualTo('auto');
     assertThat(captured.value.signals).isTrue();
-    assertThat(captured.value.lang).isUndefined();
-    assertThat(captured.value.rules.email.blockDisposable).isTrue();
-    assertThat(captured.value.rules.email.blockRole).isFalse();
-    assertThat(captured.value.rules.email.blockFree).isFalse();
-    assertThat(captured.value.rules.phone.allowedCountries).isEqualTo([]);
+    assertThat(captured.value.fields).isUndefined();
+    assertThat(captured.value.forms).isUndefined();
+    assertThat(captured.value.rules).isEqualTo({
+      email: {blockTypo: true, blockParked: false},
+      phone: {allowedCountries: [], blockPremiumRate: true, blockVoip: false},
+      url: {blockUnreachable: false, blockParked: false},
+      blockRisky: false
+    });
     assertThat(injectedUrl).isEqualTo('https://formguard.org/v1/formguard.min.js');
     assertThat(injectedCacheToken).isEqualTo('formguard');
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
-- name: Monitor mode, language, signals off and all email rules
+- name: Empty data (no field filled in at all) still loads with defaults
+  code: |-
+    runCode({});
+
+    assertThat(captured.value.siteKey).isUndefined();
+    assertThat(captured.value.rules.email.blockTypo).isTrue();
+    assertThat(captured.value.rules.phone.blockPremiumRate).isTrue();
+    assertThat(captured.value.rules.phone.blockVoip).isFalse();
+    assertThat(captured.value.rules.blockRisky).isFalse();
+    assertThat(captured.value.mode).isEqualTo('active');
+    assertThat(captured.value.lang).isEqualTo('auto');
+    assertThat(captured.value.signals).isTrue();
+    assertThat(captured.value.fields).isUndefined();
+    assertThat(captured.value.forms).isUndefined();
+    assertThat(injectedUrl).isEqualTo('https://formguard.org/v1/formguard.min.js');
+    assertApi('gtmOnSuccess').wasCalled();
+- name: Monitor mode, language, signals off and every risky rule flipped
   code: |-
     mockData.mode = 'monitor';
     mockData.lang = 'nl';
     mockData.signals = false;
-    mockData.blockDisposable = false;
-    mockData.blockRole = true;
-    mockData.blockFree = true;
+    mockData.blockTypo = false;
+    mockData.blockParked = true;
+    mockData.blockPremiumRate = false;
+    mockData.blockVoip = true;
+    mockData.blockUnreachable = true;
+    mockData.blockParkedUrl = true;
+    mockData.blockRisky = true;
     runCode(mockData);
 
     assertThat(captured.value.mode).isEqualTo('monitor');
     assertThat(captured.value.lang).isEqualTo('nl');
     assertThat(captured.value.signals).isFalse();
-    assertThat(captured.value.rules.email.blockDisposable).isFalse();
-    assertThat(captured.value.rules.email.blockRole).isTrue();
-    assertThat(captured.value.rules.email.blockFree).isTrue();
+    assertThat(captured.value.rules).isEqualTo({
+      email: {blockTypo: false, blockParked: true},
+      phone: {allowedCountries: [], blockPremiumRate: false, blockVoip: true},
+      url: {blockUnreachable: true, blockParked: true},
+      blockRisky: true
+    });
     assertApi('gtmOnSuccess').wasCalled();
+- name: Language values are normalised, unknown ones fall back to auto
+  code: |-
+    mockData.lang = 'cs';
+    runCode(mockData);
+    assertThat(captured.value.lang).isEqualTo('cs');
+    mockData.lang = ' NB-no ';
+    runCode(mockData);
+    assertThat(captured.value.lang).isEqualTo('nb');
+    mockData.lang = 'pt_BR';
+    runCode(mockData);
+    assertThat(captured.value.lang).isEqualTo('pt');
+    mockData.lang = 'xx';
+    runCode(mockData);
+    assertThat(captured.value.lang).isEqualTo('auto');
+    mockData.lang = 'auto';
+    runCode(mockData);
+    assertThat(captured.value.lang).isEqualTo('auto');
+- name: Field mapping becomes fields, selectors trimmed, bad rows skipped
+  code: |-
+    mockData.fieldMap = [
+      {selector: ' input[name=e] ', type: 'email'},
+      {selector: '#tel', type: 'phone'},
+      {selector: '.site', type: 'url'},
+      {selector: '#org', type: 'company'},
+      {selector: '.no-check', type: 'off'},
+      {selector: '   ', type: 'email'},
+      {selector: '#x', type: 'password'},
+      {selector: '#tel', type: 'off'}
+    ];
+    runCode(mockData);
+
+    assertThat(captured.value.fields).isEqualTo({
+      'input[name=e]': 'email',
+      '#tel': 'off',
+      '.site': 'url',
+      '.no-check': 'off'
+    });
+    assertThat(captured.value.forms).isUndefined();
+- name: Forms table becomes forms
+  code: |-
+    mockData.formMap = [
+      {selector: '#login', state: 'off'},
+      {selector: ' form.newsletter ', state: 'on'},
+      {selector: '', state: 'off'},
+      {selector: '#search', state: 'maybe'}
+    ];
+    runCode(mockData);
+
+    assertThat(captured.value.forms).isEqualTo({'#login': 'off', 'form.newsletter': 'on'});
+    assertThat(captured.value.fields).isUndefined();
+- name: Tables with only invalid rows set no fields or forms
+  code: |-
+    mockData.fieldMap = [{selector: ' ', type: 'email'}];
+    mockData.formMap = [];
+    runCode(mockData);
+
+    assertThat(captured.value.fields).isUndefined();
+    assertThat(captured.value.forms).isUndefined();
 - name: Allowed countries are normalised and de-duplicated
   code: |-
     mockData.allowedCountries = ' nl, be  DE,nl ';
     runCode(mockData);
 
     assertThat(captured.value.rules.phone.allowedCountries).isEqualTo(['NL', 'BE', 'DE']);
-- name: Unknown mode falls back to active and the site key is trimmed
+- name: Unknown mode falls back to active
   code: |-
     mockData.mode = 'something-else';
-    mockData.siteKey = '  fg_pub_TESTKEY0123456789ab ';
     runCode(mockData);
 
     assertThat(captured.value.mode).isEqualTo('active');
-    assertThat(captured.value.siteKey).isEqualTo('fg_pub_TESTKEY0123456789ab');
 - name: Script load failure calls gtmOnFailure
   code: |-
     mock('injectScript', function(url, onSuccess, onFailure, cacheToken) {
@@ -384,13 +661,18 @@ scenarios:
     assertApi('gtmOnSuccess').wasCalled();
 setup: |-
   const mockData = {
-    siteKey: 'fg_pub_TESTKEY0123456789ab',
     mode: 'active',
-    lang: '',
+    lang: 'auto',
     signals: true,
-    blockDisposable: true,
-    blockRole: false,
-    blockFree: false,
+    fieldMap: [],
+    formMap: [],
+    blockTypo: true,
+    blockParked: false,
+    blockPremiumRate: true,
+    blockVoip: false,
+    blockUnreachable: false,
+    blockParkedUrl: false,
+    blockRisky: false,
     allowedCountries: ''
   };
 
