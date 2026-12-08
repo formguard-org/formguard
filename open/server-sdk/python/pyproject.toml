@@ -14,9 +14,19 @@ dependencies = [
     "cryptography>=3.1",
     "idna>=3.4",
 ]
-keywords = ["formguard", "form validation", "email validation", "ed25519", "django", "flask", "fastapi"]
+keywords = ["formguard", "form validation", "email validation", "disposable email", "ed25519", "django", "flask", "fastapi"]
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Security",
     "Framework :: Django",
     "Framework :: Flask",
     "Framework :: FastAPI",

@@ -7,16 +7,20 @@
   "main": "./dist/esm/index.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/types/index.d.ts",
+  "unpkg": "./dist/formguard.min.js",
+  "jsdelivr": "./dist/formguard.min.js",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.js"
     },
-    "./formguard.min.js": "./dist/formguard.min.js"
+    "./formguard.min.js": "./dist/formguard.min.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "!dist/sizes.json",
+    "!dist/sri.json",
     "README.md",
     "LICENSE"
   ],
@@ -38,7 +42,9 @@
     "email-validation",
     "phone-validation",
     "url-validation",
+    "disposable-email",
     "email-typo",
+    "mailcheck",
     "typo-suggestion",
     "form",
     "privacy",

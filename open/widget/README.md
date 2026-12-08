@@ -67,12 +67,14 @@ setting off. The script address wins over every other source.
 added for the messages; with a strict `style-src` give the script tag a `nonce` (the widget
 copies it to its `<style>`).
 
+<!-- install:npm -->
 Bundlers: build the package from this directory and install the packed file in your project:
 
 ```sh
 npm install && npm run build && npm pack      # in open/widget/ → formguard-<version>.tgz
 npm install /path/to/open/widget/formguard-*.tgz   # in your project
 ```
+<!-- /install -->
 
 ```js
 import { init } from 'formguard';

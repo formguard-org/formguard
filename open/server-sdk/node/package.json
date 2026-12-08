@@ -52,6 +52,7 @@
     "formguard",
     "form-validation",
     "email-validation",
+    "disposable-email",
     "ed25519",
     "token-verification",
     "express",

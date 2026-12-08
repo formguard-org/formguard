@@ -1,5 +1,7 @@
 # Publish the Node verifier to npm as `formguard-verify` when a tag verify-node-vX.Y.Z is pushed.
-# Trusted publishing (OIDC) as in release-widget.yml; same one-time NPM_BOOTSTRAP_TOKEN fallback.
+# Auth as in release-widget.yml: trusted publishing (OIDC, workflow release-verify-node.yml,
+# environment npm) once the package exists; the first release uses the one-day bootstrap token
+# NPM_BOOTSTRAP_TOKEN; NPM_STAGE=1 switches to `npm stage publish` (owner approves on npmjs.com).
 name: Release verifier (npm)
 
 on:
@@ -19,7 +21,7 @@ jobs:
     environment: npm
     permissions:
       contents: read
-      id-token: write # OIDC token for npm trusted publishing (and provenance)
+      id-token: write # OIDC token for npm trusted publishing and provenance
     defaults:
       run:
         working-directory: open/server-sdk/node
@@ -29,18 +31,39 @@ jobs:
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
-      - name: npm >= 11.5.1 (trusted publishing)
-        run: npm install -g npm@^11.5.1 && npm --version
-      - name: Tag matches package.json version
+      - name: npm >= 11.15 (trusted publishing 11.5.1, npm stage 11.15.0)
+        run: npm install -g npm@^11.15.0 && npm --version
+      - name: Tag matches package.json name and version
         run: |
           want="${GITHUB_REF_NAME#verify-node-v}"
           have="$(node -p "require('./package.json').version")"
+          name="$(node -p "require('./package.json').name")"
+          test "$name" = formguard-verify || { echo "::error::package.json name is $name, expected formguard-verify"; exit 1; }
           test "$want" = "$have" || { echo "::error::tag $GITHUB_REF_NAME but package.json has $have"; exit 1; }
       - run: npm ci
-      - run: npm test
+      - name: Build + tests (shared vectors)
+        run: npm test
+      - name: README for the npm page (registry install line, absolute links)
+        run: |
+          cat > "$RUNNER_TEMP/install.md" <<'EOF'
+          ```sh
+          npm install formguard-verify
+          ```
+          EOF
+          node "$GITHUB_WORKSPACE/.github/scripts/registry-readme.mjs" README.md "$RUNNER_TEMP/install.md" open/server-sdk/node
       - name: Package contents
         run: npm pack --dry-run
       - name: Publish
-        run: npm publish --access public
+        run: |
+          if [ "${NPM_STAGE:-}" = 1 ]; then
+            npm stage publish --access public
+          else
+            npm publish --access public --provenance
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+          NPM_STAGE: ${{ vars.NPM_STAGE }}
+      - name: Summary
+        run: |
+          v="${GITHUB_REF_NAME#verify-node-v}"
+          echo "### formguard-verify $v: https://www.npmjs.com/package/formguard-verify/v/$v" >> "$GITHUB_STEP_SUMMARY"

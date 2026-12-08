@@ -1,11 +1,19 @@
 # Publish the widget to npm as `formguard` when a tag widget-vX.Y.Z is pushed.
-# npm trusted publishing (OIDC): no long-lived npm token is stored anywhere. A maintainer adds
-# this repository + workflow file as a trusted publisher in the package's npm settings
-# (npmjs.com → package → Settings → Trusted Publisher → GitHub Actions, environment npm).
 #
-# Bootstrap: npm configures trusted publishers per existing package, so the very first publish
-# can use a short-lived granular token in the repository secret NPM_BOOTSTRAP_TOKEN. npm tries
-# OIDC first and falls back to that token. Delete the secret after the first release.
+# Auth, in the order npm tries it (rules as of 2026-12, docs.npmjs.com/trusted-publishers):
+# 1. Trusted publishing (OIDC): npmjs.com → package → Settings → Trusted Publisher → GitHub
+#    Actions: organization formguard-org, repository formguard, workflow release-widget.yml,
+#    environment npm, allowed actions "npm publish" ticked (configurations made after
+#    2026-09-03 allow only `npm stage publish` unless it is ticked). npm only accepts a trusted
+#    publisher for a package that already exists, and a new configuration expires unless a
+#    publish uses it within 2 days — so it is added when the SECOND release is tagged.
+# 2. Bootstrap (first release only): a granular token (read and write, bypass 2FA, 1-day expiry)
+#    in the secret NPM_BOOTSTRAP_TOKEN of the `npm` environment. It expires by itself; Claude
+#    deletes the secret afterwards. npm stops accepting bypass-2FA tokens for direct publishing
+#    in January 2027 — after that, set the repository variable NPM_STAGE=1 and use a
+#    "Read and write (stage only)" token: the workflow then runs `npm stage publish` and the
+#    owner approves the version at npmjs.com (Staged Packages, with 2FA).
+# Provenance: automatic with OIDC; --provenance adds it to the token publish as well.
 name: Release widget (npm)
 
 on:
@@ -25,7 +33,7 @@ jobs:
     environment: npm
     permissions:
       contents: read
-      id-token: write # OIDC token for npm trusted publishing (and provenance)
+      id-token: write # OIDC token for npm trusted publishing and provenance
     defaults:
       run:
         working-directory: open/widget
@@ -35,20 +43,51 @@ jobs:
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
-      - name: npm >= 11.5.1 (trusted publishing)
-        run: npm install -g npm@^11.5.1 && npm --version
-      - name: Tag matches package.json version
+      - name: npm >= 11.15 (trusted publishing 11.5.1, npm stage 11.15.0)
+        run: npm install -g npm@^11.15.0 && npm --version
+      - name: Tag matches package.json name and version
         run: |
           want="${GITHUB_REF_NAME#widget-v}"
           have="$(node -p "require('./package.json').version")"
+          name="$(node -p "require('./package.json').name")"
+          test "$name" = formguard || { echo "::error::package.json name is $name, expected formguard"; exit 1; }
           test "$want" = "$have" || { echo "::error::tag $GITHUB_REF_NAME but package.json has $have"; exit 1; }
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
-      - name: Build, tests, size gate
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build, unit + e2e tests, size gate
         run: npm test
+      - name: README for the npm page (registry install line, absolute links)
+        run: |
+          cat > "$RUNNER_TEMP/install.md" <<'EOF'
+          Bundlers:
+
+          ```sh
+          npm install formguard
+          ```
+          EOF
+          node "$GITHUB_WORKSPACE/.github/scripts/registry-readme.mjs" README.md "$RUNNER_TEMP/install.md" open/widget
       - name: Package contents
         run: npm pack --dry-run
       - name: Publish
-        run: npm publish --access public
+        run: |
+          if [ "${NPM_STAGE:-}" = 1 ]; then
+            npm stage publish --access public
+          else
+            npm publish --access public --provenance
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+          NPM_STAGE: ${{ vars.NPM_STAGE }}
+      - name: Summary (CDN URLs and SRI of the published core)
+        run: |
+          v="${GITHUB_REF_NAME#widget-v}"
+          sri="sha384-$(openssl dgst -sha384 -binary dist/formguard.min.js | openssl base64 -A)"
+          {
+            echo "### formguard $v"
+            echo "- https://www.npmjs.com/package/formguard/v/$v"
+            echo "- https://cdn.jsdelivr.net/npm/formguard@$v/dist/formguard.min.js"
+            echo "- https://unpkg.com/formguard@$v/dist/formguard.min.js"
+            echo "- integrity of dist/formguard.min.js: \`$sri\`"
+          } >> "$GITHUB_STEP_SUMMARY"
