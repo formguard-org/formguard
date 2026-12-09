@@ -68,11 +68,10 @@ added for the messages; with a strict `style-src` give the script tag a `nonce` 
 copies it to its `<style>`).
 
 <!-- install:npm -->
-Bundlers: build the package from this directory and install the packed file in your project:
+Bundlers:
 
 ```sh
-npm install && npm run build && npm pack      # in open/widget/ → formguard-<version>.tgz
-npm install /path/to/open/widget/formguard-*.tgz   # in your project
+npm install @formguard-org/formguard
 ```
 <!-- /install -->
 

@@ -18,7 +18,7 @@ typed, dependencies `cryptography` (Ed25519) and `idna` (the reference IDNA impl
 
 <!-- install:python -->
 ```sh
-pip install "git+https://github.com/formguard-org/formguard#subdirectory=open/server-sdk/python"
+pip install formguard-verify
 ```
 <!-- /install -->
 

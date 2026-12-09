@@ -19,10 +19,7 @@ TypeScript types, ESM + CommonJS, zero runtime dependencies (Ed25519 and SHA-256
 
 <!-- install:node -->
 ```sh
-git clone --depth 1 https://github.com/formguard-org/formguard
-(cd formguard/open/server-sdk/node && npm install && npm pack)
-# then, in your project:
-npm install /path/to/formguard/open/server-sdk/node/formguard-verify-*.tgz
+npm install formguard-verify
 ```
 <!-- /install -->
 

@@ -28,10 +28,10 @@ Website and documentation: https://formguard.org
 
 | Directory | What | Install | Licence |
 |---|---|---|---|
-| [`open/widget/`](open/widget/) | Browser script (TypeScript, no runtime dependencies), about 15 KB gzip core | the `<script>` snippet, or build it here (`npm run build && npm pack`, see its README) | MIT |
+| [`open/widget/`](open/widget/) | Browser script (TypeScript, no runtime dependencies), about 15 KB gzip core | the `<script>` snippet, or `npm install @formguard-org/formguard` | MIT |
 | [`open/wordpress/`](open/wordpress/) | WordPress plugin (Contact Form 7, WPForms, Elementor, Gravity Forms, Fluent Forms, Forminator, Ninja Forms, Formidable, WooCommerce, comments) | zip from [formguard.org/wordpress](https://formguard.org/wordpress/) | GPL-2.0-or-later |
-| [`open/server-sdk/node/`](open/server-sdk/node/) | Node verifier: offline Ed25519 token verification and email hashing | build it here (`npm install && npm pack`, see its README) | MIT |
-| [`open/server-sdk/python/`](open/server-sdk/python/) | Python verifier (import `formguard_verify`), Django helper | `pip install "git+https://github.com/formguard-org/formguard#subdirectory=open/server-sdk/python"` | MIT |
+| [`open/server-sdk/node/`](open/server-sdk/node/) | Node verifier: offline Ed25519 token verification and email hashing | `npm install formguard-verify` | MIT |
+| [`open/server-sdk/python/`](open/server-sdk/python/) | Python verifier (import `formguard_verify`), Django helper | `pip install formguard-verify` | MIT |
 | [`open/server-sdk/php/`](open/server-sdk/php/) | PHP verifier | Composer, from [formguard-org/server-sdk-php](https://github.com/formguard-org/server-sdk-php) (see its README) | MIT |
 | [`open/spec/`](open/spec/) | Protocol v2, reference hashing, test vectors, visitor messages | — | MIT |
 | [`open/lists/`](open/lists/) | The lists the API checks against: disposable domains, relays that are never disposable, free-mail providers, role prefixes, typo map and typo endings, TLDs | — | MIT; `disposable_domains.txt` CC0 1.0 (upstream); Mailcheck lists MIT (Received Inc) |
