@@ -55,6 +55,11 @@ jobs:
         run: npm pack --dry-run
       - name: Publish
         run: |
+          # a tag for a version that is already on npm (e.g. one published by hand) only
+          # records the release: nothing to publish
+          if npm view "$(node -p "require('./package.json').name")@$(node -p "require('./package.json').version")" version >/dev/null 2>&1; then
+            echo "already on npm, skipping publish"; exit 0
+          fi
           if [ "${NPM_STAGE:-}" = 1 ]; then
             npm stage publish --access public
           else

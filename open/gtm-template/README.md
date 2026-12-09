@@ -1,8 +1,9 @@
 # FormGuard — Google Tag Manager template
 
-Adds FormGuard's email, phone and URL field checks to the forms on your site through Google
-Tag Manager. Visitors see a short message under the field and can fix typos like `gmial.com`
-in one click.
+Adds [FormGuard](https://formguard.org/)'s free email, phone and URL field checks to the forms
+on your site through Google Tag Manager, without touching your site's code. Visitors see a short
+message under the field and can fix typos like `gmial.com` in one click
+([live demo](https://formguard.org/demo/)).
 
 - Free for every site, including commercial ones. No trial, no credits.
 - The full email address never leaves the browser: the FormGuard API receives the domain and a

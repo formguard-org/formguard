@@ -1,10 +1,33 @@
-# formguard-verify — FormGuard server SDK for Node.js
+# formguard-verify: FormGuard verifier for Node.js
+
+[![npm](https://img.shields.io/npm/v/formguard-verify)](https://www.npmjs.com/package/formguard-verify)
+[![types](https://img.shields.io/npm/types/formguard-verify)](https://www.npmjs.com/package/formguard-verify)
+[![CI](https://github.com/formguard-org/formguard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/formguard-org/formguard/actions/workflows/ci.yml)
+[![licence](https://img.shields.io/npm/l/formguard-verify)](LICENSE)
+
+Enforce [FormGuard](https://formguard.org/)'s form-field checks on your server. The FormGuard
+browser script checks the email, phone and URL fields of your forms and adds a signed result to
+the form; this package verifies that result offline, checks that it belongs to the values that
+were actually submitted, and tells you which fields to reject, with the visitor message in their
+language. Node ≥ 18, TypeScript types, ESM + CommonJS, zero runtime dependencies, MIT.
+
+<!-- install:node -->
+```sh
+npm install formguard-verify
+```
+<!-- /install -->
 
 ```js
 import { verifyForm } from 'formguard-verify';
 const d = await verifyForm(req.body, { site: 'example.com', acceptLanguage: req.headers['accept-language'] });
 if (d.blocked) return res.status(422).json(d.errors);
 ```
+
+Guide: [server-side verification](https://formguard.org/docs/server-side-verification/) ·
+[protocol](https://formguard.org/docs/protocol/) · [reason codes](https://formguard.org/docs/reason-codes/) ·
+[formguard.org](https://formguard.org/)
+
+## How it decides
 
 Optional server-side verification of the signed result (`formguard_token`) the FormGuard browser
 script adds to your form. Every result comes from the FormGuard API, carried in the token and
@@ -17,11 +40,6 @@ request carries no visitor data. MIT licence, Node ≥ 18,
 TypeScript types, ESM + CommonJS, zero runtime dependencies (Ed25519 and SHA-256 from
 `node:crypto`).
 
-<!-- install:node -->
-```sh
-npm install formguard-verify
-```
-<!-- /install -->
 
 Same behaviour as the [PHP SDK](../php/README.md) and the [Python SDK](../python/README.md)
 (same API in snake_case).

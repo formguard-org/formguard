@@ -1,15 +1,25 @@
-# FormGuard widget
+# @formguard-org/formguard: FormGuard browser script
 
-Browser snippet that sends email, phone and URL fields to the free FormGuard check API as the
-visitor leaves them, shows the API's verdict as an inline message in the visitor's language
-(with a one-click fix for typos like `gmial.com`), and blocks the submit when the API says a
-field is invalid. The widget has **no checks of its own**: every verdict, reason and suggestion
-comes from the API. If the API cannot be reached it fails open: no message, no block. Free,
-MIT, no runtime dependencies.
+[![npm](https://img.shields.io/npm/v/@formguard-org/formguard)](https://www.npmjs.com/package/@formguard-org/formguard)
+[![CI](https://github.com/formguard-org/formguard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/formguard-org/formguard/actions/workflows/ci.yml)
+[![licence](https://img.shields.io/npm/l/@formguard-org/formguard)](#licence)
+
+Catch the typo, keep the customer. FormGuard checks the email, phone and URL fields of any form
+as the visitor leaves them and shows a short message under the field, with a one-click fix for
+typos like `gmial.com`. One script tag, no account, no key, free for commercial sites.
+**[Live demo](https://formguard.org/demo/)** · **[Docs](https://formguard.org/docs/)** ·
+[formguard.org](https://formguard.org/)
+
+How it works: the script sends each field to the free FormGuard check API, shows the API's
+verdict in the visitor's language and blocks the submit when the API says a field is invalid. It
+has **no checks of its own**: every verdict, reason and suggestion comes from the API. If the API
+cannot be reached it fails open: no message, no block. MIT, no runtime dependencies. It is a
+data-quality aid for real visitors, not a bot blocker.
 
 **The full email address never leaves the browser.** The check API receives the email domain
-and a SHA-256 hash of the normalised address (protocol, `../spec/README.md`). Message
-(textarea), password and payment fields are never read.
+and a SHA-256 hash of the normalised address ([protocol](../spec/README.md),
+[privacy model](https://formguard.org/docs/privacy-model/)). Message (textarea), password and
+payment fields are never read.
 
 ## Install: one line
 

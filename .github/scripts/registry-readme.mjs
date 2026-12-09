@@ -35,16 +35,21 @@ const install = readFileSync(installFile, 'utf8').replace(/\s*$/, '\n');
 text = text.replace(BLOCK, () => install);
 
 // [text](target) and ![alt](target) with a relative target; absolute URLs, anchors, mailto stay.
+// A link may wrap an image (a badge: [![alt](img)](target)); both targets are rewritten.
 let n = 0;
-text = text.replace(/(!?)\[([^\]\n]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g, (all, bang, label, target, title) => {
-  if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) return all;
+const LINK = /(!?)\[((?:!\[[^\]\n]*\]\([^)\s]*\)|[^\]\n])*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g;
+const absolute = (bang, target) => {
+  if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) return target;
   const [path, hash = ''] = target.split(/(?=#)/);
   const full = posix.normalize(posix.join(repoDir, path));
-  if (full.startsWith('..')) return all;
+  if (full.startsWith('..')) return target;
   n++;
   const kind = bang ? 'raw' : (path.endsWith('/') ? 'tree' : 'blob');
-  return `${bang}[${label}](${server}/${repo}/${kind}/${rev}/${full}${hash}${title})`;
-});
+  return `${server}/${repo}/${kind}/${rev}/${full}${hash}`;
+};
+const rewrite = (md) => md.replace(LINK, (all, bang, label, target, title) =>
+  `${bang}[${label.includes('](') ? rewrite(label) : label}](${absolute(bang, target)}${title})`);
+text = rewrite(text);
 
 writeFileSync(readme, text);
 console.log(`${readme}: install block replaced, ${n} relative link(s) made absolute (${repo}@${rev})`);

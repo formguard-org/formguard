@@ -1,10 +1,34 @@
-# formguard-verify — FormGuard server SDK for Python
+# formguard-verify: FormGuard verifier for Python
+
+[![PyPI](https://img.shields.io/pypi/v/formguard-verify)](https://pypi.org/project/formguard-verify/)
+[![Python versions](https://img.shields.io/pypi/pyversions/formguard-verify)](https://pypi.org/project/formguard-verify/)
+[![CI](https://github.com/formguard-org/formguard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/formguard-org/formguard/actions/workflows/ci.yml)
+[![licence](https://img.shields.io/pypi/l/formguard-verify)](LICENSE)
+
+Enforce [FormGuard](https://formguard.org/)'s form-field checks on your server. The FormGuard
+browser script checks the email, phone and URL fields of your forms and adds a signed result to
+the form; this package verifies that result offline, checks that it belongs to the values that
+were actually submitted, and tells you which fields to reject, with the visitor message in their
+language. Django helper included; Flask's `request.form` or any dict works too. Python ≥ 3.10,
+typed, MIT.
+
+<!-- install:python -->
+```sh
+pip install formguard-verify
+```
+<!-- /install -->
 
 ```python
 from formguard_verify import verify_form
 d = verify_form(request.POST, "example.com", accept_language=request.headers.get("Accept-Language"))
 if d.blocked: return render(request, "form.html", {"errors": d.errors}, status=422)
 ```
+
+Guide: [server-side verification](https://formguard.org/docs/server-side-verification/) ·
+[protocol](https://formguard.org/docs/protocol/) · [reason codes](https://formguard.org/docs/reason-codes/) ·
+[formguard.org](https://formguard.org/)
+
+## How it decides
 
 Optional server-side verification of the signed result (`formguard_token`) the FormGuard browser
 script adds to your form. Every result comes from the FormGuard API, carried in the token and
@@ -15,12 +39,6 @@ could not have sent it); without one it is treated like any field without a resu
 by default). The public keys are downloaded once a day; that
 request carries no visitor data. MIT licence, Python ≥ 3.10,
 typed, dependencies `cryptography` (Ed25519) and `idna` (the reference IDNA implementation).
-
-<!-- install:python -->
-```sh
-pip install formguard-verify
-```
-<!-- /install -->
 
 The import package is `formguard_verify` (the PyPI project `formguard` is unrelated). Same
 behaviour as the [PHP SDK](../php/README.md) and the [Node SDK](../node/README.md).
