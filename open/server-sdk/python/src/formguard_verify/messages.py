@@ -263,6 +263,7 @@ _REASONS: Dict[str, Dict[str, str]] = {
         "typo_confirmed": "generic",
     },
     "phone": {
+        "syntax": "phone_invalid",
         "unparseable": "phone_invalid",
         "invalid_for_region": "phone_invalid",
         "too_short": "phone_invalid",

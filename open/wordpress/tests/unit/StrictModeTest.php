@@ -135,9 +135,14 @@ final class StrictModeTest extends TestCase {
 		$this->assertFalse( $this->one( 'jane@example.com', $this->good() )->blocks() );
 		// A field the valid token does not name (the browser script left it alone) is not refused.
 		$this->assertFalse( $this->one( 'https://example.org', $this->good(), 'site', 'url' )->blocks() );
-		// Nor one it names with another type (a field mapping gave it another type).
+		// Nor one it names with another type (a field mapping gave it another type). (A value
+		// that is well-formed as both a phone number and a URL does not exist: §2.1 decides.)
+		$tok = $this->token( array( array( 'p', 'email', 'jane@example.com', 'valid' ) ) );
+		$this->assertFalse( $this->one( 'jane@example.com', $tok, 'p', 'email' )->blocks() );
 		$tok = $this->token( array( array( 'p', 'phone', '+31 6 12345678', 'valid' ) ) );
-		$this->assertFalse( $this->one( '+31 6 12345678', $tok, 'p', 'url' )->blocks() );
+		$o   = $this->one( '+31 6 12345678', $tok, 'p', 'url' );
+		$this->assertSame( array( 'syntax' ), $o->blocking, 'a phone number is not a URL' );
+		$this->assertSame( 'local', $o->source );
 	}
 
 	public function testStrictInMonitorModeOnlyWouldBlock() {

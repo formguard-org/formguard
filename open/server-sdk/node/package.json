@@ -1,6 +1,6 @@
 {
   "name": "formguard-verify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FormGuard server-side verifier. The FormGuard API checks email, phone and URL fields; this SDK only verifies the signed result (Ed25519 token) on your server, bound to the submitted values. Zero runtime dependencies.",
   "license": "MIT",
   "type": "module",

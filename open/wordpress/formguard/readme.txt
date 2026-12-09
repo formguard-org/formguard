@@ -12,7 +12,7 @@ Catches mistyped and disposable emails, bad phone numbers and URLs in your forms
 
 == Description ==
 
-FormGuard checks the email, phone and URL fields of your forms through the free FormGuard API when the visitor leaves a field. When something is wrong, the visitor sees a short message under the field, in the form's own style, and can fix it right away: "Did you mean john@gmail.com?" When the form is submitted, your server verifies the API's signed result and shows any problem as the form plugin's own field error. A submission without that signed result (for example with JavaScript turned off) is accepted, unless you switch on the optional strict setting.
+FormGuard checks the email, phone and URL fields of your forms through the free FormGuard API when the visitor leaves a field. When something is wrong, the visitor sees a short message under the field, in the form's own style, and can fix it right away: "Did you mean john@gmail.com?" When the form is submitted, your server verifies the API's signed result and shows any problem as the form plugin's own field error. Your server also checks the format of every email, phone and URL value itself, so junk such as "a b@example.com" is refused even with JavaScript turned off. A well-formed value without that signed result is accepted, unless you switch on the optional strict setting.
 
 FormGuard is a quality aid for real visitors, not bot or spam protection: a script that posts to your form directly is not stopped by default. The optional strict setting refuses submissions that arrive without a valid FormGuard result, but even then FormGuard is not a bot blocker, because a script can ask the API just like a browser does.
 
@@ -32,9 +32,9 @@ FormGuard is a quality aid for real visitors, not bot or spam protection: a scri
 
 = What is checked =
 
-Every check is answered by the free FormGuard API; the plugin has no checks of its own. If the API cannot be reached, or a form arrives without the browser's signed result (for example with JavaScript turned off), it is accepted: nothing is shown and nothing is blocked. Only the optional strict setting (off by default) changes this: it refuses such submissions with a "please submit again" message. Its price is that visitors without JavaScript, pages cached before FormGuard was switched on, and every visitor during an API outage can then not send your forms.
+The plugin's one check of its own is the format of each value (the same rules as the browser script and the API): an email address with spaces, brackets or other junk, a phone number with letters or symbols, or a web address that is not one (javascript:, mailto:, an IP address) is refused with the field's message, in every case: with or without JavaScript, on a direct post, and when the API is down (then a phone number also needs 4 to 17 digits). Every other check is answered by the free FormGuard API. If the API cannot be reached, or a form arrives without the browser's signed result (for example with JavaScript turned off), a well-formed value is accepted: nothing else is checked and nothing else is blocked. Only the optional strict setting (off by default) changes this: it refuses such submissions with a "please submit again" message. Its price is that visitors without JavaScript, pages cached before FormGuard was switched on, and every visitor during an API outage can then not send your forms.
 
-* Email: provider typos with a suggested fix (well-known misspellings, then closeness to common domains), disposable providers, malformed domains, whether the domain exists, whether it accepts mail (no mail server, or one that declares it takes no mail), parked domains, and free providers (blocked only if you accept business addresses only). The part before the @ is not inspected: it never leaves the browser.
+* Email: provider typos with a suggested fix (well-known misspellings, then closeness to common domains), disposable providers, malformed domains, whether the domain exists, whether it accepts mail (no mail server, or one that declares it takes no mail), parked domains, and free providers (blocked only if you accept business addresses only). The part before the @ never leaves the browser: its format is checked in the browser and on your server.
 * Phone: valid for its country, allowed countries, line type (mobile, landline, VoIP, premium rate).
 * URL: syntax, non-web schemes such as javascript:, private and local addresses, whether the site resolves and responds, parked domains.
 
@@ -116,7 +116,7 @@ FormGuard never drops a submission silently: the visitor is told what to fix. Ev
 
 = What happens if the FormGuard API is down? =
 
-Your forms keep working. Without an answer from the API nothing is shown and nothing is blocked, exactly as if FormGuard were not installed. (With the optional strict setting switched on, submissions are refused until the API answers again.)
+Your forms keep working. Without an answer from the API only the format of each value is checked (in the browser and on your server); nothing else is shown or blocked. (With the optional strict setting switched on, submissions are refused until the API answers again.)
 
 = Does it stop bots and spam? =
 

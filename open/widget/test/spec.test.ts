@@ -49,3 +49,14 @@ describe('SHA-256 fallback (non-secure contexts)', () => {
     for (const v of vectors.values) expect(sha256HexSync(new TextEncoder().encode(pyTrim(v.input)))).toBe(v.hash);
   });
 });
+
+describe('spec §2.1 syntax vectors', async () => {
+  const { syntaxError, fallbackError } = await import('../src/lazy/syntax');
+  const sv = JSON.parse(readFileSync(new URL('../../spec/syntax-vectors.json', import.meta.url), 'utf8'));
+  for (const v of sv.vectors) {
+    it(`${v.type} ${JSON.stringify(v.input).slice(0, 80)} (${v.note})`, () => {
+      expect(syntaxError(v.type, pyTrim(v.input))).toBe(v.syntax);
+      expect(fallbackError(v.type, pyTrim(v.input))).toBe(v.fallback);
+    });
+  }
+});

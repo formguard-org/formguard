@@ -2,15 +2,18 @@
 export type FieldType = 'email' | 'phone' | 'url';
 export type Status = 'valid' | 'invalid' | 'risky' | 'unknown';
 
-/** Verdict for one field: always the API's answer (the widget has no checks of its own). */
+/** Verdict for one field: the API's answer, or the browser's own value-syntax check (spec §2.1). */
 export interface Verdict {
   status: Status;
   /** Reason codes from spec §5. Never shown to visitors. */
   reasons: string[];
   /** Corrected domain for typo_suspected (e.g. "gmail.com"), else null (spec §5). */
   suggestion: string | null;
-  /** Always 'api'. */
-  source: 'api';
+  /**
+   * 'api', or 'local' when the value fails spec §2.1 (reasons start with `syntax`,
+   * `unsupported_scheme`, or, without an API answer, `too_short` / `too_long` for a phone).
+   */
+  source: 'api' | 'local';
   /** True when this verdict blocks submission under the current rules and mode. */
   blocking: boolean;
   /** True when the value is on the site's allow-list (`allow`): never blocks, no message. */

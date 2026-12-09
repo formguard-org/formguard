@@ -37,8 +37,9 @@ export interface ApiResponse {
 
 // 0.2.0: sends page `hints` and `form_country`; `country` is only the field's explicit one. The
 // API treats `country` from older versions as a guess (spec §4), so keep this at >= 0.2.0.
+// 0.3.1: value syntax in the browser (spec §2.1).
 // 0.3.0: `confirmed` (use my address anyway), `allowed_countries`, site default country.
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 export const MAX_FIELDS = 10;
 
 /**

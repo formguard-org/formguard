@@ -148,7 +148,7 @@ test('hash or domain mismatch is unverified', async () => {
 
 test('type mismatch is unverified (an email verdict does not cover a phone field)', async () => {
   const t = token([entry('firstlast@gmail.com')]);
-  const phone = { name: 'email', type: 'phone', value: 'firstlast@gmail.com' };
+  const phone = { name: 'email', type: 'phone', value: '+31 6 1234 5678' }; // a phone value (an address would fail §2.1)
   let d = await verify(t, [phone], SITE, base);
   assert.equal(d.field('email').binding, 'type_mismatch');
   assert.equal(d.field('email').source, 'none');
@@ -157,21 +157,81 @@ test('type mismatch is unverified (an email verdict does not cover a phone field
   assert.deepEqual(d.field('email').blocking, ['unverified']);
 });
 
-test('unhashable email: syntax with a valid token, fail_mode without one (L2)', async () => {
+test('unhashable email that passes §2.1: no verdict, failMode decides (never syntax)', async () => {
+  const addr = 'jan@xn--zz.com'; // the shape passes, IDNA (§2) fails
+  assert.equal(emailHash(addr), null);
   for (const failMode of ['open', 'closed']) {
-    let d = await verify(token([]), [email('not an email')], SITE, { ...base, failMode });
-    assert.equal(d.field('email').binding, 'unhashable');
-    assert.deepEqual(d.field('email').blocking, ['syntax']);
-    assert.deepEqual(d.reasons, [{ field: 'email', reason: 'syntax' }]);
-    for (const t of ['', null, 'garbage']) {
-      // no (valid) token: API unreachable or script blocked -> fail open / closed, no local check
-      d = await verify(t, [email('a@')], SITE, { ...base, failMode });
+    for (const t of [token([]), '', null, 'garbage']) {
+      const d = await verify(t, [email(addr)], SITE, { ...base, failMode });
       assert.equal(d.blocked, failMode === 'closed');
       assert.deepEqual(d.field('email').blocking, failMode === 'closed' ? ['unverified'] : []);
+      assert.equal(d.field('email').source, 'none');
     }
+    // even an (old-API) entry with h="" and status valid does not bind it
     const bad = { n: 'email', t: 'email', h: '', d: '', s: 'valid', r: [] };
-    assert.equal((await verify(token([bad]), [email('a@')], SITE, { ...base, failMode })).blocked, true);
+    const d = await verify(token([bad]), [email(addr)], SITE, { ...base, failMode });
+    assert.equal(d.field('email').binding, 'unhashable');
+    assert.equal(d.field('email').source, 'none');
   }
+});
+
+// ------------------------------------------------------------ §2.1 value syntax (spec §6 step 3, first)
+
+test('junk local part with a valid token: blocked with syntax, whatever the token says', async () => {
+  const junk = 'jan<script>@example.com'; // hashable: the API (domain + hash) would not notice
+  assert.notEqual(emailHash(junk), null);
+  for (const failMode of ['open', 'closed']) {
+    const d = await verify(token([entry(junk)]), [email(junk)], SITE, { ...base, failMode });
+    assert.equal(d.token.valid, true);
+    assert.equal(d.field('email').binding, 'bound');
+    assert.equal(d.blocked, true);
+    assert.deepEqual(d.reasons, [{ field: 'email', reason: 'syntax' }]);
+    assert.deepEqual([d.field('email').source, d.field('email').status], ['local', 'invalid']);
+    assert.ok(d.errors.email);
+  }
+});
+
+test('junk local part without a token (failMode open): blocked with syntax', async () => {
+  for (const t of ['', null, 'garbage']) {
+    const d = await verify(t, [email('jan<script>@example.com')], SITE, { ...base, failMode: 'open' });
+    assert.equal(d.blocked, true);
+    assert.deepEqual(d.reasons, [{ field: 'email', reason: 'syntax' }]);
+  }
+  // verifyForm with declared fields, no token at all (direct POST)
+  const d = await verifyForm({ email: 'a@', phone: '12', site: 'javascript:alert(1)' },
+    { ...base, site: SITE, fields: { email: 'email', phone: 'phone', site: 'url' } });
+  assert.deepEqual(d.reasons, [
+    { field: 'email', reason: 'syntax' }, { field: 'phone', reason: 'too_short' }, { field: 'site', reason: 'unsupported_scheme' },
+  ]);
+});
+
+test('valid address without a token (failMode open): passes', async () => {
+  const d = await verify('', [email('jan@example.com'), { name: 'tel', type: 'phone', value: '+31 6 1234 5678' }], SITE,
+    { ...base, failMode: 'open' });
+  assert.equal(d.accepted, true);
+  assert.equal(d.field('email').source, 'none');
+});
+
+test('fallback digit bounds only without a valid token', async () => {
+  const tel = { name: 'tel', type: 'phone', value: '123' };
+  const t = signToken({ v: 2, kid: 'k1', sd: SITE, iat: NOW, exp: NOW + 1800,
+    f: [{ n: 'tel', t: 'phone', h: valueHash('123'), s: 'valid', r: [] }] }, kp.privateKey);
+  assert.equal((await verify(t, [tel], SITE, base)).accepted, true);
+  assert.deepEqual((await verify('', [tel], SITE, base)).reasons, [{ field: 'tel', reason: 'too_short' }]);
+});
+
+test('fallback bounds per field: a valid token that does not list or bind the field', async () => {
+  const tel = { name: 'tel', type: 'phone', value: '123' };
+  const missing = token([entry('jan@example.com')]); // valid token, no entry for tel
+  let d = await verify(missing, [email('jan@example.com'), tel], SITE, base);
+  assert.equal(d.token.valid, true);
+  assert.equal(d.field('tel').binding, 'missing');
+  assert.deepEqual(d.reasons, [{ field: 'tel', reason: 'too_short' }]);
+  const other = signToken({ v: 2, kid: 'k1', sd: SITE, iat: NOW, exp: NOW + 1800,
+    f: [{ n: 'tel', t: 'phone', h: valueHash('+31 6 1234 5678'), s: 'valid', r: [] }] }, kp.privateKey);
+  d = await verify(other, [tel], SITE, base); // entry for another value: hash_mismatch
+  assert.equal(d.field('tel').binding, 'hash_mismatch');
+  assert.deepEqual(d.reasons, [{ field: 'tel', reason: 'too_short' }]);
 });
 
 test('empty fields pass', async () => {

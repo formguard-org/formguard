@@ -1,5 +1,6 @@
-// Turns the API's answer for one field into a status and a blocking decision. The widget has
-// no checks of its own: every reason and suggestion comes from the API (open/spec/README.md §7).
+// Turns the API's answer for one field into a status and a blocking decision. Every reason and
+// suggestion comes from the API (open/spec/README.md §7), except value syntax (§2.1), which the
+// browser decides itself (lazy/syntax.ts localVerdict).
 import type { ApiResult } from './api';
 import type { Config, FieldType, Verdict } from './types';
 import { PRIORITY } from './generated/messages';

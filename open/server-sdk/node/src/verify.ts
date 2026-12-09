@@ -1,6 +1,7 @@
 // High-level decision for one form submission from the verdict token (spec §6, token v2,
-// open/spec/README.md §6 and §7): the SDK does no checking of its own. Every verdict comes from the
-// API via the token; site rules (Policy) and failMode decide what blocks.
+// open/spec/README.md §6 and §7). The SDK's one check of its own is value syntax (§2.1,
+// syntax.ts), first, for every non-empty field, in every failMode. Every other verdict comes from
+// the API via the token; site rules (Policy) and failMode decide what blocks.
 //
 // Ported from open/server-sdk/python/src/formguard_verify/verify.py (verify(), verify_form(),
 // _decide()); same API shape as the PHP SDK (open/server-sdk/php/src/FormGuard.php).
@@ -9,11 +10,12 @@ import { KeyStore } from './keystore.js';
 import { messageFor, orderReasons } from './messages.js';
 import { Policy, type PolicyRules } from './policy.js';
 import { normalizeSite } from './site.js';
+import { SYNTAX_TYPES, fallbackError, syntaxError, type SyntaxType } from './syntax.js';
 import { KeySet, Verifier, VerifyResult, type Binding, type SubmittedField, type TokenReason } from './token.js';
 
 export type FailMode = 'open' | 'closed';
 export const TOKEN_FIELD = 'formguard_token';
-const TYPES = ['email', 'phone', 'url'];
+const TYPES: readonly string[] = SYNTAX_TYPES;
 
 export interface VerifyOptions {
   /** Your site key, only if you use one (the token's `sk` must then equal it). */
@@ -46,12 +48,15 @@ export interface FieldOutcome {
   accepted: boolean;
   /** Blocking reasons in message order (open/spec/messages.json). Empty when accepted. */
   blocking: string[];
-  /** valid | invalid | risky | unknown — the API status from the token (unknown without one). */
+  /** valid | invalid | risky | unknown — the API status from the token (unknown without one); invalid when the value fails §2.1. */
   status: string;
-  /** The API's reason codes for this field. */
+  /** The API's reason codes for this field, or the §2.1 reason (source `local`). */
   reasons: string[];
-  /** api: verdict from the token · none: no usable verdict · empty: nothing submitted. */
-  source: 'api' | 'none' | 'empty';
+  /**
+   * api: verdict from the token · local: the value fails §2.1 syntax (checked here, whatever the
+   * token says) · none: no usable verdict · empty: nothing submitted.
+   */
+  source: 'api' | 'local' | 'none' | 'empty';
   /** Token binding for this field, null when there was no usable token. */
   binding: Binding | null;
   /** Visitor message for blocking[0], null when accepted. */
@@ -105,7 +110,9 @@ async function verifyToken(tok: string, fields: SubmittedField[], site: string, 
 /**
  * Verify a submission against its verdict token: `token` is the `formguard_token` form value
  * ('' or null when absent), `fields` the protected fields as submitted (type email|phone|url),
- * `site` your domain (`example.com`). Never throws for bad input or an unreachable API.
+ * `site` your domain (`example.com`). Each non-empty field is first checked for §2.1 value syntax
+ * (with the fallback phone digit bounds unless the token binds an API answer for it), in every failMode: a
+ * failure blocks the field with that reason. Never throws for bad input or an unreachable API.
  */
 export async function verify(token: string | null | undefined, fields: SubmittedField[], site: string,
   opts: VerifyOptions = {}): Promise<Decision> {
@@ -128,9 +135,10 @@ export interface VerifyFormOptions extends VerifyOptions {
   /** Your site's domain, e.g. `example.com` (required). */
   site: string;
   /**
-   * Field name -> `email` | `phone` | `url`: the fields that must carry a verdict. Default: the
-   * fields named in the (authentic) token; list yours so none can be left out and each is bound
-   * to your type (spec §6 `type_mismatch`).
+   * Field name -> `email` | `phone` | `url`: the fields that must carry a verdict. PASS THIS.
+   * Default: the fields named in the (authentic) token — then a field the browser never sent
+   * (script blocked, direct POST, no token) is never examined, not even for §2.1 syntax. List
+   * yours so none can be left out and each is bound to your type (spec §6 `type_mismatch`).
    */
   fields?: Record<string, string>;
   /** Default: the `formguard_token` field. */
@@ -140,7 +148,7 @@ export interface VerifyFormOptions extends VerifyOptions {
 }
 
 /**
- * One call per form submission: `await verifyForm(req.body, { site: 'example.com' })`.
+ * One call per form submission: `await verifyForm(req.body, { site: 'example.com', fields: { email: 'email' } })`.
  * `form`: the submitted fields (object, FormData or URLSearchParams).
  */
 export async function verifyForm(form: unknown, opts: VerifyFormOptions): Promise<Decision> {
@@ -216,22 +224,30 @@ function decideField(f: SubmittedField, result: VerifyResult | null, policy: Pol
   o.binding = fv ? fv.binding : null;
   let blocking: string[] = [];
   const tokenValid = !!result && result.tokenValid();
-  const unhashable = type === 'email' && emailHash(value) === null;
-  if (unhashable && tokenValid) {
-    // Not hashable (spec §2), with a valid token for the form: the browser script ran and could
-    // not have sent it — a syntax error (spec §6, as the WordPress plugin). Without a valid token
-    // (API unreachable, script blocked) it falls through to failMode: nothing is checked locally
-    // (fail open, review L2).
+  // Spec §6 step 3, first: value syntax (§2.1) before any token step, in every failMode, whatever
+  // the token says. Decided per field: only a value the API answered for (a valid token with a
+  // bound entry for it) gets the plain check; every other field (no valid token, a token that
+  // does not list it or does not bind its value) also gets the fallback phone digit bounds.
+  const answered = tokenValid && !!fv && fv.binding === 'bound';
+  const bad = TYPES.includes(type)
+    ? (answered ? syntaxError : fallbackError)(type as SyntaxType, value)
+    : null;
+  // An address that passes §2.1 but cannot be hashed (§2: IDNA fails) was never sent to the API:
+  // no verdict (binding `unhashable`), so failMode decides — never `syntax`.
+  const unhashable = !bad && type === 'email' && emailHash(value) === null;
+  if (bad) {
+    o.source = 'local';
     o.status = 'invalid';
-    blocking = ['syntax'];
-    o.reasons = ['syntax'];
+    blocking = [bad];
+    o.reasons = [bad];
   } else if (!unhashable && tokenValid && fv && fv.binding === 'bound') {
     o.source = 'api';
     o.status = fv.status ?? 'unknown';
     o.reasons = [...fv.reasons];
     blocking = policy.blocking(type, fv.reasons, fv.status);
   } else if (failMode === 'closed') {
-    // No usable verdict: the visitor can resubmit once the browser script has checked the field.
+    // No usable verdict (also an unhashable address): the visitor can resubmit once the browser
+    // script has checked the field.
     blocking = ['unverified'];
     o.reasons = [...blocking];
   }

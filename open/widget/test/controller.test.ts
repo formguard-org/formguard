@@ -166,27 +166,37 @@ describe('no email address in phone or URL fields (v2 §6)', () => {
     ['url', 'ftp://jan.jansen@example.org'],
   ];
   for (const [id, value] of BAD) {
-    it(`a ${id === 'tel' ? 'phone' : 'URL'} value "${value}" is not sent, gets no message and does not block`, async () => {
-      // An API that would call everything invalid: a sent field would block and show a message.
-      mockFetch(async (body) => new Response(JSON.stringify({
-        results: (body.fields as { name: string; type: string }[]).map((f) => ({ name: f.name, type: f.type, status: 'invalid', reasons: ['syntax'], suggestion: null })),
-        token: 'tok', expires_in: 1800,
-      }), { status: 200 }));
+    it(`a ${id === 'tel' ? 'phone' : 'URL'} value "${value}" is not sent, and fails the local syntax check (§2.1): message + block`, async () => {
+      mockFetch(okResponder);
       const form = setup();
       fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
       const blocked = vi.fn();
       form.addEventListener('formguard:block', blocked);
       set(id, value);
       await fg.check(form);
-      expect(await submit(form, 400)).toBe(true);
-      expect(blocked).not.toHaveBeenCalled();
-      expect(form.querySelector('.fg-msg')?.textContent || '').toBe('');
-      expect(document.getElementById(id)!.getAttribute('aria-invalid')).toBe(null);
+      expect(await submit(form, 400)).toBe(false);
+      expect(blocked).toHaveBeenCalledTimes(1);
+      const v = blocked.mock.calls[0][0].detail.fields[0].verdict;
+      expect(v).toMatchObject({ status: 'invalid', source: 'local', blocking: true });
+      expect(v.reasons[0]).toBe(value.startsWith('mailto:') || value.startsWith('ftp:') ? 'unsupported_scheme' : 'syntax');
+      expect(form.querySelector('.fg-msg')?.textContent || '').not.toBe('');
+      expect(document.getElementById(id)!.getAttribute('aria-invalid')).toBe('true');
       const all = calls.map((c) => c.body).join('\n');
       expect(all).not.toContain('@');
       expect(all).not.toContain('jan');
     });
   }
+
+  it('a URL with an @ only in its path or query passes §2.1: not sent, no message, no block', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    set('url', 'https://www.youtube.com/@jansen');
+    await fg.check(form);
+    expect(await submit(form, 400)).toBe(true);
+    expect(form.querySelector('.fg-msg')?.textContent || '').toBe('');
+    expect(calls.map((c) => c.body).join('\n')).not.toContain('@');
+  });
 
   it('a page path holding an address is not sent (page = origin + "/")', async () => {
     (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM.setURL('https://shop.example/u/jan.jansen%40example.com/edit');
@@ -220,16 +230,29 @@ describe('no email address in phone or URL fields (v2 §6)', () => {
 });
 
 describe('not hashable', () => {
-  it('an address the IDNA subset cannot convert is not sent and does not block', async () => {
+  it('an ASCII domain IDNA refuses (ab--cd) fails §2.1 too: not sent, blocks with the syntax message', async () => {
     mockFetch(okResponder);
     const form = setup();
-    fg = init({ api: 'https://api.test', timeout: 300 });
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
     set('email', 'jan@ab--cd.example');
     set('url', 'example.org');
-    expect(await submit(form, 400)).toBe(true);
+    expect(await submit(form, 400)).toBe(false);
+    expect(document.getElementById('email')!.getAttribute('aria-invalid')).toBe('true');
     const all = calls.map((c) => c.body).join('\n');
     expect(all).not.toContain('ab--cd');
     expect(all).not.toContain('"email"');
+  });
+
+  it('an IDN address that passes §2.1 but the browser IDNA subset cannot convert is not sent and does not block', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    // xn-- label of the right shape that does not decode: §2.1 shape passes, IDNA fails (§2).
+    set('email', 'jan@xn--a.example');
+    set('url', 'example.org');
+    expect(await submit(form, 400)).toBe(true);
+    expect(document.getElementById('email')!.getAttribute('aria-invalid')).toBe(null);
+    expect(calls.map((c) => c.body).join('\n')).not.toContain('"email"');
   });
 });
 
@@ -349,20 +372,45 @@ describe('fail open', () => {
     expect(Date.now() - t0).toBeLessThan(2000);
   });
 
-  it('API down: no message and no block, whatever the value', async () => {
+  it('API down: only the local syntax check (§2.1 fallback) blocks; everything else fails open', async () => {
     vi.stubGlobal('fetch', async () => {
       throw new TypeError('network down');
     });
     const form = setup();
-    fg = init({ api: 'https://api.test', timeout: 300 });
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
     const blocked = vi.fn();
     form.addEventListener('formguard:block', blocked);
-    set('email', 'jan@example');
-    set('url', 'javascript:alert(1)');
+    // well-formed values: no API, no verdict, the form submits
+    set('email', 'jan@example.nl');
+    set('tel', '06 12345678');
+    set('url', 'example.org');
     expect(await submit(form, 500)).toBe(true);
     expect(blocked).not.toHaveBeenCalled();
-    expect(form.querySelector('.fg-msg')?.textContent || '').toBe('');
-    expect(document.getElementById('email')!.getAttribute('aria-invalid')).toBe(null);
+    // malformed ones block, with or without the API
+    set('email', 'jan@example');
+    set('url', 'javascript:alert(1)');
+    expect(await submit(form, 500)).toBe(false);
+    const reasons = blocked.mock.calls[0][0].detail.fields.map((f: { verdict: { reasons: string[]; source: string } }) => f.verdict.source + ':' + f.verdict.reasons[0]);
+    expect(reasons).toEqual(['local:syntax', 'local:unsupported_scheme']);
+    expect(document.getElementById('email')!.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('API down: the phone digit bounds apply as the fallback only; with an API answer they do not', async () => {
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('network down');
+    });
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    const blocked = vi.fn();
+    form.addEventListener('formguard:block', blocked);
+    set('tel', '06 1234 5678 9012 3456 78'); // 18 digits
+    expect(await submit(form, 500)).toBe(false);
+    expect(blocked.mock.calls[0][0].detail.fields[0].verdict.reasons).toEqual(['too_long']);
+    fg.destroy();
+    mockFetch(okResponder); // the API is back and calls it valid
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    set('tel', '06 1234 5678 9012 3456 7');
+    expect(await submit(form, 500)).toBe(true);
   });
 
   it('API answers "invalid": blocks with an accessible message', async () => {
@@ -908,7 +956,7 @@ describe('free text not sent, API limits kept per field', () => {
     }
     const body = JSON.parse(calls[calls.length - 1].body);
     expect(body.fields.find((f: { type: string }) => f.type === 'phone').form_country).toBeUndefined();
-    expect(body.client.v).toBe('0.3.0'); // >= 0.2.0: the API reads its hints
+    expect(body.client.v).toBe('0.3.1'); // >= 0.2.0: the API reads its hints
   });
 
   it("page markup hints: the site's phone calling code and address country go with a phone field only, never the number", async () => {
@@ -1094,5 +1142,158 @@ describe('keyboard focus on the suggestion button, refused origin in the debug v
     expect(text).toContain('public host name');
     expect(form.querySelector('.fg-msg')?.textContent || '').toBe('');
     expect(await submit(form)).toBe(true);
+  });
+});
+
+describe('value syntax (spec §2.1)', () => {
+  it('the reported case: junk before the @ blocks with the email message although the API calls the domain valid; domain + hash are still sent', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    const results: { source: string; reasons: string[] }[] = [];
+    form.addEventListener('formguard:result', (e) => results.push((e as CustomEvent).detail.verdict));
+    set('email', '>!@#$%^&*().t t@example.com');
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(false);
+    const el = document.getElementById('email') as HTMLInputElement;
+    expect(document.getElementById(el.getAttribute('aria-describedby') as string)?.textContent).toBe('Please enter an email address like name@example.com.');
+    expect(results[results.length - 1]).toMatchObject({ source: 'local', reasons: ['syntax'], status: 'invalid' });
+    const body = JSON.parse(calls[calls.length - 1].body);
+    expect(body.fields).toEqual([expect.objectContaining({ type: 'email', domain: 'example.com' })]);
+    expect(calls.map((c) => c.body).join('\n')).not.toContain('t t');
+  });
+
+  it('too long is a syntax failure with a message, never a silent skip; not sent', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    set('email', 'a'.repeat(64) + '@' + ('b'.repeat(60) + '.').repeat(3) + 'c'.repeat(7)); // 255
+    set('tel', '0'.repeat(65));
+    set('url', 'https://example.org/' + 'a'.repeat(2029));
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(false);
+    for (const id of ['email', 'tel', 'url']) expect(document.getElementById(id)!.getAttribute('aria-invalid')).toBe('true');
+    expect(calls.every((c) => JSON.parse(c.body).fields.length === 0)).toBe(true);
+  });
+
+  it('a phone message for a phone (reason syntax -> phone_invalid); vanity numbers are refused', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    set('tel', '1-800-FLOWERS');
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(false);
+    const el = document.getElementById('tel') as HTMLInputElement;
+    expect(document.getElementById(el.getAttribute('aria-describedby') as string)?.textContent).toMatch(/phone/i);
+    // still sent: the API records the check
+    expect(calls.map((c) => c.body).join('\n')).toContain('1-800-FLOWERS');
+  });
+
+  it('the allow-list never overrides a syntax failure and is never asked about one', async () => {
+    const asks: string[] = [];
+    vi.stubGlobal('fetch', async (url: string, i: RequestInit) => {
+      if (String(url) === '/allowed') {
+        asks.push(String(i.body));
+        return new Response(JSON.stringify({ allowed: true }), { status: 200 });
+      }
+      calls.push({ url: String(url), body: String(i.body), headers: '' });
+      return okResponder(JSON.parse(String(i.body)));
+    });
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en', allow: { domains: ['example.com'], hashes: [], url: '/allowed' } });
+    set('email', 'a b@example.com');
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(false);
+    expect(asks).toEqual([]);
+    const el = document.getElementById('email') as HTMLInputElement;
+    expect(el.getAttribute('aria-invalid')).toBe('true');
+    // a well-formed address at the listed domain passes as before
+    set('email', 'ab@example.com');
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(true);
+  });
+
+  it('monitor mode: a syntax failure shows nothing and never blocks, but is reported', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300, mode: 'monitor' });
+    const blocked = vi.fn();
+    form.addEventListener('formguard:block', blocked);
+    set('email', 'jan@example'); // passes the browser's own type=email check, fails §2.1
+    await fg.check(form);
+    const passed = await submit(form, 500);
+    expect(passed).toBe(true);
+    expect(blocked).toHaveBeenCalledTimes(1);
+    expect(blocked.mock.calls[0][0].detail.monitor).toBe(true);
+    expect(form.querySelector('.fg-msg')?.textContent || '').toBe('');
+  });
+
+  it('label-only fields: checked only when the value is meant as the type; free text stays unchecked', async () => {
+    mockFetch(okResponder);
+    const form = setup(`
+      <label for="pm">Phone model</label><input id="pm" name="field_1">
+      <label for="em">E-mail or phone</label><input id="em" name="field_3">`);
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    expect(classify(document.getElementById('em')!)).toBe('email');
+    set('pm', 'iPhone 15 Pro 256GB');
+    set('url', 'n/a'); // `website`, typed by its name
+    set('em', '06 12345678');
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(true);
+    // meant as the type, malformed: blocks
+    set('pm', '06-1234567a8');
+    set('url', 'javascript:x');
+    set('em', 'jan@example');
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(false);
+    for (const id of ['pm', 'url', 'em']) expect(document.getElementById(id)!.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('type=tel with 1-5 digits (a quantity shape) passes syntax and is not sent', async () => {
+    mockFetch(okResponder);
+    const form = setup();
+    fg = init({ api: 'https://api.test', timeout: 300 });
+    set('tel', '12345');
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(true);
+    expect(calls.map((c) => c.body).join('\n')).not.toContain('12345');
+  });
+
+  it('two unnamed email inputs are sent as email and email_2, each with its own verdict', async () => {
+    mockFetch(async (body) => new Response(JSON.stringify({
+      results: (body.fields as { name: string; type: string }[]).map((f) => ({ name: f.name, type: f.type, status: f.name === 'email_2' ? 'invalid' : 'valid', reasons: f.name === 'email_2' ? ['no_mx'] : [], suggestion: null })),
+      token: 'tok', expires_in: 1800,
+    }), { status: 200 }));
+    document.body.innerHTML = '<form id="g"><input type="email" id="a"><input type="email" id="b"><button type="submit">Go</button></form>';
+    const form = document.getElementById('g') as HTMLFormElement;
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    (document.getElementById('a') as HTMLInputElement).removeAttribute('id');
+    (document.getElementById('b') as HTMLInputElement).removeAttribute('id');
+    const [a, b] = Array.from(form.querySelectorAll('input'));
+    for (const [el, v] of [[a, 'jan@example.com'], [b, 'piet@nomx.example']] as const) {
+      el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    }
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(false);
+    const names = JSON.parse(calls[calls.length - 1].body).fields.map((f: { name: string }) => f.name);
+    expect(names).toEqual(['email', 'email_2']);
+    expect(a.getAttribute('aria-invalid')).toBe(null);
+    expect(b.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('fields beyond the 10 the API takes still get the local syntax check', async () => {
+    mockFetch(okResponder);
+    const inputs = Array.from({ length: 12 }, (_, i) => `<input type="email" name="e${i}" id="e${i}">`).join('');
+    document.body.innerHTML = `<form id="g">${inputs}<button type="submit">Go</button></form>`;
+    const form = document.getElementById('g') as HTMLFormElement;
+    fg = init({ api: 'https://api.test', timeout: 300, lang: 'en' });
+    for (let i = 0; i < 11; i++) set('e' + i, `jan${i}@example.com`);
+    set('e11', 'jan 11@example.com');
+    await fg.check(form);
+    expect(await submit(form, 500)).toBe(false);
+    expect(JSON.parse(calls[calls.length - 1].body).fields).toHaveLength(10);
+    expect(document.getElementById('e11')!.getAttribute('aria-invalid')).toBe('true');
   });
 });

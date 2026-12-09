@@ -34,18 +34,18 @@ final class FormBuildersTest extends TestCase {
 	public function testGravityFormsInlineError() {
 		$gf   = new GravityForms();
 		$form = array( 'id' => 3 );
-		$_POST = array( 'input_1' => 'john@gmial.com', 'input_2' => '+31 6 12345678', 'input_3' => 'http://localhost' );
+		$_POST = array( 'input_1' => 'john@gmial.com', 'input_2' => '+31 6 12345678', 'input_3' => 'http://printer.local' );
 		$this->post_token(
 			array(
 				array( 'input_1', 'email', 'john@gmial.com', 'risky', array( 'typo_suspected' ) ),
 				array( 'input_2', 'phone', '+31 6 12345678', 'valid' ),
-				array( 'input_3', 'url', 'http://localhost', 'invalid', array( 'private_address' ) ),
+				array( 'input_3', 'url', 'http://printer.local', 'invalid', array( 'private_address' ) ),
 			)
 		);
 		$ok   = array( 'is_valid' => true, 'message' => '' );
 		$r1   = $gf->validate( $ok, 'john@gmial.com', $form, $this->gfField( 1, 'email' ) );
 		$r2   = $gf->validate( $ok, '+31 6 12345678', $form, $this->gfField( 2, 'phone' ) );
-		$r3   = $gf->validate( $ok, 'http://localhost', $form, $this->gfField( 3, 'website' ) );
+		$r3   = $gf->validate( $ok, 'http://printer.local', $form, $this->gfField( 3, 'website' ) );
 		$r4   = $gf->validate( $ok, 'whatever', $form, $this->gfField( 4, 'text' ) );
 		$this->assertFalse( $r1['is_valid'] );
 		$this->assertSame( self::TYPO, $r1['message'] );

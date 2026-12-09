@@ -1,7 +1,8 @@
 // Orchestration: listens for blur/input/submit, sends the detected fields to the API, renders
 // the API's verdicts as messages and keeps the verdict token in sync with the field values.
-// There are no local checks (open/spec/README.md §7): without an API answer a field has no
-// verdict, shows nothing and never blocks (fail open).
+// The one local check is value syntax (open/spec/README.md §2.1, syntax.ts): a malformed value
+// is `invalid`/`syntax` with or without the API, and the allow-list cannot override it. Every
+// other reason comes from the API (§7); when it gives no answer the other checks fail open.
 import { postCheck, apiRefused, pageUrl, signals, MAX_FIELDS, VERSION, type ApiField, type ApiResult, type ApiResponse } from './api';
 import { classify, cut, explain, formCountry, formSkipReason, isVisible, pageHints, phoneCountry, setLabels, setMappings, shapedLike, wantsLabels } from './detect';
 import { messageKey, needsChunk, pickLang, resolveMessages } from './i18n';
@@ -43,9 +44,13 @@ interface FieldState {
   allowUnknown?: boolean;
   /** Email: the visitor chose "use my address anyway" for this value (spec §5.1). */
   confirmed?: boolean;
+  /** Spec §2.1: the value's syntax failure (`syntax`, `unsupported_scheme`), null when it passes. */
+  local?: string | null;
+  /** The API gave no answer for this value (down, timeout, 429): the §2.1 fallback applies. */
+  down?: boolean;
 }
 
-/** Longest value sent per type (longer ones are not sent: the API would reject the request). */
+/** Longest value sent per type, in code points (longer ones fail §2.1 and are not sent). */
 const MAX_LEN: Record<FieldType, number> = { email: 254, phone: 64, url: 2048 };
 /** API limit for a field name (the check API: 1–128 characters, no control characters). */
 const MAX_NAME = 128;
@@ -100,6 +105,8 @@ export class Controller {
   private seen = new WeakSet<Event>();
   private guarded = new WeakSet<HTMLFormElement>();
   private labelsAsked = false;
+  /** The `syntax` chunk once loaded (render needs its fallback synchronously). */
+  private syn: Chunks['syntax'] | null = null;
   /**
    * While a pointer is down, message changes are queued: a message appearing under a field the
    * visitor just left would push the submit button away between mousedown and click.
@@ -218,8 +225,10 @@ export class Controller {
       const f = el.form;
       const type = this.apiOn && classify(el);
       if (type) {
-        // A phone field's request carries the site's phone hints: fetch their chunk early.
+        // A phone field's request carries the site's phone hints: fetch their chunk early. Every
+        // field's value gets the §2.1 check from the `syntax` chunk.
         if (type === 'phone') this.chunk('hints').catch(() => undefined);
+        this.chunk('syntax').then((m) => (this.syn = m), () => undefined);
         if (f) {
           this.tokenInput(f);
           if (!this.guarded.has(f)) {
@@ -312,30 +321,41 @@ export class Controller {
     return s.pending;
   }
 
-  /** The API payload and binding hash for a field's value (spec §2/§3). No checks. */
+  /**
+   * The value's syntax (spec §2.1), then its API payload and binding hash (spec §2/§3). The
+   * syntax check runs before anything below can return early: a value that is too long, not
+   * sendable or not hashable still gets its local verdict.
+   */
   private async prepare(el: HTMLInputElement, st: FieldState): Promise<void> {
     const name = apiName(el.name || el.id || '', st.type); // unnamed fields (SPAs) are still sent
     const { type, value } = st;
-    if (value.length > MAX_LEN[type]) return;
-    // A text field recognised only by its label, name or placeholder ("Phone model", "Web
-    // designer") may hold free text: its value is sent only when it is shaped like the type.
-    // A type=tel / autocomplete=tel field skips only the quantity / age shape (digits only,
-    // fewer than 6: a stepper's "1", an age "61"; real-world survey problem 1): anything else,
-    // junk such as "asdf" or "n/a" too, is sent and gets the API's answer. data-formguard / a
-    // mapping always sends.
     const why = explain(el)[1];
-    if (type === 'phone' && /^(type|autocomplete)=/.test(why) ? /^\p{Nd}{1,5}$/u.test(value) : /^label/.test(why) && !shapedLike(type, value)) return;
+    const labelOnly = /^label/.test(why);
+    // type=email/tel/url, autocomplete, data-formguard and mappings: always checked. A field
+    // recognised only by its label may hold free text; it is checked only when meant as the type.
+    // The rules are the lazy `syntax` chunk (preloaded by scan); if it cannot load, no check.
+    const syn = (this.syn = await this.chunk('syntax').catch(() => this.syn));
+    st.local = syn && syn.check(type, value, labelOnly);
+    if (Array.from(value).length > MAX_LEN[type]) return;
+    // A label-only text field ("Phone model", "Web designer") is sent only when its value is
+    // shaped like the type. A type=tel / autocomplete=tel field skips only the quantity / age
+    // shape (digits only, fewer than 6: a stepper's "1", an age "61"; real-world survey problem
+    // 1): anything else, junk such as "asdf" or "n/a" too, is sent and gets the API's answer.
+    // data-formguard / a mapping always sends. A value failing §2.1 is still sent when it can be
+    // (the API records every check); its local verdict decides.
+    if (type === 'phone' && /^(type|autocomplete)=/.test(why) ? /^\p{Nd}{1,5}$/u.test(value) : labelOnly && !shapedLike(type, value)) return;
     if (type === 'email') {
       // Only the domain and the hash leave the browser; an address that is not hashable
-      // (no @, no domain, IDNA failure) is not sent and gets no verdict.
+      // (no @, no domain, IDNA failure) is not sent. When it passes §2.1 (an IDN domain that
+      // the browser's IDNA subset cannot convert, idna.ts) it gets no verdict: never blocked.
       const c = canonicalEmail(value);
       if (!c) return;
       st.bind = await sha256Hex(c.canonical);
       st.api = { name, type, domain: c.domain, hash: st.bind, ...(st.confirmed ? { confirmed: true } : {}) };
     } else {
-      // Never send an email address in a phone or URL field (spec §2, §6): a value
-      // with an `@` (an address typed in the wrong field, `mailto:`, URL userinfo `user@host`)
-      // is not sent, gets no verdict and shows no message. The API rejects such values too.
+      // Never send an email address in a phone or URL field (spec §1): a value with an `@`
+      // is not sent. It fails §2.1 (an address, userinfo `user@host`, `mailto:`) except an `@`
+      // in a URL's path or query (`youtube.com/@name`), which passes and gets no verdict.
       if (!sendableValue(value)) return;
       st.bind = await valueHash(value);
       // The country hint must be two letters (API limit); anything else is left out.
@@ -385,8 +405,14 @@ export class Controller {
   private render(el: HTMLInputElement, st: FieldState): void {
     const api = this.apiResultFor(st);
     let v = api ? makeVerdict(st.type, api, this.cfg) : null;
-    const listed = !!v && this.allowed(st);
-    if (v && v.blocking && !listed && st.bind && this.cfg.allow.url && !this.asked.has(st.bind) && !st.allowUnknown) {
+    // Spec §2.1: a syntax failure decides, whatever the API said; without an API answer (down,
+    // timeout, 429) the fallback adds the phone digit bounds. The site's allow-list is neither
+    // asked nor applied: a malformed value is not acceptable on any list.
+    const syn = this.syn;
+    const local = st.local || (!api && st.down && syn ? syn.fallbackError(st.type, st.value) : null);
+    if (local) v = syn!.localVerdict(local, v, this.cfg.mode === 'active');
+    const listed = !local && !!v && this.allowed(st);
+    if (!local && v && v.blocking && !listed && st.bind && this.cfg.allow.url && !this.asked.has(st.bind) && !st.allowUnknown) {
       // About to block: ask the site's allow-list first, so no message flickers. The field stays
       // pending (a submit waits for it, at most `timeout`). No clear answer (error, non-200,
       // timeout) = unknown: fail open in the browser (no message, no block); the site's server
@@ -399,10 +425,10 @@ export class Controller {
       });
       return;
     }
-    if (v && (listed || (st.bind && this.asked.get(st.bind)))) {
+    if (!local && v && (listed || (st.bind && this.asked.get(st.bind)))) {
       v.allowed = true;
       v.blocking = false;
-    } else if (v && v.blocking && st.allowUnknown && st.bind && !this.asked.has(st.bind)) {
+    } else if (!local && v && v.blocking && st.allowUnknown && st.bind && !this.asked.has(st.bind)) {
       v = null;
     }
     const prev = st.verdict;
@@ -525,8 +551,14 @@ export class Controller {
         if (el === skip) continue;
         return null;
       }
-      if (!st.api || !st.bind || names.has(st.api.name)) continue;
+      if (!st.api || !st.bind) continue;
+      // Beyond the API's limit a field is not sent (its §2.1 verdict still applies).
       if (fields.length >= MAX_FIELDS) break;
+      // Names are unique per request (spec §5): a second field with the same name (two unnamed
+      // email inputs both fall back to `email`) is sent as `email_2`, `email_3`, …
+      let n = st.api.name;
+      for (let i = 2; names.has(n); i++) n = cut(st.api.name, MAX_NAME - String(i).length - 1) + '_' + i;
+      if (n !== st.api.name) st.api = { ...st.api, name: n };
       names.add(st.api.name);
       fields.push(st.api);
       sigParts.push(st.api.name + '|' + type + '|' + st.bind + '|' + ctxKey(st.api));
@@ -602,7 +634,11 @@ export class Controller {
   private applyResponse(form: Group, sig: string, sent: ApiField[], res: ApiResponse | null): void {
     const fs = this.formState(form);
     if (!res) {
-      fs.failedSig = sig; // fail open: local verdicts only, no token
+      fs.failedSig = sig; // fail open: local verdicts only (§2.1 and its fallback), no token
+      for (const f of sent) {
+        const st = this.stateByApi(form, f);
+        if (st) st.down = true;
+      }
       if (this.dbg) this.dbg(); // the debug view shows why (apiRefused)
     } else {
       for (const r of res.results) {

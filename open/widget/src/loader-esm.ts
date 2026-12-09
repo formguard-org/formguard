@@ -8,6 +8,7 @@ const CHUNKS: Record<string, () => Promise<unknown>> = {
   labels: () => import('./lazy/labels'),
   sha256: () => import('./sha256'),
   site: () => import('./lazy/site'),
+  syntax: () => import('./lazy/syntax'),
   'lang-nl': () => import('./generated/messages.nl'),
   'lang-de': () => import('./generated/messages.de'),
   'lang-fr': () => import('./generated/messages.fr'),

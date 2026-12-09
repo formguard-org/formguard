@@ -20,9 +20,16 @@ pip install formguard-verify
 
 ```python
 from formguard_verify import verify_form
-d = verify_form(request.POST, "example.com", accept_language=request.headers.get("Accept-Language"))
+d = verify_form(request.POST, "example.com",
+                fields={"email": "email", "phone": "phone", "website": "url"},  # always pass your fields
+                accept_language=request.headers.get("Accept-Language"))
 if d.blocked: return render(request, "form.html", {"errors": d.errors}, status=422)
 ```
+
+> **Pass `fields`.** Always list your protected fields (`fields={"email": "email", …}`).
+> Without it the SDK only looks at the fields the token names, so a field the browser never sent
+> to the API (script blocked, a bot posting directly, no token at all) is **never examined — not
+> even for syntax**. See [Security notes](#security-notes).
 
 Guide: [server-side verification](https://formguard.org/docs/server-side-verification/) ·
 [protocol](https://formguard.org/docs/protocol/) · [reason codes](https://formguard.org/docs/reason-codes/) ·
@@ -32,11 +39,12 @@ Guide: [server-side verification](https://formguard.org/docs/server-side-verific
 
 Optional server-side verification of the signed result (`formguard_token`) the FormGuard browser
 script adds to your form. Every result comes from the FormGuard API, carried in the token and
-verified locally here. The SDK checks nothing on its own: an email address without a
-usable `@domain` (no `@`, nothing before or after it, or a domain that is not a valid host name)
-blocks with reason `syntax` only when the form carries a valid token (the browser script ran and
-could not have sent it); without one it is treated like any field without a result (fail open
-by default). The public keys are downloaded once a day; that
+verified locally here. The one check the SDK makes itself is **value syntax** (spec §2.1, the
+same rules as the browser script, the WordPress plugin and the API): every non-empty field you
+declare is checked first, with or without a token, in every fail mode — a malformed email
+address (also the part before the `@`, which the API never sees), phone number or web address
+blocks with `syntax` (`unsupported_scheme` for `javascript:`, `mailto:` …; for a field the token
+holds no bound API answer for, also `too_short` / `too_long` for a phone number). The public keys are downloaded once a day; that
 request carries no visitor data. MIT licence, Python ≥ 3.10,
 typed, dependencies `cryptography` (Ed25519) and `idna` (the reference IDNA implementation).
 
@@ -50,30 +58,35 @@ behaviour as the [PHP SDK](../php/README.md) and the [Node SDK](../node/README.m
    on an unknown key id, at most one fetch per 10 min), `v` 2, time window (60 s skew), site
    domain (`sd` must equal your configured domain after spec §4.1 normalisation: lowercased, IDNA
    A-label, one leading `www.` stripped when a dot remains).
-2. For each protected field, checks that the submitted value is the one the API checked (hash
-   binding; for an email also the domain the API checked, the token's `d`) and applies the
-   spec's blocking table (`open/spec/README.md` §5) to the API's status: `invalid` blocks,
-   `risky` only for reasons whose rule is on, `valid` and `unknown` never. An email address that
-   cannot be hashed (no `@`, invalid domain) blocks with `syntax` when the token is valid; with no
-   valid token it follows the fail mode below, like any field without a result.
-3. A field without a usable result (no token, expired, value changed): `fail_mode="open"`
+2. For each protected, non-empty field, first the value syntax (spec §2.1), in every fail mode
+   and whatever the token says: a failure blocks the field with that reason (`syntax`,
+   `unsupported_scheme`; unless the token binds an API answer for the field, also a phone
+   number's `too_short` / `too_long`, the §2.1 fallback digit bounds), `status` `invalid`, `source` `"local"`. Export
+   `syntax_error(type, value)` (and `fallback_error`) to check other inputs the same way.
+3. Then checks that the submitted value is the one the API checked (hash binding; for an email
+   also the domain the API checked, the token's `d`) and applies the spec's blocking table
+   (`open/spec/README.md` §5) to the API's status: `invalid` blocks, `risky` only for reasons
+   whose rule is on, `valid` and `unknown` never. An email address that passes §2.1 but cannot be
+   hashed (its domain fails IDNA, spec §2) has no result (`unhashable`) and follows the fail mode.
+4. A field without a usable result (no token, expired, value changed): `fail_mode="open"`
    (default) lets it pass; `"closed"` blocks it with a "please submit again" message.
 
 ```python
 d = verify_form(request.form, "example.com",
-                fields={"email": "email", "phone": "phone", "website": "url"},  # recommended
+                fields={"email": "email", "phone": "phone", "website": "url"},  # required in practice: see below
                 accept_language=request.headers.get("Accept-Language"),  # visitor's language
                 fail_mode="closed", rules={"block_parked": True})
 d.accepted, d.blocked
 d.errors          # {"email": "This looks like a temporary inbox. ..."}
 d.reasons         # [{"field": "email", "reason": "disposable"}]
-d.field("email")  # FieldOutcome(accepted, blocking, status, reasons, source, binding, message)
+d.field("email")  # FieldOutcome(accepted, blocking, status, reasons, source=api|local|none|empty, binding, message)
 d.message         # form-level message (fail_mode closed, no token, nothing to attach it to)
 d.token           # TokenInfo(present, valid, reason)
 ```
 
-Without `fields`, the fields named in the authentic token are verified; list your fields so a
-bot cannot leave one out of the token. Messages come from `open/spec/messages.json` (the same
+Without `fields`, only the fields named in the authentic token are verified — **pass `fields`**,
+so a bot cannot leave one out of the token and a field sent without a token still gets the
+syntax check. Messages come from `open/spec/messages.json` (the same
 words as the browser script) in `lang` or the first `accept_language` tag; override texts by key
 with `messages`. Rules (spec §5; they apply to `risky` results only — `invalid` blocks, a temporary
 inbox included; `free_provider` is information only; the browser script's "business addresses
@@ -86,11 +99,19 @@ processes), a `KeySet` or a keys.json document; `api_base=` for another API.
 `verify(token, fields, "example.com", ...)` is the same with explicit `{"name", "type", "value"}`
 dicts or `(name, type, value)` tuples.
 
+```python
+from formguard_verify import syntax_error, fallback_error
+syntax_error("email", "jan<x>@example.com")  # 'syntax' (None when it passes; trimmed first)
+syntax_error("url", "javascript:alert(1)")   # 'unsupported_scheme'
+fallback_error("phone", "123")               # 'too_short' (§2.1 plus the digit bounds)
+```
+
 ### Security notes
 
 - **List your fields** (`fields={...}`). Without it the SDK verifies the fields the token names,
   and a token's field names are whatever the browser (or a bot) sent to the API: a bot can get a
   token for a harmless name and submit your real field unchecked. Do not trust token field names.
+  Without `fields` and without a token, **no field is examined at all**, not even for syntax.
 - **`fail_mode="open"` (the default) gives no protection against scripted clients.** A bot that
   posts the form without a token, or with a broken one, passes. Use `"closed"` if a token must be
   present. Even then a token only proves that the API checked exactly these values for your site
@@ -107,8 +128,9 @@ class ContactForm(FormGuardMixin, forms.Form):
 # settings.FORMGUARD = {"SITE": "example.com", "FAIL_MODE": "open", "RULES": {...}}
 ```
 
-Blocking fields get the visitor message (in the active language) via `add_error`; keys are
-shared through Django's cache.
+Every field in `formguard_fields` gets the §2.1 syntax check, also without a token. Blocking
+fields get the visitor message (in the active language) via `add_error`; keys are shared
+through Django's cache.
 
 ## Low level
 
@@ -139,6 +161,7 @@ CLI: `python -m formguard_verify vectors` and
 pip install -e '.[test]' && pytest
 ```
 
-Tests: spec vectors, IDNA corpus, tokens, the cases shared with the PHP and Node SDKs
+Tests: spec vectors, §2.1 syntax vectors (`open/spec/syntax-vectors.json`; the vendored
+`syntax.py` must equal `open/spec/syntax.py`), IDNA corpus, tokens, the cases shared with the PHP and Node SDKs
 (`open/server-sdk/testdata/v2.json`, generated by `../testdata/gen_v2.py`), `verify()`/
 `verify_form()`, the Django mixin, messages.

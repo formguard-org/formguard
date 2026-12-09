@@ -337,9 +337,13 @@ describe('e2e (Chromium)', () => {
       const types = JSON.parse(b).fields.map((f: { type: string }) => f.type);
       expect(types).toEqual(['email']);
     }
-    // Nothing was sent for those fields, so nothing blocks: the form submits.
-    await Promise.all([page.waitForURL(ORIGIN + '/submitted'), page.click('#send')]);
-    expect(ctx.submitted).toHaveLength(1);
+    // Nothing was sent for those fields, but each fails §2.1 (an address in a phone or URL
+    // field): the submit is blocked locally with a message.
+    await page.click('#send');
+    await page.waitForTimeout(500);
+    expect(ctx.submitted).toHaveLength(0);
+    expect(await page.getAttribute('input[name="your-tel"]', 'aria-invalid')).toBe('true');
+    expect(await page.getAttribute('input[name="website"]', 'aria-invalid')).toBe('true');
     await page.close();
   });
 
@@ -352,21 +356,27 @@ describe('e2e (Chromium)', () => {
     await page.close();
   });
 
-  it('no local check code: only the core script loads (no list or phone chunks)', async () => {
+  it('no list or phone check code: only the core, the hints and the §2.1 syntax chunk load', async () => {
     const ctx = await open();
     await ctx.page.waitForTimeout(300);
     const scripts = ctx.otherRequests.filter((r) => r.resourceType() === 'script').map((r) => new URL(r.url()).pathname);
     // <html lang="en">: no language chunk either. The page has a phone field, so scan() preloads
-    // the small `hints` chunk (the site's phone markup hints, no check code).
-    expect(scripts).toEqual(['/dist/formguard.min.js', '/dist/formguard.hints.min.js']);
+    // the small `hints` chunk (the site's phone markup hints), and every checkable field the
+    // `syntax` chunk (the value syntax rules, spec §2.1; no lists, no libphonenumber).
+    expect(scripts.sort()).toEqual(['/dist/formguard.hints.min.js', '/dist/formguard.min.js', '/dist/formguard.syntax.min.js']);
     await ctx.page.close();
   });
 
-  it('API down: no message and no block, even for a bad address', async () => {
+  it('API down: the local syntax check (§2.1) still blocks a malformed address; fixed, it submits', async () => {
     const ctx = await open('down');
     const { page } = ctx;
     await page.fill('input[name="your-email"]', 'jan@localhost');
     await page.press('input[name="your-email"]', 'Tab');
+    await page.click('#send');
+    await page.waitForTimeout(3500);
+    expect(ctx.submitted).toHaveLength(0);
+    expect(await page.getAttribute('input[name="your-email"]', 'aria-invalid')).toBe('true');
+    await page.fill('input[name="your-email"]', 'jan@example.com');
     await Promise.all([page.waitForURL(ORIGIN + '/submitted', { timeout: 6000 }), page.click('#send')]);
     expect(ctx.submitted).toHaveLength(1);
     await page.close();

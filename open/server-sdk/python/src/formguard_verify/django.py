@@ -85,7 +85,8 @@ class FormGuardMixin:
     """Adds FormGuard checks to a Django ``Form``/``ModelForm``.
 
     ``formguard_fields`` maps form field names to ``email`` | ``phone`` | ``url``. The raw
-    submitted values (``self.data``) are verified — the token binds what the browser checked.
+    submitted values (``self.data``) are verified — first for §2.1 value syntax (every declared
+    field, also without a token), then against the token, which binds what the browser checked.
     Blocking fields get a visitor message (in the active language) via ``add_error``; the full
     decision is kept on ``self.formguard_decision``."""
 

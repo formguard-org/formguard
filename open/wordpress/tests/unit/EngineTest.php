@@ -23,9 +23,9 @@ final class EngineTest extends TestCase {
 		return $this->one( $type, $value, $this->token( array( array( 'f', $type, $value, $status, $reasons ) ) ) );
 	}
 
-	public function testNoTokenFailsOpenAndChecksNothing() {
-		foreach ( array( 'jane@@example', 'x@mailinator.com', 'call me', 'javascript:alert(1)' ) as $v ) {
-			$o = $this->one( false !== strpos( $v, '@' ) ? 'email' : ( 'call me' === $v ? 'phone' : 'url' ), $v );
+	public function testNoTokenFailsOpenForWellFormedValues() {
+		foreach ( array( 'email' => 'x@mailinator.com', 'phone' => '+31 6 12345678', 'url' => 'example.org/contact' ) as $t => $v ) {
+			$o = $this->one( $t, $v );
 			$this->assertSame( Outcome::PASSED, $o->action, $v );
 			$this->assertSame( 'none', $o->source );
 		}
@@ -142,16 +142,19 @@ final class EngineTest extends TestCase {
 		// Spec §6 type binding: a phone verdict (phone and URL share the value hash) does not
 		// cover a URL field of the same name, nor an email verdict a phone field. No verdict:
 		// fail open, whatever the token says.
+		// (No value is well-formed as two types, so §2.1 blocks such a value first.)
 		$tok = $this->token( array( array( 'f', 'phone', '+31 6 12345678', 'invalid', array( 'too_short' ) ) ) );
 		$o   = $this->one( 'url', '+31 6 12345678', $tok );
-		$this->assertSame( Outcome::PASSED, $o->action );
-		$this->assertSame( 'none', $o->source );
-		$this->assertTrue( $this->one( 'phone', '+31 6 12345678', $tok )->blocks(), 'the field it was made for' );
+		$this->assertSame( 'local', $o->source, 'a phone verdict is not a URL verdict' );
+		$this->assertSame( array( 'syntax' ), $o->reasons, 'the phone verdict\'s reasons are not taken over' );
+		$o = $this->one( 'phone', '+31 6 12345678', $tok );
+		$this->assertTrue( $o->blocks(), 'the field it was made for' );
+		$this->assertSame( 'api', $o->source );
 		$this->engine();
 		$tok = $this->token( array( array( 'f', 'email', 'user@example.com', 'valid' ) ) );
 		$o   = $this->one( 'phone', 'user@example.com', $tok );
-		$this->assertSame( 'none', $o->source, 'an email verdict is not a phone verdict' );
-		$this->assertSame( 'unknown', $o->status );
+		$this->assertSame( 'local', $o->source, 'an email verdict is not a phone verdict' );
+		$this->assertSame( array( 'syntax' ), $o->reasons );
 	}
 
 	public function testPhoneAndUrlVerdicts() {
@@ -165,12 +168,126 @@ final class EngineTest extends TestCase {
 		$this->assertFalse( $this->api( 'email', 'jane@example.com', 'invalid', array( 'no_mx' ) )->blocks() );
 	}
 
-	public function testUnhashableEmailWithAValidTokenIsSyntax() {
+	public function testMalformedEmailIsSyntaxWithOrWithoutAToken() {
 		$tok = $this->token( array( array( 'other', 'phone', '+31 6 12345678', 'valid' ) ) );
-		$o   = $this->one( 'email', 'not-an-address', $tok );
-		$this->assertTrue( $o->blocks(), 'v2 contract §6' );
+		foreach ( array( $tok, '', 'not a token' ) as $t ) {
+			$o = $this->one( 'email', 'not-an-address', $t );
+			$this->assertTrue( $o->blocks() );
+			$this->assertSame( array( 'syntax' ), $o->blocking );
+			$this->assertSame( 'local', $o->source );
+			$this->engine();
+		}
+	}
+
+	// ---------------------------------------------------------------- value syntax (spec §2.1)
+
+	const JUNK = '>!@#$%^&*().t t@example.com';
+
+	public function testJunkLocalPartWithAValidTokenBlocksSyntax() {
+		// The reported case: hashable, so the browser could get a token rated valid for it.
+		$tok = $this->token( array( array( 'f', 'email', self::JUNK, 'valid', array( 'free_provider' ) ) ) );
+		$o   = $this->one( 'email', self::JUNK, $tok );
+		$this->assertTrue( $o->blocks() );
+		$this->assertSame( 'local', $o->source );
+		$this->assertSame( 'invalid', $o->status );
 		$this->assertSame( array( 'syntax' ), $o->blocking );
-		$this->assertFalse( $this->one( 'email', 'not-an-address' )->blocks(), 'no token: fail open' );
+		$this->assertSame( array( 'syntax', 'free_provider' ), $o->reasons, 'the API reasons are kept for the log' );
+		$this->assertStringContainsString( 'email address like name@example.com', $o->message );
+		$this->assertCount( 1, $this->logged );
+	}
+
+	public function testJunkWithoutATokenBlocksAndIsLoggedAndCounted() {
+		// JavaScript off / direct POST: no token at all.
+		$o = $this->one( 'email', self::JUNK );
+		$this->assertTrue( $o->blocks() );
+		$this->assertSame( array( 'syntax' ), $o->blocking );
+		$this->assertCount( 1, $this->logged, 'a syntax block is logged like any block' );
+		$this->assertSame( 1, Log::unchecked_stats()['n'], 'and the missing token is still counted' );
+		$this->assertSame( 1, Log::unchecked_stats()['r'] );
+		// Broken, expired and foreign tokens too.
+		foreach ( array( 'garbage', $this->token( array( array( 'f', 'email', self::JUNK, 'valid' ) ), array( 'exp' => self::NOW - 120 ) ) ) as $t ) {
+			$this->engine();
+			$this->assertSame( array( 'syntax' ), $this->one( 'email', self::JUNK, $t )->blocking );
+		}
+	}
+
+	public function testValidAddressWithoutATokenPasses() {
+		$o = $this->one( 'email', 'jan@example.com' );
+		$this->assertSame( Outcome::PASSED, $o->action );
+		$this->assertSame( array( 'token_missing' ), $o->reasons );
+		$this->assertSame( array(), $this->logged );
+	}
+
+	public function testSyntaxInEveryMode() {
+		$this->settings( array( 'mode' => 'monitor' ) );
+		$o = $this->one( 'email', self::JUNK );
+		$this->assertSame( Outcome::WOULD_BLOCK, $o->action, 'monitor mode only logs' );
+		$this->assertCount( 1, $this->logged );
+		$this->settings( array( 'mode' => 'active', 'strict' => 1 ) );
+		$o = $this->one( 'email', self::JUNK, $this->token( array( array( 'f', 'email', self::JUNK, 'valid' ) ) ) );
+		$this->assertSame( array( 'syntax' ), $o->blocking, 'strict: the syntax reason, not "submit again"' );
+		$this->assertTrue( $o->blocks() );
+	}
+
+	public function testPhoneAndUrlSyntaxAndFallback() {
+		$this->assertSame( array( 'syntax' ), $this->one( 'phone', '1-800-FLOWERS' )->blocking );
+		$this->assertSame( array( 'unsupported_scheme' ), $this->one( 'url', 'javascript:alert(1)' )->blocking );
+		$this->assertSame( array( 'syntax' ), $this->one( 'url', 'https://example.com/<x>' )->blocking );
+		$this->assertStringContainsString( 'phone', $this->one( 'phone', '0612345678!!' )->message );
+		// No API answer for the field: the fallback's digit bounds.
+		$this->assertSame( array( 'too_short' ), $this->one( 'phone', '123' )->blocking );
+		$this->assertSame( array( 'too_long' ), $this->one( 'phone', '+31 6 1234 5678 9012 3456' )->blocking );
+		// With a valid token bound to the value, the digit bounds are the API's business.
+		$tok = $this->token( array( array( 'f', 'phone', '123', 'valid' ) ) );
+		$this->assertFalse( $this->one( 'phone', '123', $tok )->blocks() );
+	}
+
+	public function testValidTokenWithoutTheFieldGetsTheFallback() {
+		// Decided per field: a valid token that does not list the field, or binds another
+		// value, is no API answer for it.
+		$tok = $this->token( array( array( 'other', 'email', 'jane@example.com', 'valid' ) ) );
+		$o   = $this->one( 'phone', '123', $tok );
+		$this->assertSame( array( 'too_short' ), $o->blocking );
+		$this->assertSame( 'local', $o->source );
+		$this->engine();
+		$tok = $this->token( array( array( 'f', 'phone', '1234567', 'valid' ) ) );
+		$this->assertSame( array( 'too_short' ), $this->one( 'phone', '123', $tok )->blocking );
+	}
+
+	public function testAllowListDoesNotOverrideSyntax() {
+		Options::add_allow_domain( 'example.com' );
+		Options::add_allow_hash( \FormGuard\Sdk\Hash::email( self::JUNK ), 'email', 'junk' );
+		$this->engine();
+		$this->assertSame( array( 'syntax' ), $this->one( 'email', self::JUNK )->blocking );
+		$this->assertSame( Outcome::ALLOWED, $this->one( 'email', 'jan@example.com' )->action );
+	}
+
+	public function testUnhashableButWellFormedEmailIsNoVerdict() {
+		// Passes §2.1, but IDNA (spec §2) refuses the domain: no verdict, never syntax.
+		$tok = $this->token( array( array( 'other', 'phone', '+31 6 12345678', 'valid' ) ) );
+		foreach ( array( 'a@xn--zz.com', "a@\u{05E9}\u{05DC}\u{05D5}\u{05DD}abc.com" ) as $v ) {
+			$this->assertNull( \FormGuard\Sdk\Email::hash( $v ) );
+			$this->assertFalse( $this->one( 'email', $v, $tok )->blocks(), $v );
+			$this->assertFalse( $this->one( 'email', $v )->blocks(), $v );
+		}
+		$this->assertSame( array(), $this->logged );
+	}
+
+	public function testInvalidUtf8IsSyntax() {
+		$this->assertSame( array( 'syntax' ), $this->one( 'email', "a\xC3(@example.com" )->blocking );
+	}
+
+	public function testSyntaxVectorsFromTheSpec() {
+		// Every case of open/spec/syntax-vectors.json (read from the spec, not a copy) through the
+		// bundled SDK class the engine uses.
+		$file = dirname( __DIR__, 3 ) . '/spec/syntax-vectors.json';
+		$this->assertFileExists( $file );
+		$d = json_decode( file_get_contents( $file ), true );
+		$this->assertGreaterThan( 200, count( $d['vectors'] ) );
+		foreach ( $d['vectors'] as $v ) {
+			$this->assertSame( $v['syntax'], \FormGuard\Sdk\Syntax::check( $v['type'], $v['input'] ), $v['type'] . ' ' . json_encode( $v['input'] ) );
+			$this->assertSame( $v['fallback'], \FormGuard\Sdk\Syntax::fallback( $v['type'], $v['input'] ), $v['type'] . ' ' . json_encode( $v['input'] ) );
+		}
 	}
 
 	public function testApiInvalidBlocks() {

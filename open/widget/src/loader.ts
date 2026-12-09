@@ -6,6 +6,7 @@ import type * as HintsMod from './lazy/hints';
 import type * as LabelsMod from './lazy/labels';
 import type * as ShaMod from './sha256';
 import type * as SiteMod from './lazy/site';
+import type * as SyntaxMod from './lazy/syntax';
 
 /** A language chunk: visitor messages for one non-English language (open/spec/messages.json). */
 export interface LangMod {
@@ -18,6 +19,7 @@ export interface Chunks {
   labels: typeof LabelsMod;
   sha256: typeof ShaMod;
   site: typeof SiteMod;
+  syntax: typeof SyntaxMod;
   [lang: `lang-${string}`]: LangMod;
 }
 export type ChunkName = keyof Chunks & string;

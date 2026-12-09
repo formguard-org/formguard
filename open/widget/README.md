@@ -11,10 +11,12 @@ typos like `gmial.com`. One script tag, no account, no key, free for commercial 
 [formguard.org](https://formguard.org/)
 
 How it works: the script sends each field to the free FormGuard check API, shows the API's
-verdict in the visitor's language and blocks the submit when the API says a field is invalid. It
-has **no checks of its own**: every verdict, reason and suggestion comes from the API. If the API
-cannot be reached it fails open: no message, no block. MIT, no runtime dependencies. It is a
-data-quality aid for real visitors, not a bot blocker.
+verdict in the visitor's language and blocks the submit when the API says a field is invalid.
+Its one check of its own is **value syntax** ([spec §2.1](../spec/README.md)): a malformed email
+address (also the part before the `@`, which the API never sees), phone number or web address is
+refused in the browser, with or without the API. Every other verdict, reason and suggestion
+comes from the API; if the API cannot be reached those fail open: no message, no block. MIT, no
+runtime dependencies. It is a data-quality aid for real visitors, not a bot blocker.
 
 **The full email address never leaves the browser.** The check API receives the email domain
 and a SHA-256 hash of the normalised address ([protocol](../spec/README.md),
@@ -229,8 +231,12 @@ formguard.version, formguard.config
 ```
 
 - `formguard:result` on the field (bubbles): `detail = { field, form, type, verdict }`,
-  `verdict = { status, reasons, suggestion, source: 'api', blocking }`. Fired only when the API
-  answered for the field.
+  `verdict = { status, reasons, suggestion, source, blocking }`. Fired when the API answered for
+  the field, or when its value fails §2.1. `source` is `'api'`, or **`'local'`** for a §2.1
+  failure (`status: 'invalid'`, `reasons[0]` = `syntax`, `unsupported_scheme`, or without an API
+  answer `too_short` / `too_long` for a phone; the API's other reasons follow). Before the
+  unreleased change below it was always `'api'`: code that relies on that should accept
+  `'local'`.
 - `formguard:block` on the form (bubbles): `detail = { form, fields, monitor }`. In monitor
   mode it reports what active mode would have blocked; the submit goes through.
 
@@ -310,11 +316,38 @@ the country of a national-format number from these, the time zone and languages 
 `client.fp`, and the request itself (spec §5); the `<html lang>` region is no longer sent as
 `country` (since 0.2.0, which the API recognises by `client.v`).
 
-## Verdicts (all from the API)
+## Value syntax (spec §2.1, the one local check)
+
+Every detected field's value is checked against the shared rules of
+[spec §2.1](../spec/README.md) (vectors: `../spec/syntax-vectors.json`) before anything else:
+an email address must be one well-formed address (dot-atom local part of 1–64 bytes in any
+script, a domain with at least two labels and a real-looking TLD); a phone number only digits
+(any script), spaces, `+ ( ) - . /` with one leading (or, on right-to-left pages, trailing) `+`
+and an optional extension (`ext. 12`, `x12`, `#12`, `DW 12`, `доб. 12` …), no letters
+(vanity numbers are refused) and no second number; a web address `http(s)://` or no scheme, a
+domain-shaped host, an optional port and no spaces, quotes or `<>` in the path. Too long
+(email 254, phone 64, URL 2048 characters) is a failure too.
+
+A failure is `invalid` with `source: 'local'`, blocks in active mode with the type's message,
+and is not undone by the API's answer or the site's allow-list (which is not asked). The value is
+still sent when it can be (the API records every check; the address itself never leaves the
+browser). When the API gives no answer (down, timeout, 429) the local check still applies and a
+phone number must also have 4–17 digits (6–17 with `+`). The rules live in the lazy chunk
+`formguard.syntax.min.js`, loaded with the first scan that finds a checkable field.
+
+Fields typed only by their label, name or placeholder may hold free text, so their value is
+checked only when it is meant as the type (email: has an `@`; phone: ≥ 6 digits and more digits
+than letters; URL: a scheme or `www.`, or a dot and no space) — `n/a` in a "Website" field or
+`iPhone 15` in a "Phone model" field stay unchecked. `type=email|tel|url`, `autocomplete`,
+`data-formguard` and mapped fields are always checked. Two fields with the same name (two
+unnamed email inputs) are sent as `email` and `email_2`; fields beyond the 10 per request are not
+sent but still get the syntax check.
+
+## Verdicts (from the API)
 
 The API (spec §5) checks: email — a domain that cannot exist (`name@gmail`), domain exists,
 MX / null MX, parked, disposable, free provider, typo suggestion (the part before the `@` never
-leaves the browser, so it is not checked); phone — validity per country, line type
+leaves the browser; its syntax is the local check above); phone — validity per country, line type
 (VoIP), premium rate; URL — syntax, scheme, resolves, reachable, parked, private address.
 
 The widget turns the answer into a decision with the one blocking table of spec §5, driven by
@@ -345,7 +378,8 @@ background, W3C brightness rule). The field gets `aria-invalid` and `aria-descri
 if a form plugin removes them while the message is shown; one polite live region per form
 announces the message. A field that held a blocked value and is then emptied by page code
 without an input event still holds the submit.
-No API answer (not sent, timeout, error) → no verdict, no message, no block.
+No API answer (not sent, timeout, error) → no API verdict; only the local syntax check (above)
+can show a message and block.
 
 ## API, token and submit
 
@@ -357,7 +391,8 @@ No API answer (not sent, timeout, error) → no verdict, no message, no block.
 - The token is bound to the values: editing a field clears the hidden input at once. On submit,
   if anything is not settled (value changed, API still answering), the submit is held,
   re-checked, and released after at most `timeout` (2.5 s). Timeout / network error / non-2xx →
-  **fail open**: no messages, no blocking, no token (server verifiers then apply their `fail_mode`).
+  **fail open** for everything but §2.1 syntax: no API messages, no token (server verifiers then
+  apply their `fail_mode`, after their own §2.1 check).
   A failed API call is retried on the next submit attempt, so a fail-closed site's "submit again"
   works once the API is back.
 - Submit interception runs in the capture phase on `window` for both `click` on submit buttons
@@ -411,7 +446,8 @@ fallback SHA-256 path) and a 3,089-case differential corpus against the Python r
 Chromium 149. Known theoretical gaps: Unicode-version differences between the browser and
 Python's tables; browsers whose URL parser applies Bidi domain-wide may reject an all-digit label
 next to an RTL label that Python accepts. A domain the subset cannot convert is "not hashable":
-it is never sent and gets no verdict.
+it is never sent and gets no verdict — when it passes the §2.1 shape (an IDN domain), it is not
+blocked either; an ASCII domain IDNA refuses (`ab--cd.example`, `a_b.com`) fails §2.1.
 
 Web Crypto (`crypto.subtle`) is used for SHA-256 where available. It exists only in secure
 contexts, so on plain-HTTP pages a 1 KB FIPS 180-4 implementation (`src/sha256.ts`) is used.
@@ -422,22 +458,36 @@ contexts, so on plain-HTTP pages a 1 KB FIPS 180-4 implementation (`src/sha256.t
 
 | File | Raw | Gzip | Loaded when |
 |---|---|---|---|
-| `formguard.min.js` (core, IIFE) | 38,478 B | **15,158 B** | always (gate: ≤ 15,360 B) |
-| `esm/index.js` (core, ESM) | 37,428 B | 14,853 B | always (bundlers) |
+| `formguard.min.js` (core, IIFE) | 38,954 B | **15,342 B** | always (gate: ≤ 15,360 B) |
+| `esm/index.js` (core, ESM) | 37,953 B | 15,062 B | always (bundlers) |
 | `formguard.labels.min.js` | 16,191 B | 5,507 B | a text field with no hint on a non-English page (47-language label table) |
-| `formguard.hints.min.js` | 1,931 B | 1,178 B | with the first request that carries a phone field (the site's own phone markup) |
+| `formguard.syntax.min.js` | 3,436 B | 1,701 B | with the first checkable field (value syntax, spec §2.1) |
+| `formguard.hints.min.js` | 1,931 B | 1,179 B | with the first request that carries a phone field (the site's own phone markup) |
 | `formguard.sha256.min.js` | 1,234 B | 816 B | the page has no Web Crypto (plain `http:`) |
-| `formguard.site.min.js` | 900 B | 539 B | the site's allow-list URL or `report` is used |
+| `formguard.site.min.js` | 900 B | 540 B | the site's allow-list URL or `report` is used |
 | `formguard.debug.min.js` | 4,007 B | 2,081 B | `?formguard-debug` / `data-debug` only |
 | `formguard.lang-<code>.min.js` | 1,215–1,572 B | 630–755 B | the page is in that language (12 chunks: cs da de es fi fr it nb nl pl pt sv) |
 
-A page with an email and a phone field loads the core only (about 14.8 KB gzip), plus one language
+A page with an email and a phone field loads the core only (about 15.0 KB gzip), plus one language
 chunk of under 1 KB when the page is not in English.
 <!-- sizes:end -->
 
 All files are ASCII-only (non-ASCII characters are `\u` escapes), so a page served in another
 charset cannot garble them. Most of the core is the spec §2 email canonicalisation (IDNA subset + SHA-256 fallback),
 which keeps the full address in the browser.
+
+## 0.3.1 (2026-12-09)
+
+- Value syntax in the browser (spec §2.1, above): junk before the `@`
+  (`>!@#$%^&*().t t@example.com`), addresses without a domain, phone numbers with letters, web
+  addresses with spaces or another scheme, and over-long values now get a message and block —
+  also when the API is down. `Verdict.source` is now `'api' | 'local'` (public type widened).
+- A phone or URL value containing an `@` (an address in the wrong field) gets the syntax message
+  instead of silence; it is still never sent.
+- Two fields with the same name are both checked (`email`, `email_2`); fields beyond the 10 per
+  request get the syntax check.
+- New lazy chunk `formguard.syntax.min.js` (about 1.7 KB gzip), loaded with the first checkable
+  field.
 
 ## Development
 

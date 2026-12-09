@@ -2,18 +2,29 @@
 /**
  * Server-side enforcement core, shared by every integration.
  *
- * The plugin does no checking of its own: every verdict comes from the FormGuard API. The
- * browser script asks the API and puts the signed verdict token (spec §6, bound to this
- * site's domain and to the exact values) into the form; this engine verifies that token
- * offline (each field bound to the type its form plugin declares, spec §6), applies the site's
- * rules (Rules) to the API's verdict, the mode (monitor/active) and logs the result. Only a
- * verdict from the API can block: there is no block-list. A submission without a valid verdict
- * for a field (API unreachable, script blocked, JavaScript off, a changed value, a verdict for
- * another field type) is accepted: fail open, unless the site switched on the optional strict
- * setting, which refuses such a submission with the "please submit again" message. Either way
- * a broken, forged or mismatched token is logged, and a submission without any token is counted
- * (Log::count_unchecked), not logged. The site's allow-list only ever lets a value through. Integrations only translate their form plugin's data into Field objects and an
- * Outcome back into that plugin's native field error.
+ * The plugin's one check of its own is value syntax (spec §2.1, the bundled SDK's Syntax class:
+ * the same rules as the browser script, the server SDKs and the API). Every email, phone and URL
+ * field an integration declares is checked first, in every mode, with or without a token, also
+ * with JavaScript off, on a direct POST and with the API down; a failure blocks with that reason
+ * and the type's message (monitor mode: would block, logged). A field without a valid token
+ * entry bound to its value has no API answer, so the fallback applies too (a phone number also
+ * needs 4-17 digits, 6-17 with a plus).
+ * Neither the allow-list nor the API's answer for the same value undoes a syntax failure. This
+ * is also the API-down fallback.
+ *
+ * Every other verdict comes from the FormGuard API. The browser script asks the API and puts the
+ * signed verdict token (spec §6, bound to this site's domain and to the exact values) into the
+ * form; this engine verifies that token offline (each field bound to the type its form plugin
+ * declares, spec §6), applies the site's rules (Rules) to the API's verdict, the mode
+ * (monitor/active) and logs the result. There is no block-list. A well-formed value without a
+ * valid verdict (API unreachable, script blocked, JavaScript off, a changed value, a verdict for
+ * another field type, an address that cannot be hashed) is accepted: fail open, unless the site
+ * switched on the optional strict setting, which refuses such a submission with the "please
+ * submit again" message. Either way a broken, forged or mismatched token is logged, and a
+ * submission without any token is counted (Log::count_unchecked), not logged (a syntax block
+ * is logged too). The site's allow-list only ever lets a well-formed value through.
+ * Integrations only translate their form plugin's data into Field objects and an Outcome back
+ * into that plugin's native field error.
  *
  * @package FormGuard
  */
@@ -23,6 +34,7 @@ namespace FormGuard\WP;
 use FormGuard\Sdk\Email;
 use FormGuard\Sdk\Hash;
 use FormGuard\Sdk\Policy;
+use FormGuard\Sdk\Syntax;
 use FormGuard\Sdk\Token\FieldVerdict;
 use FormGuard\Sdk\Token\KeySet;
 use FormGuard\Sdk\Token\Verifier;
@@ -217,12 +229,16 @@ class Engine {
 		$missing = false;
 		$refused = false;
 		foreach ( $todo as $memo_key => $f ) {
-			$o = $this->check_field( $f, $verify, $state );
-			if ( in_array( 'token_missing', $o->reasons, true ) ) {
-				// No token at all: counted per submission, not logged (a bot flood would fill the log).
+			$o     = $this->check_field( $f, $verify, $state );
+			$local = 'local' === $o->source && Outcome::PASSED !== $o->action;
+			if ( 'none' === $state && ( $local || in_array( 'token_missing', $o->reasons, true ) ) ) {
+				// No token at all: counted per submission, not logged (a bot flood would fill the
+				// log) -- except a syntax block, which is logged like any block.
 				$missing = true;
 				$refused = $refused || Outcome::PASSED !== $o->action;
-			} elseif ( Outcome::PASSED !== $o->action || array_diff( $o->reasons, self::INFORMATIONAL ) || Options::get( 'log_valid' ) ) {
+			}
+			if ( $local || ( ! in_array( 'token_missing', $o->reasons, true )
+				&& ( Outcome::PASSED !== $o->action || array_diff( $o->reasons, self::INFORMATIONAL ) || Options::get( 'log_valid' ) ) ) ) {
 				call_user_func( $this->logger, $o, $integration, (string) $form_id );
 			}
 			$this->memo[ $memo_key ] = $o;
@@ -496,38 +512,48 @@ class Engine {
 	private function check_field( Field $f, $verify, $state ) {
 		$o     = new Outcome( $f );
 		$value = Email::trim( $f->value );
-		if ( null === $value || '' === $value ) {
+		if ( '' === $value || ( null === $value && '' === $f->value ) ) {
 			return $o; // Required-ness is the form plugin's job.
 		}
-		$hash = Hash::forField( $f->type, $value );
-		$dom  = 'email' === $f->type ? self::email_domain( $value ) : null;
+		$fv    = 'valid' === $state && $verify ? $verify->field( $f->name ) : null;
+		$bound = $fv && FieldVerdict::BOUND === $fv->binding;
 
-		// Site allow-list: a domain or the exact value the admin approved. It only ever lets a
-		// value through; nothing on this site blocks without a verdict from the API.
-		if ( ( null !== $hash && isset( Options::allow_hashes()[ $hash ] ) )
-			|| ( null !== $dom && self::domain_listed( $dom, Options::allow_domains() ) ) ) {
-			$o->action = Outcome::ALLOWED;
-			return $o;
+		// Value syntax (spec §2.1), before the allow-list and the token: every declared field,
+		// every mode. Only a field with a valid token entry bound to its current value has an
+		// API answer; every other field (no valid token, not in the token, a changed value)
+		// gets the fallback too (phone digit bounds). Invalid UTF-8 is a syntax error.
+		if ( null === $value ) {
+			$local = 'syntax';
+		} else {
+			$local = $bound ? Syntax::check( $f->type, $value ) : Syntax::fallback( $f->type, $value );
 		}
+		if ( null !== $local ) {
+			// The API's answer for the same value does not undo it; its reasons are kept for the log.
+			$o->source  = 'local';
+			$o->status  = 'invalid';
+			$o->reasons = array_values( array_unique( array_merge( array( $local ), $bound ? $fv->reasons : array() ) ) );
+			$blocking   = array( $local );
+		} else {
+			$hash = Hash::forField( $f->type, $value );
+			$dom  = 'email' === $f->type ? self::email_domain( $value ) : null;
 
-		$fv = $verify && $verify->tokenValid() ? $verify->field( $f->name ) : null;
-		if ( $fv && FieldVerdict::BOUND === $fv->binding ) {
+			// Site allow-list: a domain or the exact value the admin approved. It only ever lets a
+			// well-formed value through.
+			if ( ( null !== $hash && isset( Options::allow_hashes()[ $hash ] ) )
+				|| ( null !== $dom && self::domain_listed( $dom, Options::allow_domains() ) ) ) {
+				$o->action = Outcome::ALLOWED;
+				return $o;
+			}
+			if ( ! $bound ) {
+				// No usable verdict (API unreachable, script blocked, JavaScript off, a changed
+				// value, a verdict for another field type, an address that passes §2.1 but cannot
+				// be hashed -- binding `unhashable`, never `syntax`): fail open, unless strict is on.
+				return $this->unverified( $o, $fv, $state );
+			}
 			$o->source  = 'api';
 			$o->status  = (string) $fv->status;
 			$o->reasons = array_values( array_unique( $fv->reasons ) );
 			$blocking   = self::site_rules( $f->type, $fv->reasons, (string) $fv->status, $this->policy()->blocking( $f->type, $fv->reasons, (string) $fv->status ), isset( $fv->country ) ? $fv->country : null );
-		} elseif ( $fv && 'email' === $f->type && FieldVerdict::UNHASHABLE === $fv->binding && ! Email::isUnsupported( $value ) ) {
-			// A valid token, but the submitted address cannot be hashed: not an address the API
-			// could have checked (v2 contract §6: unhashable email = syntax). An address that is
-			// only unhashable because this host lacks ext-intl (jan@müller.de) is no verdict.
-			$o->source  = 'api';
-			$o->status  = 'invalid';
-			$o->reasons = array( 'syntax' );
-			$blocking   = array( 'syntax' );
-		} else {
-			// No usable verdict (API unreachable, script blocked, JavaScript off, a changed
-			// value, a verdict for another field type): fail open, unless strict is on.
-			return $this->unverified( $o, $fv, $state );
 		}
 
 		$o->blocking = Messages::order( $blocking, false );
@@ -592,7 +618,7 @@ class Engine {
 
 	/**
 	 * Lower-cased domain of an email address ('' parts give null). Used only to match the
-	 * site's own allow-list; no check of the address is made here.
+	 * site's own allow-list (after the syntax check).
 	 *
 	 * @param string $value Address.
 	 * @return string|null

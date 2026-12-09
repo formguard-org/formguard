@@ -1,5 +1,5 @@
-"""High-level verify()/verify_form(): token v2 + Policy + fail_mode, no local checks
-(open/spec/README.md §7), the Django mixin, and the shared cases in open/server-sdk/testdata/v2.json
+"""High-level verify()/verify_form(): §2.1 value syntax first, then token v2 + Policy + fail_mode
+(open/spec/README.md §6, §7), the Django mixin, and the shared cases in open/server-sdk/testdata/v2.json
 (also run by the PHP and Node SDKs)."""
 import json
 import subprocess
@@ -135,18 +135,80 @@ def test_hash_mismatch_is_unverified(key, base):
 
 
 @pytest.mark.parametrize("mode", ["open", "closed"])
-def test_unhashable_email_blocks_only_with_a_valid_token(key, base, mode):
-    d = verify(tok(key, []), [email("not an email")], SITE, fail_mode=mode, **base)
-    assert d.field("email").binding == "unhashable" and d.field("email").blocking == ["syntax"]
-    assert d.reasons == [{"field": "email", "reason": "syntax"}]
-    for t in ("", None, "garbage"):
-        # no (valid) token: API unreachable or script blocked -> fail_mode, no local check (L2)
-        d = verify(t, [email("a@")], SITE, fail_mode=mode, **base)
+def test_unhashable_email_passing_syntax_is_fail_mode(key, base, mode):
+    """§2.1 passes, IDNA (§2) fails: no verdict (unhashable), fail_mode decides — never syntax."""
+    addr = "jan@xn--zz.com"
+    assert email_hash(addr) is None
+    for t in (tok(key, []), "", None, "garbage"):
+        d = verify(t, [email(addr)], SITE, fail_mode=mode, **base)
         assert d.blocked == (mode == "closed")
         assert d.field("email").blocking == (["unverified"] if mode == "closed" else [])
-    # even an (old-API) entry with h="" and status valid does not let it through
+        assert d.field("email").source == "none"
+    # even an (old-API) entry with h="" and status valid does not bind it
     bad = {"n": "email", "t": "email", "h": "", "d": "", "s": "valid", "r": []}
-    assert verify(tok(key, [bad]), [email("a@")], SITE, fail_mode=mode, **base).blocked
+    d = verify(tok(key, [bad]), [email(addr)], SITE, fail_mode=mode, **base)
+    assert d.field("email").binding == "unhashable" and d.field("email").source == "none"
+
+
+# ------------------------------------------------------------ §2.1 value syntax (spec §6 step 3, first)
+
+JUNK = "jan<script>@example.com"  # hashable: the API (domain + hash) would not notice
+
+
+@pytest.mark.parametrize("mode", ["open", "closed"])
+def test_junk_local_part_with_valid_token_blocks_syntax(key, base, mode):
+    assert email_hash(JUNK) is not None
+    d = verify(tok(key, [entry(JUNK)]), [email(JUNK)], SITE, fail_mode=mode, **base)
+    assert d.token.valid and d.field("email").binding == "bound"
+    assert d.blocked and d.reasons == [{"field": "email", "reason": "syntax"}]
+    assert (d.field("email").source, d.field("email").status) == ("local", "invalid")
+    assert d.errors["email"]
+
+
+def test_junk_local_part_without_token_blocks_syntax(base):
+    for t in ("", None, "garbage"):
+        d = verify(t, [email(JUNK)], SITE, fail_mode="open", **base)
+        assert d.blocked and d.reasons == [{"field": "email", "reason": "syntax"}]
+    # verify_form with declared fields and no token at all (direct POST)
+    d = verify_form({"email": "a@", "phone": "12", "site": "javascript:alert(1)"}, SITE,
+                    fields={"email": "email", "phone": "phone", "site": "url"}, **base)
+    assert d.reasons == [{"field": "email", "reason": "syntax"}, {"field": "phone", "reason": "too_short"},
+                         {"field": "site", "reason": "unsupported_scheme"}]
+
+
+def test_valid_address_without_token_passes(base):
+    d = verify("", [email("jan@example.com"), {"name": "tel", "type": "phone", "value": "+31 6 1234 5678"}], SITE,
+               fail_mode="open", **base)
+    assert d.accepted and d.field("email").source == "none"
+
+
+def test_fallback_bounds_only_without_valid_token(key, base):
+    tel = {"name": "tel", "type": "phone", "value": "123"}
+    t = tok(key, [{"n": "tel", "t": "phone", "h": value_hash("123"), "s": "valid", "r": []}])
+    assert verify(t, [tel], SITE, **base).accepted
+    assert verify("", [tel], SITE, **base).reasons == [{"field": "tel", "reason": "too_short"}]
+
+
+def test_fallback_bounds_per_field_when_token_does_not_bind_it(key, base):
+    tel = {"name": "tel", "type": "phone", "value": "123"}
+    d = verify(tok(key, [entry("jan@example.com")]), [email("jan@example.com"), tel], SITE, **base)
+    assert d.token.valid and d.field("tel").binding == "missing"
+    assert d.reasons == [{"field": "tel", "reason": "too_short"}]
+    other = tok(key, [{"n": "tel", "t": "phone", "h": value_hash("+31 6 1234 5678"), "s": "valid", "r": []}])
+    d = verify(other, [tel], SITE, **base)
+    assert d.field("tel").binding == "hash_mismatch"
+    assert d.reasons == [{"field": "tel", "reason": "too_short"}]
+
+
+def test_django_mixin_checks_syntax_without_token(doc):
+    class ContactForm(FormGuardMixin, FakeBaseForm):
+        formguard_fields = {"email": "email"}
+        formguard_site = SITE
+        formguard_options = {"keys": doc, "clock": lambda: NOW}
+
+    f = ContactForm({"email": JUNK})
+    f.clean()
+    assert set(f.errors) == {"email"} and f.formguard_decision.field("email").reasons == ["syntax"]
 
 
 def test_domain_mismatch_is_unverified(key, base):
@@ -160,7 +222,7 @@ def test_domain_mismatch_is_unverified(key, base):
 def test_type_mismatch_is_unverified(key, base):
     """An email verdict must not cover a phone field of the same name (spec §6)."""
     t = tok(key, [entry("firstlast@gmail.com")])
-    phone = {"name": "email", "type": "phone", "value": "firstlast@gmail.com"}
+    phone = {"name": "email", "type": "phone", "value": "+31 6 1234 5678"}  # an address would fail §2.1
     d = verify(t, [phone], SITE, **base)
     assert d.field("email").binding == "type_mismatch" and d.field("email").source == "none"
     assert d.field("email").status == "unknown"

@@ -93,7 +93,7 @@ final class IntegrationsTest extends TestCase {
 		$this->post_token(
 			array(
 				array( 'wpforms[fields][2]', 'email', 'x@mailinator.com', 'invalid', array( 'disposable' ) ),
-				array( 'wpforms[fields][4]', 'url', 'http://localhost', 'invalid', array( 'private_address' ) ),
+				array( 'wpforms[fields][4]', 'url', 'http://printer.local', 'invalid', array( 'private_address' ) ),
 			)
 		);
 		$form_data = array(
@@ -105,7 +105,7 @@ final class IntegrationsTest extends TestCase {
 				4 => array( 'type' => 'url' ),
 			),
 		);
-		$entry = array( 'fields' => array( 1 => 'Jane', 2 => 'x@mailinator.com', 3 => array( 'primary' => 'ok@example.com', 'secondary' => 'ok@example.com' ), 4 => 'http://localhost' ) );
+		$entry = array( 'fields' => array( 1 => 'Jane', 2 => 'x@mailinator.com', 3 => array( 'primary' => 'ok@example.com', 'secondary' => 'ok@example.com' ), 4 => 'http://printer.local' ) );
 		( new WPForms() )->validate( array(), $entry, $form_data );
 		$errors = wpforms()->process->errors;
 		$this->assertStringContainsString( 'temporary inbox', $errors['7'][2] );

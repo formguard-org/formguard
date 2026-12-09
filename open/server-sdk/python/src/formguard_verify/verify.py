@@ -1,6 +1,7 @@
 """High-level decision for one form submission from the verdict token (spec §6, token v2,
-open/spec/README.md §6 and §7): the SDK does no checking of its own. Every verdict comes from the
-API via the token; site rules (Policy) and fail_mode decide what blocks.
+open/spec/README.md §6 and §7). The SDK's one check of its own is value syntax (§2.1, the vendored
+``syntax.py``), first, for every non-empty field, in every fail_mode. Every other verdict comes
+from the API via the token; site rules (Policy) and fail_mode decide what blocks.
 
 Same API shape as the Node SDK (open/server-sdk/node/src/verify.ts) and the PHP SDK
 (open/server-sdk/php/src/FormGuard.php).
@@ -15,6 +16,7 @@ from .hashing import email_hash
 from .keystore import KeyStore
 from .messages import message_for, order_reasons
 from .policy import Policy
+from . import syntax
 from .site import normalize_site
 from .token import BOUND, KeySet, SubmittedField, Verifier, VerifyResult, normalize_field
 
@@ -32,11 +34,13 @@ class FieldOutcome:
     blocking: List[str] = field(default_factory=list)
     """Blocking reasons in message order. Empty when accepted."""
     status: str = "unknown"
-    """valid | invalid | risky | unknown — the API status from the token (unknown without one)."""
+    """valid | invalid | risky | unknown — the API status from the token (unknown without one);
+    invalid when the value fails §2.1."""
     reasons: List[str] = field(default_factory=list)
-    """The API's reason codes for this field."""
+    """The API's reason codes for this field, or the §2.1 reason (source ``local``)."""
     source: str = "none"
-    """api (verdict from the token) | none (no usable verdict) | empty (nothing submitted)"""
+    """api (verdict from the token) | local (the value fails §2.1 syntax, checked here whatever
+    the token says) | none (no usable verdict) | empty (nothing submitted)"""
     binding: Optional[str] = None
     """Token binding for this field; None when there was no usable token."""
     message: Optional[str] = None
@@ -124,7 +128,10 @@ def verify(token: Optional[str], fields: Iterable[SubmittedField], site: str, *,
     optional, only if you use one. ``keys``: a KeyStore (default: a shared store for ``api_base``
     that fetches ``/v1/keys.json``, caches 24 h and refetches once on an unknown kid), a KeySet,
     or a keys.json document. ``fail_mode``: ``open`` (default: a field without a verdict passes)
-    or ``closed`` (it blocks with reason ``unverified``). Never raises for bad input or an
+    or ``closed`` (it blocks with reason ``unverified``). Each non-empty field is first checked for
+    §2.1 value syntax (with the fallback phone digit bounds unless the token binds an API answer
+    for it), in every
+    fail_mode: a failure blocks the field with that reason. Never raises for bad input or an
     unreachable API."""
     flist = [normalize_field(f) for f in fields]
     tok = token.strip() if isinstance(token, str) else ""
@@ -138,13 +145,15 @@ def verify(token: Optional[str], fields: Iterable[SubmittedField], site: str, *,
 def verify_form(form: Mapping[str, Any], site: str, *, fields: Optional[Mapping[str, str]] = None,
                 token: Optional[str] = None, accept_language: Optional[str] = None, lang: Optional[str] = None,
                 **options: Any) -> Decision:
-    """One call per form submission: ``verify_form(request.POST, "example.com")``.
+    """One call per form submission: ``verify_form(request.POST, "example.com", fields={...})``.
 
     ``form``: the submitted form (``request.POST``, ``request.form``, a dict); the token is read
     from its ``formguard_token`` key. ``fields``: ``{field name: "email"|"phone"|"url"}`` — the
-    fields that must carry a verdict. Without it, the fields named in the (authentic) token are
-    verified; list your fields to make sure none can be left out and each is bound to your type
-    (spec §6 ``type_mismatch``). ``accept_language``: the
+    fields that must carry a verdict. PASS IT: without it, only the fields named in the
+    (authentic) token are verified, so a field the browser never sent (script blocked, direct
+    POST, no token) is never examined, not even for §2.1 syntax. List your fields to make sure
+    none can be left out and each is bound to your type (spec §6 ``type_mismatch``).
+    ``accept_language``: the
     visitor's Accept-Language header, for the message language (or pass ``lang``). Other keyword
     arguments go to verify()."""
     if not normalize_site(site):
@@ -216,23 +225,29 @@ def _decide_field(name: str, ftype: str, raw: str, result: Optional[VerifyResult
     o.binding = fv.binding if fv is not None else None
     blocking: List[str] = []
     token_valid = result is not None and result.token_valid()
-    unhashable = ftype == "email" and email_hash(value) is None
-    if unhashable and token_valid:
-        # Not hashable (spec §2), with a valid token for the form: the browser script ran and
-        # could not have sent it — a syntax error (spec §6, as the WordPress plugin). Without a
-        # valid token (API unreachable, script blocked) it falls through to fail_mode: nothing
-        # is checked locally (fail open, review L2).
-        o.source, o.status = "none", "invalid"
-        blocking = ["syntax"]
-        o.reasons = ["syntax"]
+    # Spec §6 step 3, first: value syntax (§2.1) before any token step, in every fail_mode,
+    # whatever the token says. Decided per field: only a value the API answered for (a valid
+    # token with a bound entry for it) gets the plain check; every other field (no valid token, a
+    # token that does not list it or does not bind its value) also gets the fallback digit bounds.
+    answered = token_valid and fv is not None and fv.binding == BOUND
+    bad = None
+    if ftype in TYPES:
+        bad = syntax.check(ftype, value) if answered else syntax.fallback(ftype, value)
+    # An address that passes §2.1 but cannot be hashed (§2: IDNA fails) was never sent to the API:
+    # no verdict (binding ``unhashable``), so fail_mode decides — never ``syntax``.
+    unhashable = not bad and ftype == "email" and email_hash(value) is None
+    if bad:
+        o.source, o.status = "local", "invalid"
+        blocking = [bad]
+        o.reasons = [bad]
     elif not unhashable and token_valid and fv is not None and fv.binding == BOUND:
         o.source = "api"
         o.status = fv.status or "unknown"
         o.reasons = list(fv.reasons)
         blocking = policy.blocking(ftype, fv.reasons, fv.status)
     elif fail_mode == "closed":
-        # No usable verdict for this field: the visitor can resubmit once the browser script
-        # has checked it.
+        # No usable verdict for this field (also an unhashable address): the visitor can resubmit
+        # once the browser script has checked it.
         blocking = ["unverified"]
         o.reasons = list(blocking)
 

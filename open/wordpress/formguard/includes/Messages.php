@@ -55,6 +55,7 @@ class Messages {
 			'typo_confirmed'   => 'generic',
 		),
 		'phone' => array(
+			'syntax'              => 'phone_invalid',
 			'unparseable'         => 'phone_invalid',
 			'invalid_for_region'  => 'phone_invalid',
 			'too_short'           => 'phone_invalid',
