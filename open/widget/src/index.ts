@@ -1,4 +1,4 @@
-// ESM / npm entry:  import { init } from 'formguard';  init();  (no key needed)
+// ESM / npm entry:  import { init } from '@formguard-org/formguard';  init();  (no key needed)
 import { create, type FormGuard } from './core';
 import { configFromUrl } from './config';
 import { loadChunk } from '#loader';

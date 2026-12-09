@@ -50,7 +50,7 @@ jobs:
           want="${GITHUB_REF_NAME#widget-v}"
           have="$(node -p "require('./package.json').version")"
           name="$(node -p "require('./package.json').name")"
-          test "$name" = formguard || { echo "::error::package.json name is $name, expected formguard"; exit 1; }
+          test "$name" = @formguard-org/formguard || { echo "::error::package.json name is $name, expected @formguard-org/formguard"; exit 1; }
           test "$want" = "$have" || { echo "::error::tag $GITHUB_REF_NAME but package.json has $have"; exit 1; }
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
@@ -64,7 +64,7 @@ jobs:
           Bundlers:
 
           ```sh
-          npm install formguard
+          npm install @formguard-org/formguard
           ```
           EOF
           node "$GITHUB_WORKSPACE/.github/scripts/registry-readme.mjs" README.md "$RUNNER_TEMP/install.md" open/widget
@@ -87,7 +87,7 @@ jobs:
           {
             echo "### formguard $v"
             echo "- https://www.npmjs.com/package/formguard/v/$v"
-            echo "- https://cdn.jsdelivr.net/npm/formguard@$v/dist/formguard.min.js"
-            echo "- https://unpkg.com/formguard@$v/dist/formguard.min.js"
+            echo "- https://cdn.jsdelivr.net/npm/@formguard-org/formguard@$v/dist/formguard.min.js"
+            echo "- https://unpkg.com/@formguard-org/formguard@$v/dist/formguard.min.js"
             echo "- integrity of dist/formguard.min.js: \`$sri\`"
           } >> "$GITHUB_STEP_SUMMARY"

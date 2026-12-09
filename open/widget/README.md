@@ -77,7 +77,7 @@ npm install /path/to/open/widget/formguard-*.tgz   # in your project
 <!-- /install -->
 
 ```js
-import { init } from 'formguard';
+import { init } from '@formguard-org/formguard';
 const fg = init();            // same defaults; pass options as below
 ```
 
